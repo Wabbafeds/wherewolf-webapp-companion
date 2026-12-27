@@ -2,7 +2,9 @@
 
 import { allIds, D, FACTIONS, kind, ROLES, stepsFor } from "./data.js";
 import { byName, facName, factionOrder, L, monacoShown, possibleIds, roleName, S, selectedIds, setupName, tr } from "./state.js";
+import { canShare, deliver, fileName } from "./saves.js";
 import { $, esc } from "./ui.js";
+import { makePdf } from "./pdf.js";
 import { excludedNow, remindersFor } from "./setup.js";
 import { compose, isDay, section, steps } from "./live.js";
 
@@ -76,11 +78,16 @@ const paper = () => S.doc === "players" ? playersPaper() : storytellerPaper();
 
 export function docsView() {
   return `<div class="stack" style="max-width:820px;margin:auto"><div class="tabs wrap">${[["storyteller", "preview_storyteller"], ["players", "preview_players"]].map(([v, k]) => `<button data-a="doc" data-v="${v}"${v === S.doc ? ' aria-current="true"' : ""}>${esc(tr(k))}</button>`).join("")}</div>
-    <div class="row"><p class="hint" style="flex:1 1 220px">${esc(tr(S.doc === "players" ? "w_doc_info_players" : "w_doc_info"))}</p><button data-a="print">${esc(tr("w_print"))}</button></div>${paper()}</div>`;
+    <div class="row"><p class="hint" style="flex:1 1 100%">${esc(tr(S.doc === "players" ? "w_doc_info_players" : "w_doc_info"))}</p><button class="main grow" data-a="pdf">${esc(tr(canShare(new File([""], "a.pdf", { type: "application/pdf" })) ? "w_share_pdf" : "w_download_pdf"))}</button><button class="grow" data-a="print">${esc(tr("w_print"))}</button></div>${paper()}</div>`;
 }
 
+const paperName = () => `${setupName()} - ${tr(S.doc === "players" ? "preview_players" : "preview_storyteller")}`;
+
+/** Make the PDF and hand it to the phone's Share menu, or download it where there is none. */
+export const sharePaper = () => deliver(new File([makePdf(paper(), paperName())], `${fileName(paperName())}.pdf`, { type: "application/pdf" }));
+
 export function printPaper() {
-  const name = `${setupName()} - ${tr(S.doc === "players" ? "preview_players" : "preview_storyteller")}`;
+  const name = paperName();
   const old = document.title;
   $("paper").innerHTML = paper();
   document.title = name;                    // becomes the name of the PDF

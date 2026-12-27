@@ -10,7 +10,7 @@
 
 const FILES = [
   "./", "style.css", "manifest.webmanifest",
-  "js/app.js", "js/archive.js", "js/data.js", "js/install.js", "js/live.js", "js/papers.js",
+  "js/app.js", "js/archive.js", "js/data.js", "js/install.js", "js/live.js", "js/papers.js", "js/pdf.js",
   "js/players.js", "js/rules.js", "js/saves.js", "js/setup.js", "js/state.js", "js/ui.js",
   "data/calls.json", "data/factions.json", "data/glossary.json", "data/reminders.json", "data/roles.json", "data/texts.json",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",

@@ -8,7 +8,7 @@ import { $, ask, askMany, closeSheet, cover, dialog, esc, ICON, openSheet, plain
 import { exclude, excludedSheet, fillAtRandom, filterRoles, setupChanged, setupView, shuffle } from "./setup.js";
 import { dealInSecret, reveal, seats, startGame, table } from "./players.js";
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, touched, votesOk, winnersText } from "./live.js";
-import { docsView, drawSide, printPaper } from "./papers.js";
+import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView } from "./archive.js";
 import { install, installHtml, startOffline } from "./install.js";
 
@@ -193,7 +193,7 @@ const CLICK = {
     if (await ask(`${L(why)}\n\n${tr("live_confirm_burn_q")}`)) { S.game.burn(pid); touched(); }
   },
   // papers and archive
-  print: printPaper,
+  print: printPaper, pdf: sharePaper,
   open: async (d) => { if (await mayLeave()) openEntry(d.id); },
   export: (d) => { const x = library[d.id]; return download(fileName(x.name) + ".json", JSON.stringify(x.doc, null, 2)); },
   exportAll: async () => {

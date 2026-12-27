@@ -85,6 +85,8 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)
 .tell{display:flex;gap:10px;align-items:flex-start;margin:6px 0;padding:10px 12px;border-radius:10px;background:var(--hover);cursor:pointer}
 .tell small{display:block;font-size:14px;color:var(--soft)}
 .about{margin:0 0 8px 32px;font-size:15px;color:var(--soft)}
+.about.wins{margin:0 0 10px 30px}
+.about.wins p{margin-top:4px}
 .go{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .go{margin-top:14px}
 .go button{box-shadow:0 4px 18px #0007}

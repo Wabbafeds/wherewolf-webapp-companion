@@ -93,7 +93,11 @@
       "La prima notte riconosce le altre creature del Piccolo Popolo. È protetto dai Mistici. Vince con qualsiasi Vittoria delle Ombre, purché rimanga in gioco almeno una creatura del Piccolo Popolo. Una volta eliminato, il potere del Medium funziona normalmente."
     ],
     "mystical": true,
-    "dark_aura": true
+    "dark_aura": true,
+    "win_condition": [
+      "They win with any Shadow Victory, if at least one of the Fair Folk is still in play.",
+      "Vince con qualsiasi Vittoria dell'Ombra, se è rimasta in gioco almeno una creatura del Piccolo Popolo."
+    ]
   },
   "nonna": {
     "kind": "role",
@@ -238,7 +242,11 @@
       "The first night, they recognize the other Fair Folk. They are protected from Mystics. They win if at least one Fair Folk creature remains in play. The Medium's power works on them normally once they have been eliminated.",
       "La prima notte riconosce le altre creature del Piccolo Popolo. È protetto dai Mistici. Vince se rimane in gioco almeno una creatura del Piccolo Popolo. Una volta eliminato, il potere del Medium funziona normalmente."
     ],
-    "mystical": true
+    "mystical": true,
+    "win_condition": [
+      "They win if at least one of the Fair Folk is still in play.",
+      "Vince se è rimasta in gioco almeno una creatura del Piccolo Popolo."
+    ]
   },
   "cappuccetto_rosso": {
     "kind": "role",
@@ -489,7 +497,11 @@
       "The first night, they recognize the other Fair Folk. They are protected from Mystics. They win with any Human Victory, provided at least one Fair Folk creature remains in play. The Medium's power works on them normally once they have been eliminated.",
       "La prima notte riconosce le altre creature del Piccolo Popolo. È protetta dai Mistici. Vince con qualsiasi Vittoria degli Uomini, purché rimanga in gioco almeno una creatura del Piccolo Popolo. Una volta eliminata, il potere del Medium funziona normalmente."
     ],
-    "mystical": true
+    "mystical": true,
+    "win_condition": [
+      "They win with any Human Victory, if at least one of the Fair Folk is still in play.",
+      "Vince con qualsiasi Vittoria degli Uomini, se è rimasta in gioco almeno una creatura del Piccolo Popolo."
+    ]
   },
   "peccatore": {
     "kind": "role",

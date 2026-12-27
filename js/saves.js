@@ -126,18 +126,23 @@ export function openEntry(id) {
   } catch (e) { toast(tr("msg_load_failed_body", { error: e.message })); }
 }
 
-export async function download(name, text, type = "application/json") {
-  const file = new File([text], name, { type });
-  if (isApple && navigator.canShare?.({ files: [file] })) {     // from the Home Screen, iPhones only let files out through the Share sheet
-    try { await navigator.share({ files: [file] }); return true; } catch { return false; }
+export const canShare = (file) => Boolean(navigator.canShare?.({ files: [file] }));
+
+/** Give a file out: through the device's Share menu if there is one, otherwise as a download. */
+export async function deliver(file, share = true) {
+  if (share && canShare(file)) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === "AbortError") return false; }        // closed without choosing; for anything else, download it
   }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(file);
-  a.download = name;
+  a.download = file.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   return true;
 }
+/** From the Home Screen, iPhones only let files out through the Share menu. */
+export const download = (name, text, type = "application/json") => deliver(new File([text], name, { type }), isApple);
 export const fileName = (x) => x.replace(/[\\/:*?"<>|\x00-\x1f]/g, "").trim() || "Wherewolf";
 
 export async function importFiles(files) {

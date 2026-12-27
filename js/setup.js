@@ -33,7 +33,14 @@ function sectionBox(key, title, rids, off, extra, inside) {
   const special = !(key in FACTIONS);         // Spirits and Talismans: those not chosen are excluded without having to say so
   const line = off ? tr("w_excluded") : special ? !mine.length ? tr("w_special_none") : closed ? names : tr(mine.length < rids.length ? "w_special_some" : "w_in_game", { n: mine.length, total: rids.length }) : closed ? names : mine.length ? tr("w_in_game", { n: mine.length, total: rids.length }) : tr("w_none_in");
   return `<section class="fac${closed ? " closed" : ""}${off ? " gone" : ""}" data-fac="${key}"><div class="head"><button class="fold" id="fold-${key}" data-a="fold" data-id="${key}" aria-expanded="${!closed}"${off ? " disabled" : ""}>
-    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${extra}</div><div class="inside">${inside}</div></section>`;
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${special ? "" : `<button class="sq bare soft" id="w-${key}" data-a="info" data-id="${key}" aria-expanded="${S.ui.info.has(key)}" aria-label="${esc(tr("w_how_wins"))}: ${esc(title)}">?</button>`}${extra}</div>${!special && S.ui.info.has(key) ? winInfo(key) : ""}<div class="inside">${inside}</div></section>`;
+}
+
+/** How a Faction wins, with those of its roles that win in their own way. */
+function winInfo(fid) {
+  const own = allIds.filter((r) => ROLES[r].faction === fid && ROLES[r].win_condition).sort(byName);
+  const general = FACTIONS[fid].win_conditions && !own.length ? `<p>${esc(L(FACTIONS[fid].win_conditions))}</p>` : "";
+  return `<div class="about wins"><b>${esc(tr("w_how_wins"))}</b>${general}${own.map((r) => `<p><i>${esc(roleName(r))}</i>: ${esc(L(ROLES[r].win_condition))}</p>`).join("")}</div>`;
 }
 
 export function setupView() {
