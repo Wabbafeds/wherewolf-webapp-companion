@@ -135,10 +135,12 @@ export async function deliver(file, share = true) {
     catch (e) { if (e.name === "AbortError") return false; }        // closed without choosing; for anything else, download it
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(file);
+  a.href = URL.createObjectURL(new Blob([file], { type: "application/octet-stream" }));   // as a PDF, Firefox would open it instead of saving it
   a.download = file.name;
+  document.body.append(a);
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   return true;
 }
 /** From the Home Screen, iPhones only let files out through the Share menu. */
