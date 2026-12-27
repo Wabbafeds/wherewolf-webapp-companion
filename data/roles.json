@@ -1,0 +1,650 @@
+{
+  "amuleto": {
+    "kind": "talisman",
+    "name": ["Amulet", "Amuleto"],
+    "description": [
+      "The Amulet is a talisman that protects the player who holds it. At the start of the game the Moderator secretly and randomly draws its first holder. The Amulet has its own turn during the night. The first night, the Moderator simply informs the drawn player that they know they are the first Holder. On subsequent nights, the Moderator calls the Holder of the Amulet, who opens their eyes and points to a player. The Moderator informs that player that they will become the new Holder of the Amulet. If the Holder of the Amulet is killed at night, they remain alive. If they are burned at the stake, the burning is cancelled. The Amulet can only be used once in the whole game and is destroyed as soon as it activates its effect (or if it is passed to a player who had already held it).",
+      "L'Amuleto è un talismano che protegge il giocatore che lo possiede. All'inizio della partita il Moderatore sorteggia casualmente e segretamente il primo possessore dell'Amuleto. L'Amuleto ha un proprio turno durante la notte. La prima notte, il Moderatore semplicemente avvisa il giocatore sorteggiato che sa di essere il primo Possessore. Durante le notti successive il Moderatore chiama il Possessore dell'Amuleto che apre gli occhi e indica un giocatore. Il Moderatore avvisa quel giocatore che diventerà il nuovo Possessore dell'Amuleto. Se il Possessore dell'Amuleto viene ucciso di notte, rimane in vita. Se viene ucciso sul rogo, il rogo è annullato. L'Amuleto può essere usato una volta sola in tutta la partita e viene distrutto non appena attiva il suo effetto (oppure se viene passato a un giocatore che lo aveva già posseduto)."
+    ]
+  },
+  "assassino": {
+    "kind": "role",
+    "faction": "criminali",
+    "name": ["Assassin", "Assassino"],
+    "description": [
+      "The first night, they recognize the other Criminals. Once per game, from the second night onward, they may open their eyes during a Mystic's turn, deciding as soon as that Mystic is called. If that Mystic is in play, they are killed (but still complete their turn). Otherwise, the Assassin points to a player, who is warned and killed.",
+      "La prima notte riconosce gli altri Criminali. Una volta per partita, dalla seconda notte, può aprire gli occhi nel turno di un Mistico, decidendolo non appena quel Mistico viene chiamato. Se quel Mistico è in gioco, viene ucciso (ma conclude comunque il proprio turno). Altrimenti l'Assassino indica un giocatore che viene avvisato ed ucciso."
+    ],
+    "dark_aura": true
+  },
+  "bardo": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Bard", "Bardo"],
+    "description": [
+      "Every morning, if the Seer discovered a White Aura that night, the Moderator announces it publicly. The Moderator will say \"no rumors from the tavern\" whether the Seer failed to find a white aura, the Bard was eliminated, or the Bard was never in play. If the Clairvoyant replaces the Seer, the announcement is instead about whether she discovered a Village Faction player. The power works even if the Seer was killed that same night.",
+      "Ogni mattina, se la Veggente quella notte ha scoperto un'Aura Bianca, il moderatore lo comunica pubblicamente. Il moderatore dirà \"nessuna voce dall'osteria\" sia se la Veggente non ha trovato un aura bianca, sia che il Bardo sia stato eliminato, sia che non sia mai stato in gioco. Se la Sensitiva sostituisce la Veggente, l'annuncio riguarda invece la scoperta di un giocatore con Fazione Villaggio. Il potere funziona anche se la Veggente è stata uccisa quella stessa notte."
+    ]
+  },
+  "bocca_di_rosa": {
+    "kind": "role",
+    "faction": "citta",
+    "name": ["Bocca di Rosa", "Bocca di Rosa"],
+    "description": [
+      "May vote at the Runoff even if Accused. In every Vote, the votes she receives are halved, rounding up.",
+      "Può votare al Ballottaggio anche se è Accusata. In ogni votazione i voti che lei riceve vengono dimezzati arrotondando per eccesso."
+    ],
+    "dark_aura": true
+  },
+  "sensitiva": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Clairvoyant", "Sensitiva"],
+    "description": [
+      "If in play, replaces the Seer. Every night, they point to a player and discover whether they belong to a Faction other than Village.",
+      "Se è in gioco sostituisce la Veggente. Ogni notte indica un giocatore e scopre se possiede una Fazione diversa da Villaggio."
+    ],
+    "mystical": true
+  },
+  "guardia_corrotta": {
+    "kind": "role",
+    "faction": "criminali",
+    "name": ["Corrupt Guard", "Guardia Corrotta"],
+    "description": [
+      "The first night, they recognize the Criminals and, afterward, also recognize the Guards. She does not count as a Guard for the Victory Conditions of Village and Criminals.",
+      "La prima notte riconosce i criminali e, in seguito, riconosce anche le guardie. Non viene considerata una Guardia ai fini delle Condizioni di Vittoria di Villaggio e Criminali."
+    ],
+    "dark_aura": true
+  },
+  "boia": {
+    "kind": "role",
+    "faction": "inquisizione",
+    "name": ["Executioner", "Boia"],
+    "description": [
+      "The first night, they are identified by the Inquisitor. If not Accused, they may point to a player during the Runoff: if that player is a Mystic or a Creature of the Shadow, the votes of all other Accused players are reset to zero at the end of the Vote.",
+      "La prima notte viene individuato dall'Inquisitore. Se non è Accusato, può segnalare un giocatore durante il Ballottaggio: se la persona segnalata è un Mistico o una Creatura dell'Ombra, i voti di tutti gli altri Accusati vengono azzerati alla fine della Votazione."
+    ],
+    "dark_aura": true
+  },
+  "fantasma": {
+    "kind": "spirit",
+    "name": ["Ghost", "Fantasma"],
+    "description": [
+      "May point to a player during the Accusations: that player will be Accused regardless of the votes received. If they were burned at the stake or eliminated by the assassin, they win with any Shadow Victory. Otherwise, they win with any Human Victory.",
+      "Può segnalare un giocatore durante le Accuse: quel giocatore sarà Accusato a prescindere dai voti ricevuti. Se è stato messo al rogo o eliminato dall'assassino, vince con qualsiasi vittoria dell'Ombra. Altrimenti vince con qualsiasi Vittoria degli Uomini."
+    ]
+  },
+  "ghoul": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Ghoul", "Ghoul"],
+    "description": [
+      "Opens their eyes during the Vampire's and the Nosferatu's turn, and identifies the Hag. If the Vampire or the Nosferatu is killed during their own turn, the Ghoul is killed instead. They win if the Vampire or the Nosferatu wins.",
+      "Apre gli occhi nel turno del Vampiro e del Nosferatu e individua la Megera. Se il Vampiro o il Nosferatu dovesse essere ucciso durante il proprio turno, sarà invece ucciso il Ghoul. Vince se vince il Vampiro o il Nosferatu."
+    ],
+    "win_condition": ["Wins if the Vampire or the Nosferatu wins.", "Vince se vince il Vampiro o il Nosferatu."]
+  },
+  "goblin": {
+    "kind": "role",
+    "faction": "creature_piccolo_popolo",
+    "name": ["Goblin", "Goblin"],
+    "description": [
+      "The first night, they recognize the other Fair Folk. They are protected from Mystics. They win with any Shadow Victory, provided at least one Fair Folk creature remains in play. The Medium's power works on them normally once they have been eliminated.",
+      "La prima notte riconosce le altre creature del Piccolo Popolo. È protetto dai Mistici. Vince con qualsiasi Vittoria delle Ombre, purché rimanga in gioco almeno una creatura del Piccolo Popolo. Una volta eliminato, il potere del Medium funziona normalmente."
+    ],
+    "mystical": true,
+    "dark_aura": true
+  },
+  "nonna": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Grandmother", "Nonna"],
+    "description": [
+      "If attacked by the Wolves, the strongest Wolf in play dies and she takes their place, changing Faction and becoming a Wolf.",
+      "Se viene attaccata dai Lupi, il Lupo più forte in gioco muore e lei prende il suo posto cambiando fazione e diventando Lupo."
+    ]
+  },
+  "becchino": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Gravedigger", "Becchino"],
+    "description": [
+      "The first night, they discover whether the Necromancer is in play. During the Necromancer's turn, they choose whether to recognize them. If they do: they change Faction and become Necromancer. If they don't: they remain Village, and each morning, if any Cursed players were eliminated, the Moderator announces it publicly.",
+      "La prima notte scopre se il Negromante è in gioco. Durante il turno del Negromante sceglie se riconoscerlo. Se lo riconosce: cambia fazione e diventa Negromante. Se non lo fa: rimane Villaggio e ogni mattina se sono stati eliminati giocatori Maledetti il Moderatore lo comunica pubblicamente."
+    ]
+  },
+  "guardia": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Guard", "Guardia"],
+    "description": [
+      "The first night, they recognize the other Guards, and the Moderator then indicates to them how many Criminals are present in the game.",
+      "La prima notte riconosce le altre Guardie, poi il moderatore indica loro quanti Criminali sono presenti in gioco."
+    ]
+  },
+  "angelo_custode": {
+    "kind": "role",
+    "faction": "amanti",
+    "name": ["Guardian Angel", "Angelo Custode"],
+    "description": [
+      "The first night, they point to a player, the Beloved, who is warned. If that player is later Accused, the Guardian Angel will be Accused in their place. If they are instead attacked and killed during the night, the Guardian Angel will be attacked, warned, and killed instead. The protection has no effect if the Beloved dies for a reason other than an attack (e.g. as Romeo, when Juliet is killed) or suffers an attack that does not kill, such as the Vampire's.",
+      "La prima notte indica un giocatore, l'Amato, che viene avvisato. Se quel giocatore dovesse essere Accusato, l'Angelo Custode sarà Accusato al suo posto. Se dovesse essere attaccato e ucciso durante la notte, sarà invece attaccato, avvisato e ucciso l'Angelo Custode. La protezione non ha effetto se l'Amato muore per un motivo diverso da un attacco (ad esempio come Romeo, quando Giulietta viene uccisa) o se subisce un attacco che non uccide, come quello del Vampiro."
+    ]
+  },
+  "capo_gilda": {
+    "kind": "role",
+    "faction": "criminali",
+    "name": ["Guild Leader", "Capo Gilda"],
+    "description": [
+      "The first night, they recognize the other Criminals. Once per game, from the second night onward, they may open their eyes during a Mystic's turn, deciding as soon as that Mystic is called. If that Mystic is in play, they close their eyes and nothing happens. Otherwise, they point to a player. If that player is a Guard or a Werewolf, the Guild Leader is killed. If that player's Faction is City or Village, that player recognizes the Guild Leader and their Faction becomes Criminals. Otherwise, nothing happens.",
+      "La prima notte riconosce gli altri Criminali. Una volta per partita, dalla seconda notte, può aprire gli occhi nel turno di un Mistico, decidendolo non appena quel Mistico viene chiamato. Se quel Mistico è in gioco, richiude gli occhi senza fare nulla. Altrimenti indica un giocatore. Se è una Guardia o un Lupo Mannaro, il Capo Gilda viene ucciso. Se la sua Fazione è Città o Villaggio, quel giocatore riconosce il Capo Gilda e la sua Fazione diventa Criminali. Altrimenti, non accade nulla."
+    ]
+  },
+  "megera": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Hag", "Megera"],
+    "description": [
+      "The first night, they are identified by all the Creatures of the Shadow. If pointed to by a Mystic, for as long as the Hag is in play, that player becomes Cursed (meaning they will always receive negative readings and can no longer protect anyone). They win with any Shadow Victory.",
+      "La prima notte viene individuata da tutte le Creature dell'Ombra. Se viene indicata da un Mistico, fino a che la Megera è in gioco, quel giocatore diventa Maledetto (ovvero riceverà sempre responsi negativi e non potrà più proteggere). Vince con una qualsiasi Vittoria dell'Ombra."
+    ],
+    "mystical": true,
+    "dark_aura": true,
+    "win_condition": ["Wins with any Shadow Victory.", "Vince con una qualsiasi Vittoria dell'Ombra."]
+  },
+  "guaritore": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Healer", "Guaritore"],
+    "description": [
+      "Every night, they identify the players killed that night. Once per game they may bring one of them back to life. Every night, they also discover the number of Infected players in play. The Healer can never become Infected and cannot bring themselves back to life, but may still save another player on the night they are killed.",
+      "Ogni notte individua i giocatori uccisi quella notte. Una volta per partita può farne tornare in vita uno. Ogni notte scopre inoltre il numero di Contagiati in gioco. Non può mai essere contagiato e non può far tornare in vita se stesso, ma può salvare un altro giocatore anche nella notte in cui viene ucciso."
+    ],
+    "mystical": true
+  },
+  "eremita": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Hermit", "Eremita"],
+    "description": ["Is Protected from all Creatures of the Shadow.", "E' Protetto da tutte le Creature dell'Ombra."]
+  },
+  "contadino_eroe": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Hero", "Eroe"],
+    "description": [
+      "If killed by the Wolves, the strongest Werewolf in play also dies.",
+      "Se viene ucciso dai lupi, anche il lupo mannaro più forte in gioco muore."
+    ],
+    "group": "contadino",
+    "group_name": ["Peasant", "Contadino"],
+    "group_order": 1,
+    "group_intro": ["May have one of the following latent identities.", "Può avere una delle seguenti identità latenti."]
+  },
+  "cacciatore": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Hunter", "Cacciatore"],
+    "description": [
+      "If the Grandmother has turned into a Werewolf, they are Protected from the Werewolves and, if attacked, they kill the attacker: this only happens if a single Werewolf remains in play.",
+      "Se la Nonna è diventata Lupo, è Protetto dai Lupi Mannari e, se viene attaccato, uccide il Lupo Mannaro: questo accade solo se ne è rimasto soltanto uno in gioco."
+    ]
+  },
+  "oste": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Innkeeper", "Oste"],
+    "description": [
+      "Every morning, if the Seer discovered a Dark Aura that night, the Moderator announces it publicly. The Moderator will say \"no rumors from the tavern\" whether the Seer failed to find a dark aura, the Innkeeper was eliminated, or the Innkeeper was never in play. If the Clairvoyant replaces the Seer, the announcement is instead about whether she discovered a player whose Faction is not Village. The power works even if the Seer was killed that same night.",
+      "Ogni mattina, se la Veggente quella notte ha scoperto un'Aura Oscura, il moderatore lo comunica pubblicamente. Il moderatore dirà \"nessuna voce dall'osteria\" sia se la Veggente non ha trovato un aura oscura, sia che l'Oste sia stato eliminato, sia che non sia mai stato in gioco. Se la Sensitiva sostituisce la Veggente, l'annuncio riguarda invece la scoperta di un giocatore con Fazione diversa da Villaggio. Il potere funziona anche se la Veggente è stata uccisa quella stessa notte."
+    ]
+  },
+  "inquisitore": {
+    "kind": "role",
+    "faction": "inquisizione",
+    "name": ["Inquisitor", "Inquisitore"],
+    "description": [
+      "The first night, they identify the Executioner and the Templar, and discover how many Mystics are in play. If pointed to by a Mystic, they recognize them. They may point to a player during the Accusations: if that player is a Mystic, they will be Accused regardless of the votes received.",
+      "La prima notte individua il Boia e il Templare e scopre quanti Mistici sono in gioco. Se viene indicato da un Mistico, lo riconosce. Può segnalare un giocatore durante le Accuse: se è un Mistico, sarà Accusato a prescindere dai voti ricevuti."
+    ]
+  },
+  "giullare": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Jester", "Giullare"],
+    "description": [
+      "If burned at the stake, the burning is cancelled the following day regardless of the votes and powers used. They win if burned at the stake (the game does not end, though).",
+      "Se viene messo al rogo, il giorno successivo il rogo sarà annullato a prescindere dai voti e dai poteri utilizzati. Vince se viene messo al rogo (la partita non finisce però)."
+    ],
+    "win_condition": [
+      "Wins if burned at the stake (the game does not end, though).",
+      "Vince se viene messo al rogo (la partita non finisce però)."
+    ]
+  },
+  "giulietta": {
+    "kind": "role",
+    "faction": "amanti",
+    "name": ["Juliet", "Giulietta"],
+    "description": [
+      "The first night, they point to a player, Romeo, who recognizes them. That player becomes Protected from the Creatures of the Shadow for as long as Juliet is in play, and their Faction becomes Lovers. If either of the two is killed at night, the other is killed at the same time; if burned at the stake, the other kills themselves the following night. The player pointed to by Juliet does not lose their powers, only their Faction changes.",
+      "La prima notte indica un giocatore, Romeo, che la riconosce. Quel giocatore diventa Protetto dalle Creature dell'Ombra finché Giulietta è in gioco e la sua fazione diventa Amanti. Se uno dei due viene ucciso di notte, l'altro viene ucciso contemporaneamente; se viene messo al rogo, l'altro si uccide la notte successiva. Il giocatore indicato da Giulietta non perde i suoi poteri, cambia soltanto Fazione."
+    ]
+  },
+  "leprecauno": {
+    "kind": "role",
+    "faction": "creature_piccolo_popolo",
+    "name": ["Leprechaun", "Leprecauno"],
+    "description": [
+      "The first night, they recognize the other Fair Folk. They are protected from Mystics. They win if at least one Fair Folk creature remains in play. The Medium's power works on them normally once they have been eliminated.",
+      "La prima notte riconosce le altre creature del Piccolo Popolo. È protetto dai Mistici. Vince se rimane in gioco almeno una creatura del Piccolo Popolo. Una volta eliminato, il potere del Medium funziona normalmente."
+    ],
+    "mystical": true
+  },
+  "cappuccetto_rosso": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Little Red Riding Hood", "Cappuccetto Rosso"],
+    "description": [
+      "Is protected from the Wolves for as long as the Grandmother is in play. If attacked by the Wolves while only one Wolf remains in play, Little Red Riding Hood opens their eyes and recognizes them. The protection ends if the Grandmother becomes a Werewolf.",
+      "E' protetta dai Lupi finché la Nonna è in gioco. Se viene attaccata dai Lupi, ed è rimasto un solo Lupo in gioco, Cappuccetto Rosso apre gli occhi e lo riconosce. La protezione cessa se la Nonna diventa un Lupo Mannaro."
+    ]
+  },
+  "lupo_solitario": {
+    "kind": "role",
+    "faction": "lupo_solitario",
+    "name": ["Lone Wolf", "Lupo Solitario"],
+    "description": [
+      "The first night, they identify all Werewolves, the Traitor, and the Hag. They are protected from the Werewolves. If there are no players with the Werewolves Faction in play, they may point to a player and kill them. If the Wolf-Kin transforms because of their attack, that player joins the Lone Wolf Faction and ranks after them.",
+      "La prima notte individua tutti i Lupi Mannari, il Traditore e la Megera. È protetto dai Lupi Mannari. Se in gioco non vi sono più giocatori con Fazione Lupi, può indicare un giocatore e ucciderlo. Se il Discendente dei Lupi si trasforma per effetto del suo attacco, entra nella Fazione Lupo Solitario e in gerarchia viene dopo di lui."
+    ],
+    "dark_aura": true
+  },
+  "pazzo": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Madman", "Pazzo"],
+    "description": [
+      "If eliminated because killed by the Werewolves, their attack is cancelled the following night. They win if eliminated this way (the game does not end, though). None of this applies if they are Protected by the Witch or saved by the Healer.",
+      "Se viene eliminato perché ucciso dai Lupi Mannari, la notte successiva il loro attacco sarà annullato. Vince se viene eliminato in questo modo (la partita non finisce però). Tutto questo non vale se è Protetto dalla Strega o salvato dal Guaritore."
+    ],
+    "win_condition": [
+      "Wins if eliminated by a Werewolf attack (the game does not end, though).",
+      "Vince se viene eliminato dall'attacco dei Lupi Mannari (la partita non finisce però)."
+    ]
+  },
+  "borgomastro": {
+    "kind": "role",
+    "faction": "citta",
+    "name": ["Mayor", "Borgomastro"],
+    "description": [
+      "May vote at the Runoff even if Accused. May point to a player during the Runoff: that player receives a number of votes equal to the City-Faction Roles in play, plus one. They may only point to the player they are voting for, and may do so at every Runoff.",
+      "Può votare al Ballottaggio anche se è Accusato. Può segnalare un giocatore durante il Ballottaggio: quel giocatore riceve un numero di voti pari ai ruoli con Fazione Città in gioco più uno. Può segnalare soltanto il giocatore per cui sta votando e può farlo a ogni Ballottaggio."
+    ]
+  },
+  "medium": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Medium", "Medium"],
+    "description": [
+      "From the second night onward, they point to an eliminated player and discover whether they had a Dark Aura. If the player pointed to is a Spirit, that Spirit shows their Role to the Medium. If it is the second time that Spirit has been pointed to, the Medium eliminates them.",
+      "Dalla seconda notte, indica un giocatore eliminato e scopre se possedeva Aura Oscura. Se il giocatore indicato è uno Spirito, questo mostrerà il suo ruolo al Medium. Se è la seconda volta che lo Spirito è stato indicato, il Medium lo elimina."
+    ],
+    "mystical": true
+  },
+  "mercante": {
+    "kind": "role",
+    "faction": "citta",
+    "name": ["Merchant", "Mercante"],
+    "description": [
+      "May vote at the Runoff even if Accused. In every Vote, they have no limit on the number of players they may vote for. The votes the Merchant receives are reduced by one for every other City-Faction player in the game.",
+      "Può votare al Ballottaggio anche se è Accusato. In ogni Votazione, non ha limite al numero di giocatori per cui può votare. I voti che il Mercante riceve vengono ridotti di uno per ogni altro giocatore con Fazione Città in gioco."
+    ]
+  },
+  "monaco": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Monk", "Monaco"],
+    "description": [
+      "The first night, they discover at least two Roles that are not in play, among the Possible Roles for this game.",
+      "La prima notte scopre almeno due Ruoli che non sono presenti in gioco, fra i Ruoli Possibili per la partita."
+    ]
+  },
+  "contadino_mostro": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Monster", "Mostro"],
+    "description": [
+      "Is Cursed from the very start of the game, so the Seer sees it with a Dark Aura. From the second night onward, any player who points to it is killed. The fact that the Monster is pointed to does not cancel the effect for the Role that pointed to it (except for Vampires/Nosferatu: if they point to it they are killed, but the Monster does not become a Vampire Spawn). If burned at the stake, it identifies the players who voted for it at the Runoff, points to one of them, and eliminates them from the game.",
+      "È Maledetto fin dall'inizio del gioco, quindi la Veggente lo vede con Aura Oscura. Dalla seconda notte, tutti i giocatori che lo indicano vengono uccisi. Il fatto che il Mostro venga indicato non annulla l'effetto del Ruolo che lo indica (ad eccezione dei Vampiri/Nosferatu, se essi lo indicano vengono uccisi, ma il Mostro non diventa Progenie Vampirica). Se viene messo al rogo, individua i giocatori che lo hanno votato al Ballottaggio, ne indica uno e lo elimina dal gioco."
+    ],
+    "group": "contadino",
+    "group_name": ["Peasant", "Contadino"],
+    "group_order": 3,
+    "group_intro": ["May have one of the following latent identities.", "Può avere una delle seguenti identità latenti."]
+  },
+  "negromante": {
+    "kind": "role",
+    "faction": "negromante",
+    "name": ["Necromancer", "Negromante"],
+    "description": [
+      "The first night, they identify the Hag, recognize the Gravedigger, and point to two players who become Cursed for as long as they are in play. If two or more Cursed players are eliminated by the start of a day, the Moderator announces it publicly. The following morning, if the Necromancer is still in play, all players with a Faction other than Necromancer die.",
+      "La prima notte individua la Megera, riconosce il Becchino e indica due giocatori che diventano Maledetti fino a quando lui è in gioco. Se all'inizio del giorno sono stati eliminati due o più Maledetti, il Moderatore lo comunica pubblicamente. Il Mattino successivo, se il Negromante è ancora in gioco, tutti i giocatori con fazione diversa da Negromante muoiono."
+    ],
+    "mystical": true,
+    "dark_aura": true
+  },
+  "nosferatu": {
+    "kind": "role",
+    "faction": "nosferatu",
+    "name": ["Nosferatu", "Nosferatu"],
+    "description": [
+      "The first night, they recognize the Ghoul and identify the Hag. From the second night onward, they identify the players killed that night and may point to one of them to bring them back to life. If that player is a Werewolf or the Vampire Hunter, the Nosferatu dies. If they are a Mystic, they come back to life without being transformed. Otherwise, the player who comes back to life recognizes the Nosferatu and becomes a Vampire Spawn with a Dark Aura and the Nosferatu Faction (losing any power they had). If the Nosferatu points to the Possessed, the Possessed is eliminated, but the Nosferatu acquires the Possessed Role. The Nosferatu is Undead and cannot become Infected. Other Undead can be neither saved nor transformed by the Nosferatu.",
+      "La prima notte riconosce il Ghoul e individua la Megera. Dalla seconda notte individua i giocatori uccisi quella notte. Può indicarne uno e farlo tornare in vita. Se è un Lupo Mannaro o il Cacciatore di Vampiri, il Nosferatu muore. Se è un Mistico, torna in vita senza trasformarsi. Altrimenti, il giocatore che torna in vita riconosce il Nosferatu e diventa una Progenie Vampirica con Aura Oscura e Fazione Nosferatu (perdendo qualsiasi potere avesse). Se il Nosferatu indica il Posseduto, quest'ultimo viene eliminato ma il Nosferatu acquisisce il ruolo Posseduto. È un Non Morto e non può essere contagiato. Gli altri Non Morti non possono essere né salvati né trasformati dal Nosferatu."
+    ],
+    "dark_aura": true
+  },
+  "oratore": {
+    "kind": "role",
+    "faction": "citta",
+    "name": ["Orator", "Oratore"],
+    "description": [
+      "May vote at the Runoff even if Accused. If another City-Faction player would be burned at the stake, the burning is cancelled. If not Accused, they may point to one or more players during the Runoff: if one of those players would be burned, the burning is cancelled. If two or more Accused are tied for the most votes and all but one are protected by the Orator, the remaining one is burned. If they choose to vote instead of pointing, they may vote for only one player.",
+      "Può votare al Ballottaggio anche se è Accusato. Se un altro giocatore con Fazione Città dovesse andare al rogo, il rogo viene annullato. Se non è Accusato, può segnalare uno o più giocatori durante il Ballottaggio: se uno di quei giocatori dovesse andare al rogo, il rogo viene annullato. Se due o più Accusati sono a pari merito col maggior numero di voti e tutti tranne uno sono protetti dall'Oratore, va al rogo quello rimasto. Se decide di votare anziché segnalare, può votare un solo giocatore."
+    ]
+  },
+  "altra_guardia": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Other Guard", "Altra Guardia"],
+    "description": [
+      "The first night, they recognize the other Guards, and the Moderator then indicates to them how many Criminals are present in the game.",
+      "La prima notte riconosce le altre Guardie, poi il moderatore indica loro quanti Criminali sono presenti in gioco."
+    ]
+  },
+  "altro_giullare": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Other Jester", "Altro Giullare"],
+    "description": [
+      "If burned at the stake, the burning is cancelled the following day regardless of the votes and powers used. They win if burned at the stake (the game does not end, though).",
+      "Se viene messo al rogo, il giorno successivo il rogo sarà annullato a prescindere dai voti e dai poteri utilizzati. Vince se viene messo al rogo (la partita non finisce però)."
+    ],
+    "win_condition": [
+      "Wins if burned at the stake (the game does not end, though).",
+      "Vince se viene messo al rogo (la partita non finisce però)."
+    ]
+  },
+  "altro_pazzo": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Other Madman", "Altro Pazzo"],
+    "description": [
+      "If eliminated because killed by the Werewolves, their attack is cancelled the following night. They win if eliminated this way (the game does not end, though). None of this applies if they are Protected by the Witch or saved by the Healer.",
+      "Se viene eliminato perché ucciso dai Lupi Mannari, la notte successiva il loro attacco sarà annullato. Vince se viene eliminato in questo modo (la partita non finisce però). Tutto questo non vale se è Protetto dalla Strega o salvato dal Guaritore."
+    ],
+    "win_condition": [
+      "Wins if eliminated by a Werewolf attack (the game does not end, though).",
+      "Vince se viene eliminato dall'attacco dei Lupi Mannari (la partita non finisce però)."
+    ]
+  },
+  "lupo_reietto": {
+    "kind": "role",
+    "faction": "lupi_mannari",
+    "name": ["Outcast Wolf", "Lupo Reietto"],
+    "description": [
+      "The first night, they identify the Traitor and the Hag and recognize the Werewolves. From the second night onward, they may point to a player: if the strongest Werewolf in play does so, that player is killed. They are Protected from the Pack Leader. They lose the game if the Pack Leader remains the strongest Werewolf in play. They can win even after being eliminated, provided the Werewolves win and the Pack Leader has also been eliminated. In the hierarchy, they rank right after the Pack Leader.",
+      "La prima notte individua il Traditore e la Megera e riconosce i Lupi Mannari. Dalla seconda notte può indicare un giocatore: se il Lupo Mannaro più forte in gioco lo fa, quel giocatore viene ucciso. È Protetto dal Capo Branco. Perde la partita se il Capo Branco rimane il Lupo Mannaro più forte in gioco. Può vincere anche dopo essere stato eliminato, purché vincano i Lupi Mannari e sia stato eliminato anche il Capo Branco. Nella gerarchia viene subito dopo il Capo Branco."
+    ],
+    "dark_aura": true
+  },
+  "capo_branco": {
+    "kind": "role",
+    "faction": "lupi_mannari",
+    "name": ["Pack Leader", "Capo Branco"],
+    "description": [
+      "Always in play. The first night, they recognize the other Werewolves and identify the Traitor and the Hag. From the second night onward, they may point to a player: if the strongest Werewolf in play does so, that player is killed. The Pack Leader is the highest-ranking Werewolf. They lose the game if the Outcast Wolf ends up as the strongest Werewolf in play.",
+      "Sempre in gioco. La prima notte riconosce gli altri Lupi Mannari e individua il Traditore e la Megera. Dalla seconda notte può indicare un giocatore: se il Lupo Mannaro più forte in gioco lo fa, quel giocatore viene ucciso. Il Capo Branco è il Lupo Mannaro più alto in gerarchia. Perde la partita se il Lupo Reietto rimane il Lupo Mannaro più forte in gioco."
+    ],
+    "dark_aura": true
+  },
+  "lupo_del_branco": {
+    "kind": "role",
+    "faction": "lupi_mannari",
+    "name": ["Pack Wolf", "Lupo del Branco"],
+    "description": [
+      "The first night, they recognize the other Werewolves and identify the Traitor and the Hag. From the second night onward, they may point to a player: if the strongest Werewolf in play does so, that player is killed. In the Werewolf hierarchy, they rank after the Pack Leader, the Outcast Wolf and the Wolf.",
+      "La prima notte riconosce gli altri Lupi Mannari e individua il Traditore e la Megera. Dalla seconda notte può indicare un giocatore: se il Lupo Mannaro più forte in gioco lo fa, quel giocatore viene ucciso. Nella gerarchia dei Lupi Mannari viene dopo il Capo Branco, il Lupo Reietto e il Lupo."
+    ],
+    "dark_aura": true
+  },
+  "azzeccagarbugli": {
+    "kind": "role",
+    "faction": "citta",
+    "name": ["Pettifogger", "Azzeccagarbugli"],
+    "description": [
+      "May vote at the Runoff even if Accused. May point to another player during the Accusations: if that player's Faction is City or Criminals, the votes they receive are reset to zero. Otherwise, they will be Accused regardless of the votes received, in addition to the players normally Accused. They cannot point to themselves.",
+      "Può votare al Ballottaggio anche se è Accusato. Può segnalare un altro giocatore durante le Accuse: se la sua Fazione è Città o Criminali, i voti che riceve vengono azzerati. Altrimenti, sarà Accusato a prescindere dai voti ricevuti, in aggiunta agli Accusati calcolati normalmente. Non può segnalare se stesso."
+    ]
+  },
+  "appestato": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Plague Bearer", "Appestato"],
+    "description": [
+      "Is Infected. At night, the two players seated next to them, and anyone who points to them, become Infected, just before the Healer opens their eyes. If at the start of the day half of the players (rounded down) are Infected, all players except the Undead (the Vampire, the Nosferatu and anyone they turned) are eliminated. The Undead and the Healer cannot become Infected. If the strongest Werewolf in play becomes Infected, the Werewolves' attack is cancelled the following night; if another Werewolf does, the attack succeeds.",
+      "È Contagiato. Di notte, i due giocatori che gli sono seduti accanto e tutti quelli che lo indicano diventano Contagiati, subito prima che il Guaritore apra gli occhi. Se all'inizio del giorno metà dei giocatori (arrotondata per difetto) sono Contagiati, tutti i giocatori ad eccezione dei Non Morti (il Vampiro, il Nosferatu e chi è stato trasformato da loro) vengono eliminati. I Non Morti e il Guaritore non possono essere contagiati. Se viene contagiato il Lupo Mannaro più forte in gioco, la notte successiva l'attacco dei Lupi è annullato; se viene contagiato un altro Lupo, l'attacco va a segno."
+    ]
+  },
+  "bracconiere": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Poacher", "Bracconiere"],
+    "description": [
+      "The first night, they discover how many Wolf Pack members are in play and whether the Lone Wolf is in play (who is not counted among them). During the Werewolves' turn they may show their Role card, keeping their eyes closed: if only one Werewolf remains in play, that Werewolf cannot attack that night.",
+      "La prima notte scopre quanti Lupi del Branco sono in gioco e se è in gioco il Lupo Solitario (che non viene conteggiato fra loro). Durante il turno dei Lupi Mannari può mostrare la propria carta Ruolo, tenendo gli occhi chiusi: se in gioco è rimasto soltanto un Lupo Mannaro, quella notte non può attaccare."
+    ]
+  },
+  "posseduto": {
+    "kind": "role",
+    "faction": "posseduto",
+    "name": ["Possessed", "Posseduto"],
+    "description": [
+      "The first night, they identify the Hag and recognize the Sinner. If killed at night, they are not considered eliminated from the game: they point to a player who recognizes them, and that player's Role becomes the Possessed. The Possessed keeps moving from one player to another this way until eliminated by being burned at the stake. If burned at the stake, they lose all powers and are permanently eliminated. If killed at night but not yet eliminated, the Possessed cannot interact or vote, but must still keep their eyes closed during the night.",
+      "La prima notte individua la Megera e riconosce il Peccatore. Se viene ucciso di notte, non è considerato eliminato dal gioco: indica un giocatore che lo riconosce, e il ruolo di quel giocatore diventa il Posseduto. Il Posseduto continua così a spostarsi da un giocatore all'altro finché non viene eliminato attraverso il Rogo. Se viene messo al rogo, perde tutti i poteri ed è definitivamente eliminato. Se è stato ucciso di notte ma non ancora eliminato, il Posseduto non può interagire o votare, ma deve comunque tenere gli occhi chiusi durante la notte."
+    ],
+    "dark_aura": true
+  },
+  "presenza": {
+    "kind": "spirit",
+    "name": ["Presence", "Presenza"],
+    "description": [
+      "In every Vote, they have no limit on the number of players they may vote for. If they had a Dark Aura, they win with any Shadow Victory. Otherwise, they win with any Human Victory.",
+      "In ogni Votazione, non ha limite al numero di giocatori per cui può votare. Se aveva Aura Oscura, vince con qualsiasi Vittoria dell'Ombra. Altrimenti vince con qualsiasi Vittoria degli Uomini."
+    ]
+  },
+  "prete": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Priest", "Prete"],
+    "description": [
+      "The first night, they identify the Sinner and discover whether Bocca di Rosa and the Possessed are in play. They are protected from the Possessed and, if attacked, are warned and strip the Possessed of all their powers.",
+      "La prima notte individua il Peccatore e scopre se Bocca di Rosa e il Posseduto sono in gioco. È protetto dal Posseduto e, se viene attaccato, viene avvisato e gli fa perdere tutti i poteri."
+    ]
+  },
+  "veggente": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Seer", "Veggente"],
+    "description": [
+      "Always in play. Every night, they point to a player and discover whether they have a Dark Aura.",
+      "Sempre in gioco. Ogni notte indica un giocatore e scopre se possiede Aura Oscura."
+    ],
+    "mystical": true
+  },
+  "sidhe": {
+    "kind": "role",
+    "faction": "creature_piccolo_popolo",
+    "name": ["Sidhe", "Sidhe"],
+    "description": [
+      "The first night, they recognize the other Fair Folk. They are protected from Mystics. They win with any Human Victory, provided at least one Fair Folk creature remains in play. The Medium's power works on them normally once they have been eliminated.",
+      "La prima notte riconosce le altre creature del Piccolo Popolo. È protetta dai Mistici. Vince con qualsiasi Vittoria degli Uomini, purché rimanga in gioco almeno una creatura del Piccolo Popolo. Una volta eliminata, il potere del Medium funziona normalmente."
+    ],
+    "mystical": true
+  },
+  "peccatore": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Sinner", "Peccatore"],
+    "description": [
+      "The first night, they are identified by the Priest. They open their eyes during the Possessed's turn. If they remain in play, they win with a Human Victory; otherwise, they win if the Possessed wins. This Victory Condition replaces the Village's when the Possessed is among the Possible Roles.",
+      "La prima notte viene individuato dal Prete. Apre gli occhi nel turno del Posseduto. Se rimane in gioco, vince con una Vittoria degli Uomini, altrimenti vince se vince il Posseduto. Questa Condizione di Vittoria sostituisce quella del Villaggio quando il Posseduto è fra i Ruoli Possibili."
+    ],
+    "dark_aura": true
+  },
+  "spettro": {
+    "kind": "spirit",
+    "name": ["Specter", "Spettro"],
+    "description": [
+      "May point to a player in every Vote: that player receives a number of votes equal to the Spirits in play, plus one. They win with any Shadow Victory. If the Medium is in play, the Specter can neither vote nor point, but the Medium is considered Cursed.",
+      "Può segnalare un giocatore in ogni Votazione: quel giocatore riceve un numero di voti pari agli Spiriti in gioco più uno. Vince con qualsiasi Vittoria dell'Ombra. Se il Medium è in gioco, lo Spettro non può né votare né segnalare, ma il Medium è considerato maledetto."
+    ]
+  },
+  "spia": {
+    "kind": "role",
+    "faction": "criminali",
+    "name": ["Spy", "La Spia"],
+    "description": [
+      "The first night, they recognize the Criminals. They may keep their eyes open during the Accusation Votes. If they do, they must vote for themselves in that Vote. The Spy will also be aware of any Spirits present in the game.",
+      "La prima notte riconosce i criminali. Può tenere gli occhi aperti durante le Votazioni per le Accuse. Se lo fa, in quella Votazione deve votare per se stessa. La Spia sarà a conoscenza anche di eventuali Spiriti presenti in gioco."
+    ]
+  },
+  "spada": {
+    "kind": "talisman",
+    "name": ["Sword", "Spada"],
+    "description": [
+      "At the start of the game the Moderator secretly and randomly draws the first holder of the Sword. From the second night onward, if the Sword's Holder is pointed to by a Creature of the Shadow, that player is killed. The Sword is destroyed the same way as the Amulet.",
+      "All'inizio della partita il Moderatore sorteggia casualmente e segretamente il primo possessore della Spada. A partire dalla seconda notte, se il Possessore della Spada viene indicato da una Creatura dell'Ombra, quel giocatore viene ucciso. La Spada viene distrutta come l'Amuleto."
+    ]
+  },
+  "templare": {
+    "kind": "role",
+    "faction": "inquisizione",
+    "name": ["Templar", "Templare"],
+    "description": [
+      "The first night, they are identified by the Inquisitor. The morning after the Inquisitor is eliminated, the Moderator publicly announces a countdown of as many days as there are Mystics in play. If any Mystics are still in play when it ends, all players are eliminated. The countdown continues even if the Templar is eliminated.",
+      "La prima notte viene individuato dall'Inquisitore. Il mattino seguente all'eliminazione dell'Inquisitore, il Moderatore annuncia pubblicamente un conto alla rovescia di tanti giorni quanti sono i Mistici in gioco. Se allo scadere sono rimasti in gioco dei Mistici, tutti i giocatori vengono eliminati. Il conto alla rovescia continua anche se il Templare viene eliminato."
+    ]
+  },
+  "ladra": {
+    "kind": "role",
+    "faction": "criminali",
+    "name": ["Thief", "Ladra"],
+    "description": [
+      "The first night, they recognize the Criminals. Once per game, from the second night onward, they may open their eyes during a Mystic's turn, deciding as soon as that Mystic is called: if the Mystic is in play, she recognizes them, then closes her eyes before they use their power. The first time she is attacked, she is Protected from the Creatures of the Shadow.",
+      "La prima notte riconosce i criminali. Una volta per partita, dalla seconda notte, può aprire gli occhi nel turno di un Mistico, decidendolo non appena viene chiamato: se il Mistico è in gioco lo riconosce, poi richiude gli occhi prima che usi il proprio potere. La prima volta che viene attaccata è Protetta dalle Creature dell'Ombra."
+    ]
+  },
+  "traditore": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Traitor", "Traditore"],
+    "description": [
+      "The first night, they are identified by the Wolves. If attacked, they are protected and recognize them. They win if the Werewolves or the Lone Wolf win.",
+      "La prima notte viene individuato dai Lupi. Se viene attaccato, è protetto e li riconosce. Vince se vincono i Lupi Mannari o il Lupo Solitario."
+    ],
+    "win_condition": ["Wins if the Werewolves or the Lone Wolf win.", "Vince se vincono i Lupi Mannari o il Lupo Solitario."]
+  },
+  "viaggiatore": {
+    "kind": "role",
+    "faction": "nessuna",
+    "name": ["Traveler", "Viaggiatore"],
+    "description": [
+      "If, at the start of the day, six or fewer players remain in the game, the Traveler is eliminated at the end of the following night. They win if eliminated this way, or if they are still in play at the end of the game. The Moderator may change the threshold depending on the number of players.",
+      "Se all'inizio del giorno sono in gioco sei giocatori o meno, il Viaggiatore viene eliminato al termine della notte successiva. Vince se viene eliminato in questo modo o se è in gioco al termine della partita. Il Moderatore può cambiare la soglia in base al numero di giocatori."
+    ],
+    "win_condition": [
+      "Wins if eliminated for being one of six or fewer remaining players, or if still in play at the end of the game.",
+      "Vince se viene eliminato per essere rimasto tra sei o meno giocatori, o se è ancora in gioco al termine della partita."
+    ]
+  },
+  "vampiro": {
+    "kind": "role",
+    "faction": "vampiro",
+    "name": ["Vampire", "Vampiro"],
+    "description": [
+      "The first night, they recognize the Ghoul and identify the Hag. From the second night onward, they may point to a player, who is warned. If that player is the Vampire Hunter or a Werewolf, the Vampire is killed. If they are a Mystic, nothing happens. Otherwise, that player recognizes them and becomes a Vampire Spawn with a Dark Aura and the Vampire Faction. If the Vampire points to the Possessed, the Possessed is eliminated, but the Vampire acquires the Possessed Role. The Vampire is Undead and cannot become Infected.",
+      "La prima notte riconosce il Ghoul e individua la Megera. Dalla seconda notte, può indicare un giocatore che viene avvisato. Se è il Cacciatore di Vampiri o un Lupo Mannaro, il Vampiro viene ucciso. Se è un Mistico, non accade nulla. Altrimenti quel giocatore lo riconosce e diventa una Progenie Vampirica con Aura Oscura e Fazione Vampiro. Se il Vampiro indica il Posseduto, quest'ultimo viene eliminato, ma il Vampiro acquisisce il Ruolo Posseduto. È un Non Morto e non può essere contagiato."
+    ],
+    "dark_aura": true
+  },
+  "cacciatore_di_vampiri": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Vampire Hunter", "Cacciatore di Vampiri"],
+    "description": [
+      "The first night, they discover whether the Vampire and the Nosferatu are in play. They are protected from the Vampire and, if attacked, are warned and eliminate them. The same applies to the Nosferatu.",
+      "La prima notte scopre se il Vampiro e il Nosferatu sono in gioco. È protetto dal Vampiro e, se viene attaccato, viene avvisato e lo elimina. Lo stesso vale per il Nosferatu."
+    ]
+  },
+  "velo_del_destino": {
+    "kind": "talisman",
+    "name": ["Veil of Fate", "Velo del Destino"],
+    "description": [
+      "At the start of the game the Moderator secretly and randomly draws the first holder of the Veil. Every night the talisman moves clockwise. It inverts the Aura of the player who holds it.",
+      "All'inizio della partita il Moderatore sorteggia casualmente e segretamente il primo possessore del Velo. Ogni notte il talismano si sposta in senso orario. Inverte l'Aura del giocatore che lo Possiede."
+    ]
+  },
+  "strega": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Witch", "Strega"],
+    "description": [
+      "Every night, from the second onward, she points to a player, who is Protected from the Creatures of the Shadow for that night. She also discovers whether that player is Cursed. She cannot protect herself.",
+      "Ogni notte, a partire dalla seconda, indica un giocatore che sarà Protetto dalle Creature dell'Ombra per quella notte. Scopre inoltre se il giocatore indicato è Maledetto. Non può proteggere se stessa."
+    ],
+    "mystical": true
+  },
+  "mago": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Wizard", "Mago"],
+    "description": [
+      "Every night, they point to a player and discover whether they are a Mystic. The first night, they also discover whether any Inquisition Roles are in play.",
+      "Ogni notte indica un giocatore e scopre se è Mistico. La prima notte scopre inoltre se sono in gioco ruoli dell'Inquisizione."
+    ],
+    "mystical": true
+  },
+  "lupo": {
+    "kind": "role",
+    "faction": "lupi_mannari",
+    "name": ["Wolf", "Il Lupo"],
+    "description": [
+      "The first night, they recognize the other Werewolves and identify the Traitor and the Hag. From the second night onward, they may point to a player: if the strongest Werewolf in play does so, that player is killed. In the Werewolf hierarchy, they rank before the Pack Wolf.",
+      "La prima notte riconosce gli altri Lupi Mannari e individua il Traditore e la Megera. Dalla seconda notte può indicare un giocatore: se il Lupo Mannaro più forte in gioco lo fa, quel giocatore viene ucciso. Nella gerarchia dei Lupi Mannari viene prima del Lupo del Branco."
+    ],
+    "dark_aura": true
+  },
+  "contadino_discendente_lupi": {
+    "kind": "role",
+    "faction": "villaggio",
+    "name": ["Wolf-Kin", "Discendente dei Lupi"],
+    "description": [
+      "Is Protected from the Werewolves. If attacked by them, recognizes them and becomes a Werewolf, with their Faction (Werewolves, or Lone Wolf if attacked by the Lone Wolf) and a Dark Aura.",
+      "È Protetto dai Lupi Mannari. Se viene attaccato, li riconosce e diventa un Lupo Mannaro, con la relativa Fazione (Lupi Mannari, oppure Lupo Solitario se è lui ad attaccarlo) e Aura Oscura."
+    ],
+    "group": "contadino",
+    "group_name": ["Peasant", "Contadino"],
+    "group_order": 2,
+    "group_intro": ["May have one of the following latent identities.", "Può avere una delle seguenti identità latenti."]
+  },
+  "giovane_lupo": {
+    "kind": "role",
+    "faction": "lupi_mannari",
+    "name": ["Young Wolf", "Giovane Lupo"],
+    "description": [
+      "The first night, they recognize the other Werewolves and identify the Traitor and the Hag. They open their eyes during the Werewolves' turn but can never attack, not even as the last Werewolf in play. If burned at the stake, the following night the Werewolves attack twice. The Young Wolf is the lowest-ranking Werewolf.",
+      "La prima notte riconosce gli altri Lupi Mannari e individua il Traditore e la Megera. Apre gli occhi nel turno dei Lupi Mannari ma non può mai attaccare, nemmeno se è l'ultimo Lupo Mannaro in gioco. Se viene messo al rogo, la notte successiva i Lupi Mannari attaccano due volte. Il Giovane Lupo è il più basso in gerarchia tra i Lupi Mannari."
+    ],
+    "dark_aura": true
+  }
+}

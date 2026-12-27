@@ -1,0 +1,1551 @@
+{
+  "first_night": [
+    {
+      "id": "guardia_corrotta_note",
+      "roles": ["guardia_corrotta"],
+      "name": ["Corrupt Guard", "Guardia Corrotta"],
+      "note": [
+        "She's grouped with the Criminals for her own recognition, but she ALSO needs to see the Guards during the Guardie call right after — don't skip her there.",
+        "È raggruppata con i Criminali per il suo riconoscimento, ma deve ANCHE vedere le Guardie durante la chiamata Guardie subito dopo — non dimenticarla lì."
+      ],
+      "with": ["guardia", "altra_guardia"]
+    },
+    {
+      "id": "contadino_identity_note",
+      "roles": ["contadino_eroe", "contadino_discendente_lupi", "contadino_mostro"],
+      "name": ["Peasant", "Contadino"],
+      "note": [
+        "Remember which Peasant card you secretly gave each identity: you must recall it at the table without checking notes.",
+        "Ricorda a quale carta Contadino hai assegnato segretamente ciascuna identità: dovrai ricordarlo al tavolo senza consultare appunti."
+      ]
+    },
+    {
+      "id": "negromante_curse_note",
+      "roles": ["negromante"],
+      "name": ["Necromancer", "Negromante"],
+      "parts": [
+        {
+          "text": [
+            "Two players just became Cursed. Remember who they are: it matters for the votes, the end of the game and the morning announcement if two or more are eliminated.",
+            "Due giocatori sono appena diventati Maledetti. Ricorda chi sono: conta per le votazioni, per la fine della partita e per l'annuncio del mattino se ne vengono eliminati due o più."
+          ]
+        },
+        {
+          "text": [
+            "The Witch discovers whether whoever she points to is Cursed.",
+            "La Strega scopre se chi indica è Maledetto."
+          ],
+          "roles": ["strega"]
+        },
+        {
+          "text": [
+            "There must be exactly two: if a target is Protected, gesture \"no\" and have the Necromancer choose someone else.",
+            "Devono essere esattamente due: se un bersaglio è Protetto, fai cenno di \"no\" e fai scegliere qualcun altro."
+          ],
+          "roles": ["leprecauno", "goblin", "sidhe", "giulietta", "eremita", "ladra"]
+        },
+        {
+          "text": [
+            "If the target was the Thief, her protection is used up.",
+            "Se il bersaglio era la Ladra, la sua protezione è consumata."
+          ],
+          "roles": ["ladra"]
+        }
+      ]
+    }
+  ],
+  "every_night": [
+    {
+      "id": "mystic_inquisitore_note",
+      "roles": ["inquisitore"],
+      "name": ["Inquisitor", "Inquisitore"],
+      "parts": [
+        {
+          "text": [
+            "If any Mystic points to the Inquisitor during their own turn, the Inquisitor opens their eyes and recognizes them, then closes them before the Mystic's power takes effect.",
+            "Se un Mistico qualsiasi indica l'Inquisitore durante il proprio turno, l'Inquisitore apre gli occhi e lo riconosce, poi li richiude prima che il potere del Mistico abbia effetto."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fair_folk_mystic_note",
+      "roles": ["leprecauno", "goblin", "sidhe"],
+      "name": ["Fair Folk", "Creature del Piccolo Popolo"],
+      "parts": [
+        {
+          "text": [
+            "The Fair Folk are Protected from Mystics. If a Mystic points to one of them, cross your arms: the action has failed, and the Mystic therefore understands who they pointed to.",
+            "Le Creature del Piccolo Popolo sono Protette dai Mistici. Se un Mistico ne indica una, incrocia le braccia: l'azione è fallita, e il Mistico capisce così chi ha indicato."
+          ]
+        },
+        {
+          "text": ["The Healer does not waste their power.", "Il Guaritore non spreca il potere."],
+          "roles": ["guaritore"]
+        },
+        {
+          "text": [
+            "The Medium is the exception: they read an eliminated Fair Folk's Aura normally.",
+            "Fa eccezione il Medium, che vede normalmente l'Aura di una creatura eliminata."
+          ],
+          "roles": ["medium"]
+        }
+      ]
+    },
+    {
+      "id": "megera_interactions_note",
+      "roles": ["megera"],
+      "name": ["Hag", "Megera"],
+      "parts": [
+        {
+          "text": [
+            "If a Mystic points to the Hag, that Mystic becomes Cursed for as long as she is in play. The first answer, about the Hag herself, is truthful.",
+            "Se un Mistico indica la Megera, diventa Maledetto finché lei è in gioco. Il primo responso, quello sulla Megera stessa, è corretto."
+          ]
+        },
+        {
+          "text": [
+            "The Healer brings her back to life and becomes Cursed.",
+            "Il Guaritore la riporta in vita e diventa Maledetto."
+          ],
+          "roles": ["guaritore"]
+        },
+        {
+          "text": ["The Guild Leader is not affected.", "Il Capo Gilda non subisce effetti."],
+          "roles": ["capo_gilda"]
+        }
+      ]
+    },
+    {
+      "id": "maledetti_responsi_note",
+      "roles": ["megera", "negromante"],
+      "with": ["veggente", "sensitiva", "mago", "strega", "medium"],
+      "name": ["Cursed Mystics", "Mistici Maledetti"],
+      "parts": [
+        {
+          "text": [
+            "From the night after the curse, and until whoever caused it is eliminated, a Cursed Mystic only gets negative answers.",
+            "Dalla notte dopo la maledizione, e finché chi l'ha causata non viene eliminato, un Mistico Maledetto riceve solo responsi negativi."
+          ],
+          "roles": ["veggente", "sensitiva", "mago", "strega"]
+        },
+        {
+          "text": [
+            "The Seer always gets thumbs down (no Dark Aura).",
+            "La Veggente riceve sempre pollice giù (nessuna Aura Oscura)."
+          ],
+          "roles": ["veggente"]
+        },
+        {
+          "text": [
+            "The Clairvoyant always gets thumbs down (no other Faction).",
+            "La Sensitiva riceve sempre pollice giù (nessuna Fazione diversa da Villaggio)."
+          ],
+          "roles": ["sensitiva"]
+        },
+        {
+          "text": [
+            "The Wizard always gets thumbs down (not a Mystic).",
+            "Il Mago riceve sempre pollice giù (non è un Mistico)."
+          ],
+          "roles": ["mago"]
+        },
+        {
+          "text": [
+            "The Witch always gets thumbs down (not Cursed) and protects no one, without being told.",
+            "La Strega riceve sempre pollice giù (non è Maledetto) e non protegge più nessuno, senza saperlo."
+          ],
+          "roles": ["strega"]
+        },
+        {
+          "text": ["The Medium is not affected.", "Il Medium non subisce effetti."],
+          "roles": ["medium"]
+        }
+      ]
+    },
+    {
+      "id": "nosferatu_kill_trigger_note",
+      "roles": ["nosferatu"],
+      "name": ["Nosferatu", "Nosferatu"],
+      "parts": [
+        {
+          "text": [
+            "Werewolf: they come back to life and the Nosferatu dies. Mystic: they come back to life unchanged. Undead or Protected player: nothing happens.",
+            "Lupo Mannaro: torna in vita e il Nosferatu muore. Mistico: torna in vita così com'era. Non Morto o giocatore Protetto: non accade nulla."
+          ]
+        },
+        {
+          "text": [
+            "Vampire Hunter: warn them; the Nosferatu dies and they stay dead.",
+            "Cacciatore di Vampiri: avvisalo; il Nosferatu muore e lui resta morto."
+          ],
+          "roles": ["cacciatore_di_vampiri"]
+        },
+        {
+          "text": [
+            "The Nosferatu acts even on the night they are killed.",
+            "Il Nosferatu agisce anche nella notte in cui viene ucciso."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vampiro_kill_trigger_note",
+      "roles": ["vampiro"],
+      "name": ["Vampire", "Vampiro"],
+      "parts": [
+        {
+          "text": [
+            "Werewolf: the Vampire is killed, even if someone is Protected.",
+            "Lupo Mannaro: il Vampiro viene ucciso, anche se qualcuno è Protetto."
+          ]
+        },
+        {
+          "text": ["Vampire Hunter: the same, and warn them.", "Cacciatore di Vampiri: lo stesso, e avvisalo."],
+          "roles": ["cacciatore_di_vampiri"]
+        },
+        {
+          "text": [
+            "Mystic: warn them, but they do not open their eyes and nothing happens. Undead or Protected player: nothing happens and they are not warned. Anyone else is turned and opens their eyes.",
+            "Mistico: avvisalo, ma non apre gli occhi e non accade nulla. Non Morto o giocatore Protetto: non accade nulla e non va avvisato. Chiunque altro si trasforma e apre gli occhi."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bracconiere_report_note",
+      "roles": ["bracconiere"],
+      "name": ["Poacher", "Bracconiere"],
+      "note": [
+        "During the Werewolves' turn the Poacher may show their Role card, with their eyes closed. If a single Werewolf remains in play, that Werewolf cannot attack tonight.",
+        "Durante il turno dei Lupi Mannari il Bracconiere può mostrare la propria carta, tenendo gli occhi chiusi. Se è rimasto un solo Lupo Mannaro in gioco, questa notte non può attaccare."
+      ]
+    },
+    {
+      "id": "lupo_solitario_fill_in_note",
+      "roles": ["lupo_solitario"],
+      "name": ["Lone Wolf", "Lupo Solitario"],
+      "note": [
+        "If no regular Wolf Pack members remain in play, the Lone Wolf steps in as the attacking wolf for that night instead.",
+        "Se non restano più Lupi del Branco in gioco, il Lupo Solitario prende il loro posto come lupo che attacca quella notte."
+      ]
+    },
+    {
+      "id": "assassino_power_note",
+      "roles": ["assassino"],
+      "name": ["Assassin", "Assassino"],
+      "parts": [
+        {
+          "text": [
+            "Once per game, as soon as a Mystic is called. If that Mystic is in play, they are killed but finish their turn. Otherwise the Assassin points to a player, who is warned and killed.",
+            "Una volta per partita, appena viene chiamato un Mistico. Se quel Mistico è in gioco, viene ucciso ma conclude il proprio turno. Altrimenti l'Assassino indica un giocatore, che viene avvisato e ucciso."
+          ]
+        },
+        {
+          "text": [
+            "The Assassin is not a Creature of the Shadow: protections against those do not stop them.",
+            "L'Assassino non è una Creatura dell'Ombra: le protezioni contro di esse non lo fermano."
+          ],
+          "roles": ["eremita", "giulietta", "strega", "ladra"]
+        }
+      ]
+    },
+    {
+      "id": "capo_gilda_power_note",
+      "roles": ["capo_gilda"],
+      "name": ["Guild Leader", "Capo Gilda"],
+      "parts": [
+        {
+          "text": [
+            "Once per game, as soon as a Mystic is called. If that Mystic is in play, nothing happens. Otherwise the Guild Leader points to a player: a Werewolf causes the Guild Leader to be killed; a player of the City or Village Faction opens their eyes, recognizes them and becomes a Criminal; with anyone else nothing happens.",
+            "Una volta per partita, appena viene chiamato un Mistico. Se quel Mistico è in gioco, non accade nulla. Altrimenti il Capo Gilda indica un giocatore: se è un Lupo Mannaro, il Capo Gilda viene ucciso; se è di Fazione Città o Villaggio, apre gli occhi, lo riconosce e diventa Criminale; altrimenti non accade nulla."
+          ]
+        },
+        {
+          "text": [
+            "If they point to a Guard, the Guild Leader is killed.",
+            "Se indica una Guardia, il Capo Gilda viene ucciso."
+          ],
+          "roles": ["guardia", "altra_guardia"]
+        }
+      ]
+    },
+    {
+      "id": "ladra_power_note",
+      "roles": ["ladra"],
+      "name": ["Thief", "Ladra"],
+      "parts": [
+        {
+          "text": [
+            "Once per game, as soon as a Mystic is called. She sees who it is, then closes her eyes before the Mystic uses their power. She is also Protected the first time a Creature of the Shadow attacks her.",
+            "Una volta per partita, appena viene chiamato un Mistico. Vede chi è, poi richiude gli occhi prima che il Mistico usi il potere. È inoltre Protetta la prima volta che una Creatura dell'Ombra la attacca."
+          ]
+        },
+        {
+          "text": [
+            "That protection is used up at the first attack even if the Witch was already protecting her.",
+            "Questa protezione si consuma al primo attacco anche se la stava già proteggendo la Strega."
+          ],
+          "roles": ["strega"]
+        },
+        {
+          "text": ["It does not work against the Assassin.", "Non vale contro l'Assassino."],
+          "roles": ["assassino"]
+        },
+        {
+          "text": ["It does not work against the Monster.", "Non vale contro il Mostro."],
+          "roles": ["contadino_mostro"]
+        }
+      ]
+    },
+    {
+      "id": "gerarchia_lupi_note",
+      "roles": ["capo_branco", "lupo_reietto", "lupo", "lupo_del_branco", "giovane_lupo"],
+      "name": ["Werewolf hierarchy", "Gerarchia dei Lupi"],
+      "parts": [
+        {
+          "text": [
+            "The strongest Werewolf in play decides whether and whom to attack. From the strongest:",
+            "Decide se e chi attaccare il Lupo Mannaro più forte in gioco. Dal più forte:"
+          ]
+        },
+        {
+          "text": ["› Pack Leader", "› Capo Branco"],
+          "roles": ["capo_branco"]
+        },
+        {
+          "text": ["› Outcast Wolf", "› Lupo Reietto"],
+          "roles": ["lupo_reietto"]
+        },
+        {
+          "text": ["› Wolf", "› Il Lupo"],
+          "roles": ["lupo"]
+        },
+        {
+          "text": ["› Pack Wolf", "› Lupo del Branco"],
+          "roles": ["lupo_del_branco"]
+        },
+        {
+          "text": ["› Wolf-Kin (once transformed)", "› Discendente dei Lupi (se trasformato)"],
+          "roles": ["contadino_discendente_lupi"]
+        },
+        {
+          "text": ["› Young Wolf (can never attack)", "› Giovane Lupo (non può mai attaccare)"],
+          "roles": ["giovane_lupo"]
+        }
+      ]
+    },
+    {
+      "id": "cacciatore_attack_note",
+      "roles": ["cacciatore"],
+      "name": ["Hunter", "Cacciatore"],
+      "with": ["nonna"],
+      "parts": [
+        {
+          "text": [
+            "If the Grandmother has become a Werewolf, he is Protected from the Werewolves. If attacked then, he kills the Werewolf only if a single one is in play, even if either of them is otherwise Protected.",
+            "Se la Nonna è diventata Lupo, è Protetto dai Lupi Mannari. Se in quel caso viene attaccato, uccide il Lupo Mannaro solo se ce n'è soltanto uno in gioco, anche se uno dei due è Protetto in altro modo."
+          ]
+        },
+        {
+          "text": [
+            "The Lone Wolf does not count while Pack Wolves are in play.",
+            "Il Lupo Solitario non si conta finché ci sono Lupi del Branco."
+          ],
+          "roles": ["lupo_solitario"]
+        }
+      ]
+    },
+    {
+      "id": "giovane_lupo_note",
+      "roles": ["giovane_lupo"],
+      "name": ["Young Wolf", "Giovane Lupo"],
+      "note": [
+        "If burned today, the Werewolves attack twice tonight: resolve both attacks together, after both targets have been chosen. If the Young Wolf is the only Werewolf left, the game goes on but the Werewolves no longer kill at night.",
+        "Se oggi è stato messo al rogo, stanotte i Lupi Mannari attaccano due volte: risolvi i due attacchi insieme, dopo che sono stati indicati entrambi i bersagli. Se resta l'unico Lupo Mannaro, la partita continua ma di notte i Lupi non uccidono più."
+      ]
+    },
+    {
+      "id": "angelo_night_note",
+      "roles": ["angelo_custode"],
+      "name": ["Guardian Angel", "Angelo Custode"],
+      "parts": [
+        {
+          "text": [
+            "If the Beloved is attacked and killed, warn and kill the Guardian Angel instead, even if the Angel is Protected. It has no effect if the Beloved was already Protected.",
+            "Se l'Amato viene attaccato e ucciso, avvisa e uccidi al suo posto l'Angelo Custode, anche se è Protetto. Non ha effetto se l'Amato era già Protetto."
+          ]
+        },
+        {
+          "text": [
+            "It does not stop the Beloved from dying because of the bond between Juliet and Romeo.",
+            "Non evita la morte dovuta al legame fra Giulietta e Romeo."
+          ],
+          "roles": ["giulietta"]
+        },
+        {
+          "text": [
+            "It does not apply to the Vampire's attack, which does not kill.",
+            "Non vale per l'attacco del Vampiro, che non uccide."
+          ],
+          "roles": ["vampiro"]
+        },
+        {
+          "text": [
+            "It does not apply to whoever dies for pointing to the Monster.",
+            "Non vale per chi muore avendo indicato il Mostro."
+          ],
+          "roles": ["contadino_mostro"]
+        },
+        {
+          "text": ["If the Angel becomes Undead, the bond ends.", "Se l'Angelo diventa Non Morto, il legame termina."],
+          "roles": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": [
+            "If the Angel becomes the Possessed, the bond ends.",
+            "Se l'Angelo diventa il Posseduto, il legame termina."
+          ],
+          "roles": ["posseduto"]
+        }
+      ]
+    },
+    {
+      "id": "giulietta_note",
+      "roles": ["giulietta"],
+      "name": ["Juliet", "Giulietta"],
+      "note": [
+        "If Juliet or Romeo is killed tonight, warn and kill the other too. If one was burned today, the other dies tonight. Romeo keeps his Aura and powers, and his protection lasts as long as Juliet is in play. If Romeo attacks and suffers a counterattack, he still dies.",
+        "Se stanotte viene ucciso uno fra Giulietta e Romeo, avvisa e uccidi anche l'altro. Se uno dei due è stato messo al rogo oggi, l'altro muore stanotte. Romeo conserva Aura e poteri, e la sua protezione dura finché Giulietta è in gioco. Se Romeo attacca e subisce un contrattacco, muore comunque."
+      ]
+    },
+    {
+      "id": "eremita_note",
+      "roles": ["eremita"],
+      "name": ["Hermit", "Eremita"],
+      "note": [
+        "If a Creature of the Shadow attacks the Hermit, gesture \"no\" to them: the attack is cancelled and the Hermit is not told.",
+        "Se una Creatura dell'Ombra attacca l'Eremita, falle cenno di \"no\": l'attacco è annullato e l'Eremita non viene avvisato."
+      ]
+    },
+    {
+      "id": "ghoul_note",
+      "roles": ["ghoul"],
+      "name": ["Ghoul", "Ghoul"],
+      "with": ["vampiro", "nosferatu"],
+      "parts": [
+        {
+          "text": [
+            "If the Vampire or the Nosferatu would be killed during their own turn, by whoever they attacked, the Ghoul is killed instead.",
+            "Se il Vampiro o il Nosferatu dovesse essere ucciso durante il proprio turno, per mano di chi ha attaccato, viene invece ucciso il Ghoul."
+          ],
+          "all": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": [
+            "If the Vampire would be killed during their own turn, by whoever they attacked, the Ghoul is killed instead.",
+            "Se il Vampiro dovesse essere ucciso durante il proprio turno, per mano di chi ha attaccato, viene invece ucciso il Ghoul."
+          ],
+          "roles": ["vampiro"],
+          "unless": ["nosferatu"]
+        },
+        {
+          "text": [
+            "If the Nosferatu would be killed during their own turn, by whoever they attacked, the Ghoul is killed instead.",
+            "Se il Nosferatu dovesse essere ucciso durante il proprio turno, per mano di chi ha attaccato, viene invece ucciso il Ghoul."
+          ],
+          "roles": ["nosferatu"],
+          "unless": ["vampiro"]
+        },
+        {
+          "text": [
+            "This also applies if the Ghoul is Protected or was already killed that night. A Ghoul who has become Undead no longer opens their eyes in that turn and no longer replaces anyone.",
+            "Vale anche se il Ghoul è Protetto o è già stato ucciso quella notte. Un Ghoul diventato Non Morto non apre più gli occhi in quel turno e non sostituisce più nessuno."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spiriti_medium_note",
+      "roles": ["fantasma", "presenza", "spettro"],
+      "name": ["Spirits", "Spiriti"],
+      "note": [
+        "If the Medium points to a Spirit: the first time they show their card, the second time they discard it. A discarded card goes back among the three available, in place of a Rest in Peace, while everyone else has their eyes closed.",
+        "Se il Medium indica uno Spirito: la prima volta questo mostra la carta, la seconda la scarta. La carta scartata torna fra le tre disponibili al posto di un Riposa in Pace, mentre gli altri hanno gli occhi chiusi."
+      ],
+      "with": ["medium"]
+    },
+    {
+      "id": "traditore_note",
+      "roles": ["traditore"],
+      "name": ["Traitor", "Traditore"],
+      "parts": [
+        {
+          "text": [
+            "If attacked by the Werewolves they do not die: they open their eyes and recognize them, even if Protected by someone else.",
+            "Se viene attaccato dai Lupi non muore: apre gli occhi e li riconosce, anche se Protetto da altri."
+          ]
+        },
+        {
+          "text": [
+            "If the Grandmother becomes a Werewolf, show her who the Traitor is in the next turn.",
+            "Se la Nonna diventa Lupo, mostrale chi è il Traditore al turno successivo."
+          ],
+          "roles": ["nonna"]
+        },
+        {
+          "text": [
+            "If the Wolf-Kin becomes a Werewolf, show them who the Traitor is in the next turn.",
+            "Se il Discendente dei Lupi diventa Lupo, mostragli chi è il Traditore al turno successivo."
+          ],
+          "roles": ["contadino_discendente_lupi"]
+        }
+      ]
+    },
+    {
+      "id": "nonna_note",
+      "roles": ["nonna"],
+      "name": ["Grandmother", "Nonna"],
+      "parts": [
+        {
+          "text": [
+            "If attacked, she takes the card of the Werewolf who attacked and opens her eyes with the pack. That Werewolf is permanently eliminated: no one can bring them back. Nothing happens if she is Protected.",
+            "Se viene attaccata prende la carta del Lupo che l'ha attaccata e apre gli occhi con il branco. Quel Lupo è eliminato definitivamente: nessuno può riportarlo in vita. Se è Protetta non accade nulla."
+          ]
+        },
+        {
+          "text": ["Show her the Hag.", "Mostrale la Megera."],
+          "roles": ["megera"]
+        }
+      ]
+    },
+    {
+      "id": "cappuccetto_note",
+      "roles": ["cappuccetto_rosso"],
+      "name": ["Little Red Riding Hood", "Cappuccetto Rosso"],
+      "parts": [
+        {
+          "text": [
+            "She is Protected from the Werewolves as long as the Grandmother is in play and has not become a Werewolf.",
+            "È Protetta dai Lupi finché la Nonna è in gioco e non è diventata Lupo."
+          ],
+          "roles": ["nonna"]
+        },
+        {
+          "text": [
+            "If the last Werewolf attacks her, she opens her eyes and recognizes them even if she is Protected.",
+            "Se la attacca l'ultimo Lupo, apre gli occhi e lo riconosce anche se è Protetta."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mostro_note",
+      "roles": ["contadino_mostro"],
+      "name": ["Monster", "Mostro"],
+      "parts": [
+        {
+          "text": [
+            "From the second night, anyone who points to the Monster dies after using their power, even if Protected. Protecting the Monster changes nothing for whoever points to it. Once eliminated it no longer kills.",
+            "Dalla seconda notte chiunque indichi il Mostro muore dopo aver usato il potere, anche se Protetto. Proteggere il Mostro non cambia nulla per chi lo indica. Una volta eliminato non uccide più."
+          ]
+        },
+        {
+          "text": ["The Medium sees it with a White Aura.", "Il Medium lo vede con Aura Bianca."],
+          "roles": ["medium"]
+        }
+      ]
+    },
+    {
+      "id": "eroe_note",
+      "roles": ["contadino_eroe"],
+      "name": ["Hero", "Eroe"],
+      "parts": [
+        {
+          "text": [
+            "His power works only if he is actually killed by the Werewolves: not if he is Protected.",
+            "Il potere si attiva solo se viene davvero ucciso dai Lupi: non se è Protetto."
+          ]
+        },
+        {
+          "text": [
+            "Nor does it work if the Guardian Angel dies in his place.",
+            "Non si attiva nemmeno se al suo posto muore l'Angelo Custode."
+          ],
+          "roles": ["angelo_custode"]
+        }
+      ]
+    },
+    {
+      "id": "discendente_note",
+      "roles": ["contadino_discendente_lupi"],
+      "name": ["Wolf-Kin", "Discendente dei Lupi"],
+      "parts": [
+        {
+          "text": ["The transformation happens even if he is Protected.", "La trasformazione avviene anche se è Protetto."]
+        },
+        {
+          "text": ["It happens even if he is the Beloved.", "Avviene anche se è l'Amato."],
+          "roles": ["angelo_custode"]
+        },
+        {
+          "text": [
+            "If he is Romeo he leaves the Lovers, losing the protection and the bond with Juliet.",
+            "Se è Romeo lascia gli Amanti e perde la protezione e il legame con Giulietta."
+          ],
+          "roles": ["giulietta"]
+        },
+        {
+          "text": ["Show him the Hag.", "Mostragli la Megera."],
+          "roles": ["megera"]
+        }
+      ]
+    },
+    {
+      "id": "posseduto_note",
+      "roles": ["posseduto"],
+      "name": ["Possessed", "Posseduto"],
+      "parts": [
+        {
+          "text": [
+            "If killed, they must take over a player in play: if the target is Protected, they choose another. They are permanently eliminated if they choose someone killed that same night or if there is no valid target.",
+            "Se viene ucciso deve prendere il posto di un giocatore in gioco: se il bersaglio è Protetto, ne sceglie un altro. È eliminato definitivamente se sceglie qualcuno ucciso quella stessa notte o se non ha bersagli validi."
+          ]
+        },
+        {
+          "text": ["The same happens if they choose the Priest.", "Lo stesso accade se sceglie il Prete."],
+          "roles": ["prete"]
+        },
+        {
+          "text": [
+            "If the Vampire points to them, the Possessed is eliminated and the Vampire becomes the new Possessed.",
+            "Se lo indica il Vampiro, il Posseduto è eliminato e il Vampiro diventa il nuovo Posseduto."
+          ],
+          "roles": ["vampiro"]
+        },
+        {
+          "text": [
+            "If the Nosferatu points to them, the Possessed is eliminated and the Nosferatu becomes the new Possessed.",
+            "Se lo indica il Nosferatu, il Posseduto è eliminato e il Nosferatu diventa il nuovo Posseduto."
+          ],
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": ["If the Healer saves them, they do not use the power.", "Se il Guaritore lo salva, non usa il potere."],
+          "roles": ["guaritore"]
+        }
+      ]
+    },
+    {
+      "id": "strega_note",
+      "roles": ["strega"],
+      "name": ["Witch", "Strega"],
+      "parts": [
+        {
+          "text": [
+            "Her protection works only against the Creatures of the Shadow, and not against counterattacks. An attack on a Protected player is wasted; do not warn the target.",
+            "La sua protezione vale solo contro le Creature dell'Ombra, e non contro i contrattacchi. L'attacco su un giocatore Protetto è sprecato; non avvisare il bersaglio."
+          ]
+        },
+        {
+          "text": ["It does not stop the Assassin.", "Non ferma l'Assassino."],
+          "roles": ["assassino"]
+        },
+        {
+          "text": ["It does not break the bond between Juliet and Romeo.", "Non annulla il legame fra Giulietta e Romeo."],
+          "roles": ["giulietta"]
+        }
+      ]
+    },
+    {
+      "id": "medium_note",
+      "roles": ["medium"],
+      "name": ["Medium", "Medium"],
+      "parts": [
+        {
+          "text": [
+            "They see the Aura the player had when eliminated.",
+            "Vede l'Aura che il giocatore aveva quando è stato eliminato."
+          ]
+        },
+        {
+          "text": [
+            "They do not see the curse: a Cursed player shows their original Aura.",
+            "Non vede la maledizione: un Maledetto mostra la sua Aura originaria."
+          ],
+          "roles": ["negromante", "megera", "contadino_mostro"]
+        },
+        {
+          "text": ["Anyone turned into an Undead shows a Dark Aura.", "Chi era diventato Non Morto mostra Aura Oscura."],
+          "roles": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": ["Anyone who had become a Werewolf shows a Dark Aura.", "Chi era diventato Lupo mostra Aura Oscura."],
+          "roles": ["nonna", "contadino_discendente_lupi"]
+        }
+      ]
+    },
+    {
+      "id": "cdv_note",
+      "roles": ["cacciatore_di_vampiri"],
+      "with": ["vampiro", "nosferatu"],
+      "name": ["Vampire Hunter", "Cacciatore di Vampiri"],
+      "parts": [
+        {
+          "text": [
+            "Warn them and kill the attacker even if either is Protected.",
+            "Avvisalo e uccidi chi lo ha attaccato anche se uno dei due è Protetto."
+          ]
+        },
+        {
+          "text": [
+            "If the Nosferatu points to them while they are dead, they are not brought back.",
+            "Se il Nosferatu lo indica quando è morto, non torna in vita."
+          ],
+          "roles": ["nosferatu"]
+        }
+      ]
+    },
+    {
+      "id": "lupi_attacco_note",
+      "roles": ["capo_branco", "lupo_reietto", "lupo", "lupo_del_branco", "lupo_solitario"],
+      "name": ["Werewolf attack", "Attacco dei Lupi"],
+      "note": [
+        "The Werewolves may also point to themselves, to another Werewolf or to no one. An attack on a Protected player is wasted: they do not choose again.",
+        "I Lupi possono indicare anche se stessi, un altro Lupo o nessuno. L'attacco su un giocatore Protetto è sprecato: non scelgono di nuovo."
+      ]
+    }
+  ],
+  "morning": [
+    {
+      "id": "pazzo_check_note",
+      "roles": ["pazzo", "altro_pazzo"],
+      "name": ["Madman", "Pazzo"],
+      "parts": [
+        {
+          "text": [
+            "Check whether the Madman was killed by the Werewolves last night. If so, they are eliminated and win, but the game goes on: what is cancelled is the Werewolves' attack on the FOLLOWING night. None of this applies if they were Protected.",
+            "Controlla se il Pazzo è stato ucciso dai Lupi Mannari la notte scorsa. Se sì, viene eliminato e vince, ma la partita continua: a essere annullato è l'attacco dei Lupi della notte SUCCESSIVA. Se era Protetto, tutto questo non vale."
+          ]
+        },
+        {
+          "text": ["Nor does it apply if the Healer saved them.", "Non vale nemmeno se lo ha salvato il Guaritore."],
+          "roles": ["guaritore"]
+        },
+        {
+          "text": [
+            "If the Werewolves have two attacks that night because of the Young Wolf, both are cancelled.",
+            "Se quella notte i Lupi hanno due attacchi per via del Giovane Lupo, sono annullati entrambi."
+          ],
+          "roles": ["giovane_lupo"]
+        }
+      ]
+    },
+    {
+      "id": "templare_trigger_note",
+      "roles": ["templare"],
+      "name": ["Templar", "Templare"],
+      "note": [
+        "Check whether the Inquisitor was eliminated. If so, the following morning announce the countdown: as many days as there are Mystics in play. Announce the days left every morning, even if the Templar dies. When it ends, all players are eliminated only if any Mystics are still in play.",
+        "Controlla se l'Inquisitore è stato eliminato. Se sì, il mattino seguente annuncia il conto alla rovescia: tanti giorni quanti sono i Mistici in gioco. Ogni mattina annuncia quanti ne mancano, anche se il Templare muore. Allo scadere, tutti i giocatori vengono eliminati solo se in gioco ci sono ancora Mistici."
+      ],
+      "with": ["inquisitore"]
+    },
+    {
+      "id": "appestato_threshold_note",
+      "roles": ["appestato"],
+      "name": ["Plague Bearer", "Appestato"],
+      "parts": [
+        {
+          "text": [
+            "Check the Infected count every morning, remembering that eliminations change who sits next to the Plague Bearer. If at least half of the players (rounded down) are Infected, everyone is eliminated immediately.",
+            "Controlla il numero di Contagiati ogni mattina, ricordando che le eliminazioni cambiano chi siede accanto all'Appestato. Se almeno metà dei giocatori (arrotondata per difetto) sono Contagiati, vengono eliminati subito tutti."
+          ]
+        },
+        {
+          "text": [
+            "The Undead (Vampire Spawn included) are not eliminated and cannot be Infected; anyone who becomes Undead is cured.",
+            "I Non Morti (compresa la Progenie Vampirica) non vengono eliminati e non possono essere contagiati; chi diventa Non Morto guarisce."
+          ],
+          "roles": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": ["The Healer cannot be Infected.", "Il Guaritore non può essere contagiato."],
+          "roles": ["guaritore"]
+        }
+      ]
+    },
+    {
+      "id": "becchino_curse_announce_note",
+      "roles": ["becchino"],
+      "name": ["Gravedigger", "Becchino"],
+      "with": ["negromante", "megera", "contadino_mostro"],
+      "parts": [
+        {
+          "text": [
+            "If any Cursed players were eliminated since yesterday morning, announce it out loud publicly.",
+            "Se dal mattino precedente sono stati eliminati giocatori Maledetti, annuncialo pubblicamente ad alta voce."
+          ]
+        },
+        {
+          "text": [
+            "Do it only if the Gravedigger chose not to side with the Necromancer.",
+            "Fallo solo se il Becchino ha scelto di non schierarsi con il Negromante."
+          ],
+          "roles": ["negromante"]
+        }
+      ]
+    },
+    {
+      "id": "negromante_curse_announce_note",
+      "roles": ["negromante"],
+      "name": ["Necromancer", "Negromante"],
+      "parts": [
+        {
+          "text": [
+            "If at the start of the day two or more Cursed players have been eliminated, announce it out loud. The following morning, if the Necromancer is still in play, all players of any other Faction die. Count every Cursed eliminated during the whole game, by whatever cause. The massacre ignores every protection.",
+            "Se all'inizio del giorno sono stati eliminati due o più giocatori Maledetti, annuncialo ad alta voce. Il mattino successivo, se il Negromante è ancora in gioco, muoiono tutti i giocatori con Fazione diversa da Negromante. Conta tutti i Maledetti eliminati nel corso della partita, per qualsiasi causa. La strage ignora ogni protezione."
+          ]
+        },
+        {
+          "text": ["Those Cursed by the Hag count too.", "Contano anche i Maledetti dalla Megera."],
+          "roles": ["megera"]
+        }
+      ]
+    },
+    {
+      "id": "viaggiatore_threshold_note",
+      "roles": ["viaggiatore"],
+      "name": ["Traveler", "Viaggiatore"],
+      "parts": [
+        {
+          "text": [
+            "Count the players in play at the start of the day. If there are six or fewer, the Traveler is eliminated at the end of the following night, and wins. You may change the threshold depending on the number of players. They leave after every other night turn. If killed that night and not brought back, they have lost.",
+            "Conta i giocatori in gioco all'inizio del giorno. Se sono sei o meno, il Viaggiatore viene eliminato al termine della notte successiva, e vince. Puoi cambiare la soglia in base al numero di giocatori. Parte dopo tutti gli altri turni notturni. Se quella notte viene ucciso e non torna in vita, ha perso."
+          ]
+        },
+        {
+          "text": ["The Nosferatu does not see them among the killed.", "Il Nosferatu non lo vede fra gli uccisi."],
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": ["The Healer does not see them among the killed.", "Il Guaritore non lo vede fra gli uccisi."],
+          "roles": ["guaritore"]
+        }
+      ]
+    }
+  ],
+  "voting": [
+    {
+      "id": "accuse_generale",
+      "always": true,
+      "roles": [],
+      "name": ["Accusations", "Accuse"],
+      "note": [
+        "Everyone must vote, for a single player (themselves included); whoever points to someone with a power does not vote, unless their Role says otherwise. The Accused are the two most voted players; if several are tied for first, all of them; if several are tied for second, the first and all of those. If there is a single Accused, hold the discussion but not the Runoff vote.",
+        "Tutti devono votare, per un solo giocatore (anche se stessi); chi segnala con un potere non vota, salvo diversa indicazione del Ruolo. Sono Accusati i due più votati; se più giocatori sono a pari merito al primo posto, tutti loro; se lo sono al secondo, il primo e tutti quelli. Se c'è un solo Accusato si discute ma non si vota il Ballottaggio."
+      ]
+    },
+    {
+      "id": "ballottaggio_generale",
+      "always": true,
+      "roles": [],
+      "name": ["Runoff", "Ballottaggio"],
+      "parts": [
+        {
+          "text": ["The Accused do not vote.", "Gli Accusati non votano."]
+        },
+        {
+          "text": ["Those of the City Faction are the exception.", "Fanno eccezione quelli di Fazione Città."],
+          "roles": ["azzeccagarbugli", "bocca_di_rosa", "borgomastro", "mercante", "oratore"]
+        },
+        {
+          "text": [
+            "In case of a tie for first place no one is burned.",
+            "In caso di pareggio al primo posto non brucia nessuno."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maledetti_vote_note",
+      "roles": ["negromante", "megera", "contadino_mostro"],
+      "name": ["Cursed", "Maledetto"],
+      "parts": [
+        {
+          "text": [
+            "Cursed players get one extra vote in every Vote, in addition to being seen with a Dark Aura. The extra vote is only ever one.",
+            "I giocatori Maledetti ricevono un voto in più in ogni Votazione, oltre a essere visti con Aura Oscura. Il voto in più è sempre uno solo."
+          ]
+        },
+        {
+          "text": ["The Monster counts as Cursed.", "Anche il Mostro è Maledetto."],
+          "roles": ["contadino_mostro"]
+        }
+      ]
+    },
+    {
+      "id": "azzeccagarbugli_vote_note",
+      "roles": ["azzeccagarbugli"],
+      "name": ["Pettifogger", "Azzeccagarbugli"],
+      "parts": [
+        {
+          "text": [
+            "If they point to a player of the City Faction during the Accusations, that player's votes are reset to zero.",
+            "Se segnala un giocatore di Fazione Città durante le Accuse, i voti di quel giocatore vengono azzerati."
+          ]
+        },
+        {
+          "text": [
+            "The same goes for a player of the Criminals Faction.",
+            "Lo stesso vale per un giocatore di Fazione Criminali."
+          ],
+          "roles": ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"]
+        },
+        {
+          "text": [
+            "Anyone else is Accused in addition to those determined normally. They cannot point to themselves.",
+            "Chiunque altro viene Accusato in aggiunta a quelli calcolati normalmente. Non può segnalare se stesso."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bocca_di_rosa_vote_note",
+      "roles": ["bocca_di_rosa"],
+      "name": ["Bocca di Rosa", "Bocca di Rosa"],
+      "note": [
+        "Her votes are always halved (rounded up), every single Vote — easy to forget mid-count.",
+        "I suoi voti vengono sempre dimezzati (arrotondando per eccesso), in ogni Votazione — facile da dimenticare durante il conteggio."
+      ]
+    },
+    {
+      "id": "borgomastro_vote_note",
+      "roles": ["borgomastro"],
+      "name": ["Mayor", "Borgomastro"],
+      "note": [
+        "Whoever they point to at the Runoff receives extra votes equal to the number of City-Faction Roles in play, plus one. They may only point to the player they are voting for.",
+        "Chiunque indichi al Ballottaggio riceve voti extra pari al numero di Ruoli con Fazione Città in gioco, più uno. Può segnalare solo il giocatore per cui sta votando."
+      ]
+    },
+    {
+      "id": "mercante_vote_note",
+      "roles": ["mercante"],
+      "name": ["Merchant", "Mercante"],
+      "note": [
+        "Can vote for any number of players at once. Their own received votes are reduced by one for every other City-Faction player still in the game.",
+        "Può votare per un numero qualsiasi di giocatori contemporaneamente. I voti che riceve vengono ridotti di uno per ogni altro giocatore di Fazione Città ancora in gioco."
+      ]
+    },
+    {
+      "id": "oratore_vote_note",
+      "roles": ["oratore"],
+      "name": ["Orator", "Oratore"],
+      "note": [
+        "If another City-Faction player would be burned, the burning is cancelled. If not Accused, the Orator may also point to one or more players at the Runoff to protect them. If the most-voted players are tied and only one is unprotected, that one is burned.",
+        "Se un altro giocatore di Fazione Città dovesse andare al rogo, il rogo viene annullato. Se non è Accusato, può anche segnalare uno o più giocatori al Ballottaggio per proteggerli. Se i più votati sono a pari merito e uno solo non è protetto, va al rogo quello."
+      ]
+    },
+    {
+      "id": "boia_vote_note",
+      "roles": ["boia"],
+      "name": ["Executioner", "Boia"],
+      "note": [
+        "If not Accused, they may point to a player at the Runoff: if that player is a Mystic or a Creature of the Shadow, every other Accused player's votes are reset to zero.",
+        "Se non è Accusato, può indicare un giocatore al Ballottaggio: se quel giocatore è un Mistico o una Creatura dell'Ombra, i voti di tutti gli altri Accusati vengono azzerati."
+      ]
+    },
+    {
+      "id": "inquisitore_vote_note",
+      "roles": ["inquisitore"],
+      "name": ["Inquisitor", "Inquisitore"],
+      "note": [
+        "May point to a player during the Accusations: if that player is a Mystic, they are Accused regardless of the votes received.",
+        "Può segnalare un giocatore durante le Accuse: se è un Mistico, viene Accusato a prescindere dai voti ricevuti."
+      ]
+    },
+    {
+      "id": "fantasma_vote_note",
+      "roles": ["fantasma"],
+      "name": ["Ghost", "Fantasma"],
+      "note": [
+        "May point to a player during the Accusations: that player is Accused outright regardless of votes received.",
+        "Può segnalare un giocatore durante le Accuse: quel giocatore viene Accusato a prescindere dai voti ricevuti."
+      ]
+    },
+    {
+      "id": "presenza_vote_note",
+      "roles": ["presenza"],
+      "name": ["Presence", "Presenza"],
+      "note": [
+        "Can vote for any number of players at once, with no limit.",
+        "Può votare per un numero qualsiasi di giocatori, senza limiti."
+      ]
+    },
+    {
+      "id": "spettro_vote_note",
+      "roles": ["spettro"],
+      "name": ["Specter", "Spettro"],
+      "parts": [
+        {
+          "text": [
+            "May point to a player in every Vote: that player receives extra votes equal to the Spirits in play plus one.",
+            "Può segnalare un giocatore in ogni Votazione: quel giocatore riceve voti extra pari agli Spiriti in gioco più uno."
+          ]
+        },
+        {
+          "text": [
+            "While the Medium is in play, the Specter can neither vote nor point, and the Medium is considered Cursed.",
+            "Finché il Medium è in gioco, lo Spettro non può né votare né segnalare, e il Medium è considerato Maledetto."
+          ],
+          "roles": ["medium"]
+        }
+      ]
+    },
+    {
+      "id": "giullare_burn_note",
+      "roles": ["giullare", "altro_giullare"],
+      "name": ["Jester", "Giullare"],
+      "note": [
+        "If burned at the stake, they really are eliminated and they win, but the game goes on. It is the NEXT day's burning that is cancelled, whatever the votes and powers used. Never explain why a burning is cancelled: always announce it in the same way.",
+        "Se viene messo al rogo viene eliminato davvero e vince, ma la partita continua. A essere annullato è il rogo del giorno SUCCESSIVO, a prescindere dai voti e dai poteri usati. Non spiegare mai perché un rogo è annullato: annuncialo sempre allo stesso modo."
+      ]
+    },
+    {
+      "id": "angelo_vote_note",
+      "roles": ["angelo_custode"],
+      "name": ["Guardian Angel", "Angelo Custode"],
+      "note": [
+        "If the Beloved is Accused, the Guardian Angel is Accused in their place, even if this leaves the Angel as the only Accused.",
+        "Se l'Amato viene Accusato, al suo posto viene Accusato l'Angelo Custode, anche se così resta l'unico Accusato."
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "id": "x_appestato_lupi",
+      "roles": ["appestato"],
+      "with": ["capo_branco", "lupo_reietto", "lupo", "lupo_del_branco", "lupo_solitario"],
+      "name": ["Infected Werewolf", "Lupo Contagiato"],
+      "parts": [
+        {
+          "text": [
+            "Only the strongest Werewolf matters: if Infected, their attack is cancelled the following night.",
+            "Conta solo il Lupo più forte: se è Contagiato, la notte successiva il suo attacco è annullato."
+          ]
+        },
+        {
+          "text": [
+            "If the Plague Bearer was Protected, the Creature of the Shadow that attacks them does not become Infected.",
+            "Se l'Appestato era Protetto, la Creatura dell'Ombra che lo attacca non si contagia."
+          ],
+          "roles": ["strega", "giulietta"]
+        }
+      ]
+    },
+    {
+      "id": "x_angelo_assassino",
+      "roles": ["angelo_custode"],
+      "with": ["assassino"],
+      "name": ["Assassin and the Beloved", "Assassino e Amato"],
+      "note": [
+        "If the Assassin kills the Beloved, the Guardian Angel dies instead, whatever protection they have.",
+        "Se l'Assassino uccide l'Amato, muore l'Angelo Custode al suo posto, qualunque protezione abbia."
+      ]
+    },
+    {
+      "id": "x_angelo_giulietta",
+      "roles": ["angelo_custode"],
+      "with": ["giulietta"],
+      "name": ["Beloved and Lovers", "Amato e Amanti"],
+      "note": [
+        "If the Beloved is Juliet or Romeo, they still die when the other one does. If the Angel is Romeo they keep their own aim (their Beloved must survive), but are Protected and die with Juliet.",
+        "Se l'Amato è Giulietta o Romeo, muore comunque quando muore l'altro. Se l'Angelo è Romeo mantiene il proprio obiettivo (deve sopravvivere il suo Amato), ma è Protetto e muore con Giulietta."
+      ]
+    },
+    {
+      "id": "x_giulietta_guaritore",
+      "roles": ["giulietta"],
+      "with": ["guaritore"],
+      "name": ["Saving one of the Lovers", "Salvare uno degli Amanti"],
+      "note": [
+        "The Healer can save only one of the two. The one who was saved has lost; the one who stayed dead wins if the other is still in play at the end.",
+        "Il Guaritore può salvarne uno solo. Chi è stato salvato ha perso; chi è rimasto morto vince se l'altro è ancora in gioco a fine partita."
+      ]
+    },
+    {
+      "id": "x_giulietta_viaggiatore",
+      "roles": ["giulietta"],
+      "with": ["viaggiatore"],
+      "name": ["Traveler Romeo", "Viaggiatore Romeo"],
+      "note": [
+        "If the Traveler is Romeo and leaves on his journey, Juliet does not die but can no longer win.",
+        "Se il Viaggiatore è Romeo e parte per il suo viaggio, Giulietta non muore ma non può più vincere."
+      ]
+    },
+    {
+      "id": "x_giulietta_posseduto",
+      "roles": ["giulietta"],
+      "with": ["posseduto"],
+      "name": ["Lovers and Possessed", "Amanti e Posseduto"],
+      "note": [
+        "Romeo cannot be possessed. If Juliet becomes the Possessed, Romeo stays Protected and dies if she does, but she no longer dies for him.",
+        "Romeo non può essere posseduto. Se Giulietta diventa il Posseduto, Romeo resta Protetto e muore se muore lei, ma lei non muore più per lui."
+      ]
+    },
+    {
+      "id": "x_giulietta_nm",
+      "roles": ["giulietta"],
+      "with": ["vampiro", "nosferatu"],
+      "name": ["Undead Juliet", "Giulietta Non Morta"],
+      "note": [
+        "If Juliet is turned, the bond remains: Romeo is still Protected and dies with her.",
+        "Se Giulietta viene trasformata il legame resta: Romeo è ancora Protetto e muore con lei."
+      ]
+    },
+    {
+      "id": "x_mostro_guaritore",
+      "roles": ["contadino_mostro"],
+      "with": ["guaritore"],
+      "name": ["Saving the Monster", "Salvare il Mostro"],
+      "note": [
+        "If the Healer brings the Monster back to life, the Healer dies.",
+        "Se il Guaritore riporta in vita il Mostro, il Guaritore muore."
+      ]
+    },
+    {
+      "id": "x_mostro_criminali",
+      "roles": ["contadino_mostro"],
+      "with": ["assassino", "capo_gilda"],
+      "name": ["Monster and Criminals", "Mostro e Criminali"],
+      "parts": [
+        {
+          "text": ["If the Assassin points to the Monster, both die.", "Se l'Assassino indica il Mostro, muoiono entrambi."],
+          "roles": ["assassino"]
+        },
+        {
+          "text": [
+            "If the Guild Leader points to the Monster, it becomes a Criminal and the Guild Leader dies.",
+            "Se il Capo Gilda indica il Mostro, questo diventa Criminale e il Capo Gilda muore."
+          ],
+          "roles": ["capo_gilda"]
+        }
+      ]
+    },
+    {
+      "id": "x_mostro_vn",
+      "roles": ["contadino_mostro"],
+      "with": ["vampiro", "nosferatu"],
+      "name": ["Monster and Undead", "Mostro e Non Morti"],
+      "parts": [
+        {
+          "text": [
+            "If the Vampire points to the Monster, the Vampire dies and the Monster is not turned.",
+            "Se il Vampiro indica il Mostro, il Vampiro muore e il Mostro non si trasforma."
+          ],
+          "roles": ["vampiro"]
+        },
+        {
+          "text": [
+            "If the Nosferatu points to a dead Monster, it comes back to life unchanged and the Nosferatu dies.",
+            "Se il Nosferatu indica il Mostro morto, questo torna in vita così com'era e il Nosferatu muore."
+          ],
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": [
+            "If the Ghoul is still in play, the Ghoul dies instead.",
+            "Se il Ghoul è ancora in gioco, muore il Ghoul al suo posto."
+          ],
+          "roles": ["ghoul"]
+        }
+      ]
+    },
+    {
+      "id": "x_mostro_rogo",
+      "roles": ["contadino_mostro"],
+      "name": ["Monster at the stake", "Mostro al rogo"],
+      "parts": [
+        {
+          "text": [
+            "The player it chooses is eliminated publicly, whatever protection they have.",
+            "Il giocatore che sceglie è eliminato pubblicamente, qualunque protezione abbia."
+          ]
+        },
+        {
+          "text": ["Being pointed to by the Mayor counts as a vote.", "La segnalazione del Borgomastro conta come voto."],
+          "roles": ["borgomastro"]
+        },
+        {
+          "text": [
+            "If it chooses Juliet or Romeo, the other dies the following night.",
+            "Se sceglie Giulietta o Romeo, l'altro muore la notte successiva."
+          ],
+          "roles": ["giulietta"]
+        }
+      ]
+    },
+    {
+      "id": "x_assassino_vn",
+      "roles": ["assassino"],
+      "with": ["ghoul"],
+      "name": ["Assassin and Ghoul", "Assassino e Ghoul"],
+      "parts": [
+        {
+          "text": [
+            "If the Assassin kills the Vampire, the Ghoul does not take their place.",
+            "Se l'Assassino uccide il Vampiro, il Ghoul non lo sostituisce."
+          ],
+          "roles": ["vampiro"]
+        },
+        {
+          "text": [
+            "If the Assassin kills the Nosferatu, the Ghoul does not take their place.",
+            "Se l'Assassino uccide il Nosferatu, il Ghoul non lo sostituisce."
+          ],
+          "roles": ["nosferatu"]
+        }
+      ]
+    },
+    {
+      "id": "x_gilda_inq",
+      "roles": ["capo_gilda"],
+      "name": ["Criminal Mystics", "Mistici criminalizzati"],
+      "parts": [
+        {
+          "text": [
+            "A Mystic turned into a Criminal keeps Aura and powers.",
+            "Un Mistico diventato Criminale conserva Aura e poteri."
+          ]
+        },
+        {
+          "text": [
+            "If both the Pettifogger and the Inquisitor point to them, the Inquisitor prevails: they are Accused.",
+            "Se lo segnalano sia l'Azzeccagarbugli sia l'Inquisitore, prevale l'Inquisitore: è Accusato."
+          ],
+          "all": ["azzeccagarbugli", "inquisitore"]
+        }
+      ]
+    },
+    {
+      "id": "x_pazzo_giovane",
+      "roles": ["pazzo", "altro_pazzo"],
+      "with": ["giovane_lupo"],
+      "name": ["Madman and double attack", "Pazzo e doppio attacco"],
+      "note": [
+        "According to the rulebook both attacks are cancelled; the fan wiki says only the first. This app follows the rulebook.",
+        "Secondo il manuale sono annullati entrambi gli attacchi; per la wiki dei fan solo il primo. Qui si segue il manuale."
+      ]
+    },
+    {
+      "id": "x_boia_oratore",
+      "roles": ["boia"],
+      "with": ["oratore"],
+      "name": ["Executioner and Orator", "Boia e Oratore"],
+      "note": [
+        "If both point to the same player, the Orator prevails and no one is burned.",
+        "Se segnalano lo stesso giocatore prevale l'Oratore, e non brucia nessuno."
+      ]
+    },
+    {
+      "id": "x_prete_posseduto",
+      "roles": ["prete"],
+      "with": ["posseduto"],
+      "name": ["Priest and Possessed", "Prete e Posseduto"],
+      "parts": [
+        {
+          "text": [
+            "The Possessed is eliminated even if either is Protected, and even if the Priest was killed that same night.",
+            "Il Posseduto è eliminato anche se uno dei due è Protetto e anche se il Prete è stato ucciso quella stessa notte."
+          ]
+        },
+        {
+          "text": [
+            "If the Priest has become Undead he no longer has this power, and becomes the new Possessed.",
+            "Se il Prete è diventato Non Morto non ha più il potere, e diventa il nuovo Posseduto."
+          ],
+          "roles": ["vampiro", "nosferatu"]
+        }
+      ]
+    },
+    {
+      "id": "x_cappuccetto_nonna",
+      "roles": ["cappuccetto_rosso"],
+      "with": ["nonna"],
+      "name": ["Grandmother changes Role", "La Nonna cambia Ruolo"],
+      "parts": [
+        {
+          "text": [
+            "If the Grandmother becomes a Werewolf, Little Red Riding Hood is no longer Protected.",
+            "Se la Nonna diventa Lupo, Cappuccetto Rosso non è più Protetta."
+          ]
+        },
+        {
+          "text": [
+            "If the Grandmother becomes Undead, the protection remains.",
+            "Se la Nonna diventa Non Morta, la protezione resta."
+          ],
+          "roles": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": [
+            "If the Grandmother becomes the Possessed, the protection remains.",
+            "Se la Nonna diventa il Posseduto, la protezione resta."
+          ],
+          "roles": ["posseduto"]
+        }
+      ]
+    },
+    {
+      "id": "x_becchino_negromante",
+      "roles": ["becchino"],
+      "with": ["negromante"],
+      "name": ["Gravedigger and Necromancer", "Becchino e Negromante"],
+      "parts": [
+        {
+          "text": [
+            "If the Gravedigger recognizes the Necromancer, he closes his eyes before the curses. From then on his own announcement about the Cursed is no longer made.",
+            "Se il Becchino riconosce il Negromante, richiude gli occhi prima delle maledizioni. Da quel momento il suo annuncio sui Maledetti eliminati non si fa più."
+          ]
+        },
+        {
+          "text": ["He also identifies the Hag.", "Individua anche la Megera."],
+          "roles": ["megera"]
+        }
+      ]
+    },
+    {
+      "id": "x_templare_inq",
+      "roles": ["templare"],
+      "with": ["inquisitore"],
+      "name": ["Templar and Inquisitor", "Templare e Inquisitore"],
+      "parts": [
+        {
+          "text": [
+            "The countdown starts even if the Inquisitor had changed Faction before dying. Once started, it does not stop even if the Templar changes Role or Faction.",
+            "Il conto alla rovescia parte anche se l'Inquisitore aveva cambiato Fazione prima di morire. Una volta partito non si ferma nemmeno se il Templare cambia Ruolo o Fazione."
+          ]
+        },
+        {
+          "text": ["The Necromancer counts as a Mystic too.", "Anche il Negromante conta come Mistico."],
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["The Hag counts as a Mystic too.", "Anche la Megera conta come Mistico."],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["The Fair Folk count as Mystics too.", "Anche il Piccolo Popolo conta come Mistico."],
+          "roles": ["leprecauno", "goblin", "sidhe"]
+        }
+      ]
+    },
+    {
+      "id": "x_reietto_solitario",
+      "roles": ["lupo_reietto", "lupo_solitario"],
+      "name": ["Attacks among Wolves", "Attacchi fra Lupi"],
+      "parts": [
+        {
+          "text": [
+            "The Outcast Wolf is Protected from the Pack Leader: the attack is wasted.",
+            "Il Lupo Reietto è Protetto dal Capo Branco: l'attacco è sprecato."
+          ],
+          "all": ["lupo_reietto", "capo_branco"]
+        },
+        {
+          "text": [
+            "The Lone Wolf is Protected from the Pack: the attack is wasted.",
+            "Il Lupo Solitario è Protetto dal Branco: l'attacco è sprecato."
+          ],
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": [
+            "The double attack given by the Young Wolf never applies to the Lone Wolf.",
+            "Il doppio attacco dato dal Giovane Lupo non vale mai per il Lupo Solitario."
+          ],
+          "all": ["giovane_lupo", "lupo_solitario"]
+        }
+      ]
+    },
+    {
+      "id": "x_giullare_annullo",
+      "roles": ["giullare", "altro_giullare"],
+      "name": ["Day after the Jester", "Il giorno dopo il Giullare"],
+      "note": [
+        "Accusations, discussion and Runoff take place as usual; only the outcome is always \"no one is burned\".",
+        "Accuse, discussione e Ballottaggio si svolgono come sempre; solo l'esito è sempre \"non brucia nessuno\"."
+      ]
+    }
+  ],
+  "end_game": [
+    {
+      "id": "fine_quando",
+      "roles": [],
+      "name": ["When it ends", "Quando finisce"],
+      "note": [
+        "The game ends if (1) no Creature of the Shadow is left in play; (2) Creatures of the Shadow of a single Faction are left and no Humans; (3) everyone has been eliminated. Players without a Faction do not count, and at least one player must be in play for the Humans to win.",
+        "La partita finisce se (1) non ci sono più Creature dell'Ombra in gioco; (2) restano Creature dell'Ombra di una sola Fazione e nessun Uomo; (3) sono stati eliminati tutti. I giocatori senza Fazione non contano, e perché vincano gli Uomini deve restare in gioco almeno un giocatore."
+      ],
+      "always": true
+    },
+    {
+      "id": "fine_maledetti",
+      "roles": ["negromante", "megera", "contadino_mostro"],
+      "name": ["Cursed", "Maledetti"],
+      "note": [
+        "Only for this check, a Cursed player in play counts as a Creature of the Shadow with a Faction of their own: the game goes on until they are eliminated or the curse ends.",
+        "Solo per questo controllo, un Maledetto in gioco vale come Creatura dell'Ombra con una Fazione a sé: la partita continua finché non viene eliminato o la maledizione non termina."
+      ]
+    },
+    {
+      "id": "fine_criminali",
+      "roles": ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"],
+      "name": ["Village, City and Criminals", "Villaggio, Città e Criminali"],
+      "parts": [
+        {
+          "text": [
+            "If the Humans win, the Village wins only if no Criminal is in play; otherwise the Criminals win.",
+            "Se vincono gli Uomini, il Villaggio vince solo se non ci sono Criminali in gioco; altrimenti vincono i Criminali."
+          ]
+        },
+        {
+          "text": [
+            "If a Guard is in play, however, the Village wins and the Criminals lose.",
+            "Se però è in gioco una Guardia, vince il Villaggio e i Criminali perdono."
+          ],
+          "roles": ["guardia", "altra_guardia"]
+        },
+        {
+          "text": ["The Corrupt Guard does not count as a Guard.", "La Guardia Corrotta non vale come Guardia."],
+          "roles": ["guardia", "altra_guardia"],
+          "all": ["guardia_corrotta"]
+        },
+        {
+          "text": ["The City wins in any case.", "La Città vince comunque."],
+          "roles": ["azzeccagarbugli", "bocca_di_rosa", "borgomastro", "mercante", "oratore"]
+        }
+      ]
+    },
+    {
+      "id": "fine_inquisizione",
+      "roles": ["inquisitore", "boia", "templare"],
+      "name": ["Inquisition", "Inquisizione"],
+      "parts": [
+        {
+          "text": [
+            "Wins if the Humans win and no Mystic is in play. Mystics, besides their own condition, need a Mystic in play at the end, or no one of the Inquisition in play.",
+            "Vince se vincono gli Uomini e non c'è più nessun Mistico in gioco. I Mistici, oltre alla loro condizione, devono avere a fine partita un Mistico in gioco oppure nessun membro dell'Inquisizione in gioco."
+          ]
+        },
+        {
+          "text": ["The Necromancer counts as a Mystic too.", "Anche il Negromante conta come Mistico."],
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["The Hag counts as a Mystic too.", "Anche la Megera conta come Mistico."],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["The Fair Folk count as Mystics too.", "Anche il Piccolo Popolo conta come Mistico."],
+          "roles": ["leprecauno", "goblin", "sidhe"]
+        }
+      ]
+    },
+    {
+      "id": "fine_amanti",
+      "roles": ["giulietta"],
+      "name": ["Lovers", "Amanti"],
+      "note": [
+        "They win if they are in play at the end, whoever else wins. If Romeo is a Creature of the Shadow he remains one: the Lovers win only if they are the last two left (not counting players without a Faction).",
+        "Vincono se sono in gioco alla fine, chiunque altro vinca. Se Romeo è una Creatura dell'Ombra resta tale: gli Amanti vincono solo se restano gli ultimi due (senza contare chi non ha Fazione)."
+      ]
+    },
+    {
+      "id": "fine_aiutanti",
+      "roles": ["traditore", "ghoul", "megera"],
+      "name": ["Helpers of the Shadow", "Aiutanti dell'Ombra"],
+      "parts": [
+        {
+          "text": [
+            "These Roles are not Creatures of the Shadow: on their own they neither keep the game going nor win it.",
+            "Questi Ruoli non sono Creature dell'Ombra: da soli non tengono aperta la partita e non la fanno vincere."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fine_posseduto",
+      "roles": ["posseduto"],
+      "name": ["Possessed", "Posseduto"],
+      "parts": [
+        {
+          "text": [
+            "If the Possessed wins, everyone who held that card during the game wins.",
+            "Se vince il Posseduto vincono tutti quelli che hanno avuto la carta durante la partita."
+          ]
+        },
+        {
+          "text": ["The Sinner wins too, if eliminated.", "Vince anche il Peccatore, se è stato eliminato."],
+          "roles": ["peccatore"]
+        }
+      ]
+    },
+    {
+      "id": "fine_individuali",
+      "roles": ["pazzo", "altro_pazzo", "giullare", "altro_giullare", "viaggiatore"],
+      "name": ["Individual victories", "Vittorie individuali"],
+      "note": [
+        "The game goes on after them: whoever wins this way must not give it away.",
+        "La partita prosegue: chi vince in questo modo non deve farlo capire."
+      ]
+    },
+    {
+      "id": "fine_stallo",
+      "roles": [],
+      "name": ["Stalemate (fan wiki suggestion)", "Stallo (consiglio della wiki dei fan)"],
+      "always": true,
+      "parts": [
+        {
+          "text": [
+            "If nothing changes for about three full turns, hold a single vote in which the most voted player is burned. If that is not enough, each morning eliminate one group in this order: › all other Factions",
+            "Se per circa tre turni completi non cambia nulla, fai una votazione unica in cui brucia il più votato. Se non basta, ogni mattina elimina un gruppo in quest'ordine: › tutte le altre Fazioni"
+          ]
+        },
+        {
+          "text": ["› Possessed", "› Posseduto"],
+          "roles": ["posseduto"]
+        },
+        {
+          "text": ["› Necromancer", "› Negromante"],
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["› Vampire Spawn", "› Progenie Vampirica"],
+          "roles": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": ["› Vampire and Nosferatu", "› Vampiro e Nosferatu"],
+          "all": ["vampiro", "nosferatu"]
+        },
+        {
+          "text": ["› Vampire", "› Vampiro"],
+          "roles": ["vampiro"],
+          "unless": ["nosferatu"]
+        },
+        {
+          "text": ["› Nosferatu", "› Nosferatu"],
+          "roles": ["nosferatu"],
+          "unless": ["vampiro"]
+        },
+        {
+          "text": ["› all Werewolves", "› tutti i Lupi"]
+        },
+        {
+          "text": ["› Monster", "› Mostro"],
+          "roles": ["contadino_mostro"]
+        }
+      ]
+    }
+  ]
+}

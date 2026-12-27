@@ -1,0 +1,160 @@
+{
+  "villaggio": {
+    "names": ["Village", "Villaggio"],
+    "win_conditions": [
+      "No Creatures of the Shadow are in play and at least one player remains. No Criminals may be present either, unless a Guard is still alive at the end of the game.",
+      "Non sono presenti in gioco Creature dell'Ombra ed è rimasto in gioco almeno un giocatore. Non devono essere presenti nemmeno Criminali, a meno che non rimanga una Guardia in vita a fine gioco."
+    ],
+    "category": "human",
+    "groups": [
+      {
+        "names": ["Seers", "Veggenti"],
+        "roles": ["veggente", "sensitiva"]
+      },
+      {
+        "names": ["Tavern", "Osteria"],
+        "roles": ["bardo", "oste"]
+      },
+      {
+        "names": ["Other Mystics", "Altri Mistici"],
+        "roles": ["mago", "medium", "strega"]
+      },
+      {
+        "names": ["Plague", "Contagio"],
+        "roles": ["appestato", "guaritore"]
+      },
+      {
+        "names": ["Priest and Sinner", "Prete e Peccatore"],
+        "roles": ["prete", "peccatore"]
+      },
+      {
+        "names": ["Red Riding Hood", "Cappuccetto Rosso"],
+        "roles": ["cappuccetto_rosso", "nonna", "cacciatore"]
+      },
+      {
+        "names": ["Guards", "Guardie"],
+        "roles": ["guardia", "altra_guardia"]
+      },
+      {
+        "names": ["On the trail of the Shadow", "Sulle tracce dell'Ombra"],
+        "roles": ["bracconiere", "cacciatore_di_vampiri", "becchino"]
+      },
+      {
+        "names": ["Peasants", "Contadini"],
+        "roles": ["contadino_discendente_lupi", "contadino_eroe", "contadino_mostro"]
+      },
+      {
+        "names": ["Recluses", "Solitari"],
+        "roles": ["eremita", "monaco"]
+      }
+    ]
+  },
+  "citta": {
+    "names": ["City", "Città"],
+    "win_conditions": [
+      "No Creatures of the Shadow are in play and at least one player remains. If Criminals are present at the end of the game, City-Faction characters still win — Criminals only affect the Village's victory condition, not the City's.",
+      "Non sono presenti in gioco Creature dell'Ombra ed è rimasto in gioco almeno un giocatore. Se sono presenti Criminali a fine partita, i personaggi con Fazione Città vincono comunque. I Criminali non influiscono sulle condizioni di vittoria della Città, ma solo del Villaggio."
+    ],
+    "category": "human"
+  },
+  "criminali": {
+    "names": ["Criminals", "Criminali"],
+    "win_conditions": [
+      "No Creatures of the Shadow or Guards are in play, and at least one Criminal-Faction player remains.",
+      "Non sono presenti in gioco Creature dell'Ombra né Guardie ed è rimasto in gioco almeno un giocatore con Fazione Criminali."
+    ],
+    "category": "human"
+  },
+  "amanti": {
+    "names": ["Lovers", "Amanti"],
+    "win_conditions": [
+      "Wins if the indicated player is still in play at the end of the game.",
+      "Vince se il giocatore indicato è ancora in gioco a fine partita."
+    ],
+    "category": "independent"
+  },
+  "creature_piccolo_popolo": {
+    "names": ["Fair Folk", "Creature del Piccolo Popolo"],
+    "win_conditions": ["Varies by role.", "Varia da ruolo a ruolo."],
+    "category": "independent"
+  },
+  "inquisizione": {
+    "names": ["Inquisition", "Inquisizione"],
+    "win_conditions": [
+      "No Creatures of the Shadow or Mystics are in play.",
+      "Non sono presenti in gioco Creature dell'Ombra né Mistici."
+    ],
+    "category": "human"
+  },
+  "lupi_mannari": {
+    "names": ["Werewolves", "Lupi Mannari"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "lupo_solitario": {
+    "names": ["Lone Wolf", "Lupo Solitario"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "vampiro": {
+    "names": ["Vampires", "Vampiri"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "nosferatu": {
+    "names": ["Nosferatu", "Nosferatu"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "negromante": {
+    "names": ["Necromancer", "Negromante"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "posseduto": {
+    "names": ["Possessed", "Posseduto"],
+    "win_conditions": [
+      "Must be the only Faction remaining in play at the end of the game.",
+      "Deve essere l'unica Fazione presente in gioco a fine partita."
+    ],
+    "category": "shadow"
+  },
+  "nessuna": {
+    "names": ["None", "Nessuna"],
+    "win_conditions": ["", ""],
+    "category": "none",
+    "groups": [
+      {
+        "names": ["Madmen", "Pazzi"],
+        "roles": ["pazzo", "altro_pazzo"]
+      },
+      {
+        "names": ["Jesters", "Giullari"],
+        "roles": ["giullare", "altro_giullare"]
+      },
+      {
+        "names": ["Helpers of the Shadow", "Aiutanti dell'Ombra"],
+        "roles": ["traditore", "ghoul", "megera"]
+      },
+      {
+        "names": ["Traveler", "Viaggiatore"],
+        "roles": ["viaggiatore"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1413 @@
+{
+  "first_night": [
+    {
+      "id": "veggente",
+      "roles": ["veggente"],
+      "name": ["Seer", "Veggente"],
+      "parts": [
+        {
+          "text": ["The Seer now opens their eyes.", "Ora apre gli occhi la Veggente."]
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they have a Dark Aura: thumbs up if they do, thumbs down if they do not.",
+            "Indicami un giocatore per scoprire se ha Aura Oscura: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Seer closes their eyes.", "La Veggente chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "sensitiva",
+      "roles": ["sensitiva"],
+      "name": ["Clairvoyant", "Sensitiva"],
+      "parts": [
+        {
+          "text": ["The Clairvoyant now opens their eyes.", "Ora apre gli occhi la Sensitiva."]
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they have a Faction other than Village: thumbs up if they do, thumbs down if they do not.",
+            "Indicami un giocatore per scoprire se ha una Fazione diversa da Villaggio: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Clairvoyant closes their eyes.", "La Sensitiva chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "mago_prima",
+      "roles": ["mago"],
+      "name": ["Wizard", "Mago"],
+      "parts": [
+        {
+          "text": ["The Wizard now opens their eyes.", "Ora apre gli occhi il Mago."]
+        },
+        {
+          "text": [
+            "I will show you whether any Inquisition Roles are in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se ci sono Ruoli dell'Inquisizione in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["boia", "templare", "inquisitore"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["boia", "templare", "inquisitore"],
+          "action": true,
+          "roles": ["boia", "templare", "inquisitore"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["boia", "templare", "inquisitore"],
+          "action": true,
+          "roles": ["boia", "templare", "inquisitore"]
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they are a Mystic: thumbs up if they are, thumbs down if they are not.",
+            "Indicami un giocatore per scoprire se è un Mistico: pollice su se lo è, pollice giù se non lo è."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Wizard closes their eyes.", "Il Mago chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "inquisizione",
+      "roles": ["inquisitore"],
+      "name": ["Inquisition", "Inquisizione"],
+      "parts": [
+        {
+          "text": ["The Inquisitor now opens their eyes.", "Ora apre gli occhi l'Inquisitore."]
+        },
+        {
+          "text": [
+            "The Executioner and the Templar, if in play, raise their hand, keeping their eyes closed.",
+            "Il Boia e il Templare, se sono in gioco, alzano la mano tenendo gli occhi chiusi."
+          ],
+          "all": ["boia", "templare"]
+        },
+        {
+          "text": [
+            "The Executioner, if in play, raises their hand, keeping their eyes closed.",
+            "Il Boia, se è in gioco, alza la mano tenendo gli occhi chiusi."
+          ],
+          "unless": ["templare"],
+          "roles": ["boia"]
+        },
+        {
+          "text": [
+            "The Templar, if in play, raises their hand, keeping their eyes closed.",
+            "Il Templare, se è in gioco, alza la mano tenendo gli occhi chiusi."
+          ],
+          "unless": ["boia"],
+          "roles": ["templare"]
+        },
+        {
+          "text": ["Give the Inquisitor time to look around.", "Lascia all'Inquisitore il tempo di guardare."],
+          "in_game": ["boia", "templare"],
+          "action": true
+        },
+        {
+          "text": ["None is in play: just pause briefly.", "Non ce ne sono in gioco: fai solo una breve pausa."],
+          "not_in_game": ["boia", "templare"],
+          "roles": ["boia", "templare"],
+          "action": true
+        },
+        {
+          "text": ["Hands down.", "Giù le mani."],
+          "roles": ["boia", "templare"]
+        },
+        {
+          "text": [
+            "Inquisitor, I will show you how many Mystics are in play.",
+            "Inquisitore, ti mostro quanti Mistici sono in gioco."
+          ]
+        },
+        {
+          "text": [
+            "Fingers to raise: {n} ({names}).",
+            "Dita da alzare: {n} ({names})."
+          ],
+          "action": true,
+          "count": "mystical"
+        },
+        {
+          "text": ["The Inquisitor closes their eyes.", "L'Inquisitore chiude gli occhi."]
+        }
+      ],
+      "also": ["boia", "templare"]
+    },
+    {
+      "id": "criminali",
+      "roles": ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"],
+      "name": ["Criminals", "Criminali"],
+      "parts": [
+        {
+          "text": [
+            "The Criminals now open their eyes and recognize one another.",
+            "Ora aprono gli occhi i Criminali e si riconoscono tra loro."
+          ]
+        },
+        {
+          "text": ["The Criminals close their eyes.", "I Criminali chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "guardie",
+      "roles": ["guardia", "altra_guardia", "guardia_corrotta"],
+      "name": ["Guards", "Guardie"],
+      "parts": [
+        {
+          "text": [
+            "The Guards now open their eyes and recognize one another.",
+            "Ora aprono gli occhi le Guardie e si riconoscono tra loro."
+          ],
+          "unless": ["guardia_corrotta"]
+        },
+        {
+          "text": [
+            "The Guards, Corrupt Guard included, now open their eyes and recognize one another.",
+            "Ora aprono gli occhi le Guardie, compresa la Guardia Corrotta, e si riconoscono tra loro."
+          ],
+          "roles": ["guardia_corrotta"]
+        },
+        {
+          "text": ["I will show you how many Criminals are in play.", "Vi mostro quanti Criminali sono in gioco."],
+          "roles": ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"]
+        },
+        {
+          "text": [
+            "Fingers to raise: {n} ({names}).",
+            "Dita da alzare: {n} ({names})."
+          ],
+          "action": true,
+          "count": ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"]
+        },
+        {
+          "text": ["The Guards close their eyes.", "Le Guardie chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "monaco",
+      "roles": ["monaco"],
+      "name": ["Monk", "Monaco"],
+      "parts": [
+        {
+          "text": ["The Monk now opens their eyes.", "Ora apre gli occhi il Monaco."]
+        },
+        {
+          "text": [
+            "I will show you some Possible Roles that are not in play.",
+            "Ti mostro alcuni Ruoli Possibili che non sono in gioco."
+          ]
+        },
+        {
+          "text": ["Show at least two.", "Mostragliene almeno due."],
+          "action": true
+        },
+        {
+          "text": ["The Monk closes their eyes.", "Il Monaco chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "bracconiere",
+      "roles": ["bracconiere"],
+      "name": ["Poacher", "Bracconiere"],
+      "parts": [
+        {
+          "text": ["The Poacher now opens their eyes.", "Ora apre gli occhi il Bracconiere."]
+        },
+        {
+          "text": ["I will show you how many Pack Wolves are in play.", "Ti mostro quanti Lupi del Branco sono in gioco."]
+        },
+        {
+          "text": [
+            "Fingers to raise: {n} ({names}).",
+            "Dita da alzare: {n} ({names})."
+          ],
+          "action": true,
+          "count": ["capo_branco", "lupo", "lupo_del_branco", "lupo_reietto", "giovane_lupo"]
+        },
+        {
+          "text": [
+            "I will show you whether the Lone Wolf is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se il Lupo Solitario è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["lupo_solitario"],
+          "action": true,
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["lupo_solitario"],
+          "action": true,
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": ["The Poacher closes their eyes.", "Il Bracconiere chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "cacciatore_di_vampiri",
+      "roles": ["cacciatore_di_vampiri"],
+      "name": ["Vampire Hunter", "Cacciatore di Vampiri"],
+      "parts": [
+        {
+          "text": ["The Vampire Hunter now opens their eyes.", "Ora apre gli occhi il Cacciatore di Vampiri."]
+        },
+        {
+          "text": [
+            "I will show you whether the Vampire is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se il Vampiro è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["vampiro"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["vampiro"],
+          "action": true,
+          "roles": ["vampiro"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["vampiro"],
+          "action": true,
+          "roles": ["vampiro"]
+        },
+        {
+          "text": [
+            "I will show you whether the Nosferatu is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se il Nosferatu è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["nosferatu"],
+          "action": true,
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["nosferatu"],
+          "action": true,
+          "roles": ["nosferatu"]
+        },
+        {
+          "text": ["The Vampire Hunter closes their eyes.", "Il Cacciatore di Vampiri chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "becchino",
+      "roles": ["becchino"],
+      "name": ["Gravedigger", "Becchino"],
+      "parts": [
+        {
+          "text": ["The Gravedigger now opens their eyes.", "Ora apre gli occhi il Becchino."]
+        },
+        {
+          "text": [
+            "I will show you whether the Necromancer is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se il Negromante è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["negromante"],
+          "action": true,
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["negromante"],
+          "action": true,
+          "roles": ["negromante"]
+        },
+        {
+          "text": ["The Gravedigger closes their eyes.", "Il Becchino chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "prete",
+      "roles": ["prete"],
+      "name": ["Priest", "Prete"],
+      "parts": [
+        {
+          "text": ["The Priest now opens their eyes.", "Ora apre gli occhi il Prete."]
+        },
+        {
+          "text": ["Now I will show you who the Sinner is, if in play.", "Ora ti mostro chi è il Peccatore, se è in gioco."],
+          "roles": ["peccatore"]
+        },
+        {
+          "text": ["Point to the Sinner, who keeps their eyes closed.", "Indica il Peccatore, che tiene gli occhi chiusi."],
+          "in_game": ["peccatore"],
+          "action": true
+        },
+        {
+          "text": ["Not in play: just pause briefly.", "Non è in gioco: fai solo una breve pausa."],
+          "not_in_game": ["peccatore"],
+          "roles": ["peccatore"],
+          "action": true
+        },
+        {
+          "text": [
+            "I will show you whether Bocca di Rosa is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se Bocca di Rosa è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["bocca_di_rosa"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["bocca_di_rosa"],
+          "action": true,
+          "roles": ["bocca_di_rosa"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["bocca_di_rosa"],
+          "action": true,
+          "roles": ["bocca_di_rosa"]
+        },
+        {
+          "text": [
+            "I will show you whether the Possessed is in play: thumbs up for yes, thumbs down for no.",
+            "Ti mostro se il Posseduto è in gioco: pollice su se sì, pollice giù se no."
+          ],
+          "roles": ["posseduto"]
+        },
+        {
+          "text": ["Thumbs up.", "Pollice su."],
+          "in_game": ["posseduto"],
+          "action": true,
+          "roles": ["posseduto"]
+        },
+        {
+          "text": ["Thumbs down.", "Pollice giù."],
+          "not_in_game": ["posseduto"],
+          "action": true,
+          "roles": ["posseduto"]
+        },
+        {
+          "text": ["The Priest closes their eyes.", "Il Prete chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "giulietta",
+      "roles": ["giulietta"],
+      "name": ["Juliet", "Giulietta"],
+      "parts": [
+        {
+          "text": ["Juliet now opens their eyes.", "Ora apre gli occhi Giulietta."]
+        },
+        {
+          "text": ["Point to a player: that player will be your Romeo.", "Indicami un giocatore: sarà il tuo Romeo."]
+        },
+        {
+          "text": [
+            "Whoever is touched now is Romeo: open your eyes and recognize Juliet. From now on your Faction is Lovers.",
+            "Chi viene toccato ora è Romeo: apre gli occhi e riconosce Giulietta. Da adesso la sua Fazione è Amanti."
+          ]
+        },
+        {
+          "text": ["Touch the chosen player.", "Tocca il giocatore indicato."],
+          "action": true
+        },
+        {
+          "text": ["Juliet and Romeo close their eyes.", "Giulietta e Romeo chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "angelo_custode",
+      "roles": ["angelo_custode"],
+      "name": ["Guardian Angel", "Angelo Custode"],
+      "parts": [
+        {
+          "text": ["The Guardian Angel now opens their eyes.", "Ora apre gli occhi l'Angelo Custode."]
+        },
+        {
+          "text": ["Point to a player: that player will be your Beloved.", "Indicami un giocatore: sarà il tuo Amato."]
+        },
+        {
+          "text": [
+            "Whoever is touched now is the Beloved, and keeps their eyes closed.",
+            "Chi viene toccato ora è l'Amato, e tiene gli occhi chiusi."
+          ]
+        },
+        {
+          "text": ["Touch the chosen player.", "Tocca il giocatore indicato."],
+          "action": true
+        },
+        {
+          "text": ["The Guardian Angel closes their eyes.", "L'Angelo Custode chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "amuleto_prima",
+      "roles": ["amuleto"],
+      "name": ["Amulet", "Amuleto"],
+      "parts": [
+        {
+          "text": [
+            "Whoever is touched now is the Holder of the Amulet, and keeps their eyes closed.",
+            "Chi viene toccato ora è il Possessore dell'Amuleto, e tiene gli occhi chiusi."
+          ]
+        },
+        {
+          "text": ["Touch the player drawn at random.", "Tocca il giocatore sorteggiato."],
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "spada_prima",
+      "roles": ["spada"],
+      "name": ["Sword", "Spada"],
+      "parts": [
+        {
+          "text": [
+            "Whoever is touched now is the Holder of the Sword, and keeps their eyes closed.",
+            "Chi viene toccato ora è il Possessore della Spada, e tiene gli occhi chiusi."
+          ]
+        },
+        {
+          "text": ["Touch the player drawn at random.", "Tocca il giocatore sorteggiato."],
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "velo_prima",
+      "roles": ["velo_del_destino"],
+      "name": ["Veil of Fate", "Velo del Destino"],
+      "parts": [
+        {
+          "text": [
+            "Read nothing aloud. Draw the first Holder of the Veil at random, in secret, and note it down.",
+            "Non leggere nulla. Sorteggia in segreto il primo Possessore del Velo e annotalo."
+          ],
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "creature_piccolo_popolo",
+      "roles": ["leprecauno", "goblin", "sidhe"],
+      "name": ["Fair Folk", "Creature del Piccolo Popolo"],
+      "parts": [
+        {
+          "text": [
+            "The Fair Folk now open their eyes and recognize one another.",
+            "Ora aprono gli occhi le Creature del Piccolo Popolo e si riconoscono tra loro."
+          ]
+        },
+        {
+          "text": ["The Fair Folk close their eyes.", "Le Creature del Piccolo Popolo chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "megera_hand_up",
+      "roles": ["megera"],
+      "name": ["Hag", "Megera"],
+      "parts": [
+        {
+          "text": [
+            "The Hag raises her hand and keeps it raised, with her eyes closed, until I say otherwise.",
+            "La Megera alza la mano e la tiene alzata, con gli occhi chiusi, finché non lo dirò io."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lupi_del_branco",
+      "roles": ["capo_branco", "lupo", "lupo_del_branco", "lupo_reietto", "giovane_lupo"],
+      "name": ["Wolf Pack", "Lupi del Branco"],
+      "parts": [
+        {
+          "text": ["The Lone Wolf keeps their eyes closed.", "Il Lupo Solitario tiene gli occhi chiusi."],
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": [
+            "The Wolf Pack now open their eyes and recognize one another.",
+            "Ora aprono gli occhi i Lupi del Branco e si riconoscono tra loro."
+          ]
+        },
+        {
+          "text": [
+            "If you see a raised hand, that player is the Hag.",
+            "Se vedete una mano alzata, quel giocatore è la Megera."
+          ],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["Now I will show you who the Traitor is, if in play.", "Ora vi mostro chi è il Traditore, se è in gioco."],
+          "roles": ["traditore"]
+        },
+        {
+          "text": ["Point to the Traitor, who keeps their eyes closed.", "Indica il Traditore, che tiene gli occhi chiusi."],
+          "in_game": ["traditore"],
+          "action": true
+        },
+        {
+          "text": ["Not in play: just pause briefly.", "Non è in gioco: fai solo una breve pausa."],
+          "not_in_game": ["traditore"],
+          "roles": ["traditore"],
+          "action": true
+        },
+        {
+          "text": ["The Wolf Pack close their eyes.", "I Lupi del Branco chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "lupo_solitario_prima",
+      "roles": ["lupo_solitario"],
+      "name": ["Lone Wolf", "Lupo Solitario"],
+      "parts": [
+        {
+          "text": ["The Lone Wolf now opens their eyes.", "Ora apre gli occhi il Lupo Solitario."]
+        },
+        {
+          "text": [
+            "I will show you who the Wolf Pack are; they keep their eyes closed.",
+            "Ti mostro chi sono i Lupi del Branco, che tengono gli occhi chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Point to the members of the Wolf Pack: {n} ({names}).",
+            "Indica i membri del Branco: {n} ({names})."
+          ],
+          "action": true,
+          "count": ["capo_branco", "lupo", "lupo_del_branco", "lupo_reietto", "giovane_lupo"]
+        },
+        {
+          "text": ["If you see a raised hand, that player is the Hag.", "Se vedi una mano alzata, quel giocatore è la Megera."],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["Now I will show you who the Traitor is, if in play.", "Ora ti mostro chi è il Traditore, se è in gioco."],
+          "roles": ["traditore"]
+        },
+        {
+          "text": ["Point to the Traitor, who keeps their eyes closed.", "Indica il Traditore, che tiene gli occhi chiusi."],
+          "in_game": ["traditore"],
+          "action": true
+        },
+        {
+          "text": ["Not in play: just pause briefly.", "Non è in gioco: fai solo una breve pausa."],
+          "not_in_game": ["traditore"],
+          "roles": ["traditore"],
+          "action": true
+        },
+        {
+          "text": ["The Lone Wolf closes their eyes.", "Il Lupo Solitario chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "vampiro_prima",
+      "roles": ["vampiro"],
+      "name": ["Vampire", "Vampiro"],
+      "parts": [
+        {
+          "text": ["The Vampire now opens their eyes.", "Ora apre gli occhi il Vampiro."]
+        },
+        {
+          "text": [
+            "The Ghoul opens their eyes too, and the two recognize each other.",
+            "Apre gli occhi anche il Ghoul, e i due si riconoscono."
+          ],
+          "roles": ["ghoul"]
+        },
+        {
+          "text": ["If you see a raised hand, that player is the Hag.", "Se vedi una mano alzata, quel giocatore è la Megera."],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["The Vampire closes their eyes.", "Il Vampiro chiude gli occhi."],
+          "unless": ["ghoul"]
+        },
+        {
+          "text": ["The Vampire and the Ghoul close their eyes.", "Il Vampiro e il Ghoul chiudono gli occhi."],
+          "roles": ["ghoul"]
+        }
+      ],
+      "also": ["ghoul"]
+    },
+    {
+      "id": "nosferatu_prima",
+      "roles": ["nosferatu"],
+      "name": ["Nosferatu", "Nosferatu"],
+      "parts": [
+        {
+          "text": ["The Nosferatu now opens their eyes.", "Ora apre gli occhi il Nosferatu."]
+        },
+        {
+          "text": [
+            "The Ghoul opens their eyes too, and the two recognize each other.",
+            "Apre gli occhi anche il Ghoul, e i due si riconoscono."
+          ],
+          "roles": ["ghoul"]
+        },
+        {
+          "text": ["If you see a raised hand, that player is the Hag.", "Se vedi una mano alzata, quel giocatore è la Megera."],
+          "roles": ["megera"]
+        },
+        {
+          "text": ["The Nosferatu closes their eyes.", "Il Nosferatu chiude gli occhi."],
+          "unless": ["ghoul"]
+        },
+        {
+          "text": ["The Nosferatu and the Ghoul close their eyes.", "Il Nosferatu e il Ghoul chiudono gli occhi."],
+          "roles": ["ghoul"]
+        }
+      ],
+      "also": ["ghoul"]
+    },
+    {
+      "id": "negromante",
+      "roles": ["negromante"],
+      "name": ["Necromancer", "Negromante"],
+      "parts": [
+        {
+          "text": ["The Necromancer now opens their eyes.", "Ora apre gli occhi il Negromante."]
+        },
+        {
+          "text": ["If you see a raised hand, that player is the Hag.", "Se vedi una mano alzata, quel giocatore è la Megera."],
+          "roles": ["megera"]
+        },
+        {
+          "text": [
+            "If the Gravedigger wants to recognize the Necromancer, they open their eyes now.",
+            "Se il Becchino vuole riconoscere il Negromante, apre gli occhi ora."
+          ],
+          "roles": ["becchino"]
+        },
+        {
+          "text": [
+            "Pause. If they open them, their Faction becomes Necromancer.",
+            "Pausa. Se li apre, la sua Fazione diventa Negromante."
+          ],
+          "in_game": ["becchino"],
+          "action": true
+        },
+        {
+          "text": ["Not in play: just pause briefly.", "Non è in gioco: fai solo una breve pausa."],
+          "not_in_game": ["becchino"],
+          "roles": ["becchino"],
+          "action": true
+        },
+        {
+          "text": ["The Gravedigger closes their eyes.", "Il Becchino chiude gli occhi."],
+          "roles": ["becchino"]
+        },
+        {
+          "text": [
+            "The Necromancer points to two players: they are now Cursed.",
+            "Il Negromante mi indica due giocatori: ora sono Maledetti."
+          ]
+        },
+        {
+          "text": ["The Necromancer closes their eyes.", "Il Negromante chiude gli occhi."]
+        }
+      ],
+      "also": ["becchino"]
+    },
+    {
+      "id": "posseduto_prima",
+      "roles": ["posseduto"],
+      "name": ["Possessed", "Posseduto"],
+      "parts": [
+        {
+          "text": ["The Possessed now opens their eyes.", "Ora apre gli occhi il Posseduto."]
+        },
+        {
+          "text": ["If you see a raised hand, that player is the Hag.", "Se vedi una mano alzata, quel giocatore è la Megera."],
+          "roles": ["megera"]
+        },
+        {
+          "text": [
+            "The Sinner opens their eyes too, and the two recognize each other.",
+            "Apre gli occhi anche il Peccatore, e i due si riconoscono."
+          ],
+          "roles": ["peccatore"]
+        },
+        {
+          "text": ["The Possessed closes their eyes.", "Il Posseduto chiude gli occhi."],
+          "unless": ["peccatore"]
+        },
+        {
+          "text": ["The Possessed and the Sinner close their eyes.", "Il Posseduto e il Peccatore chiudono gli occhi."],
+          "roles": ["peccatore"]
+        }
+      ],
+      "also": ["peccatore"]
+    },
+    {
+      "id": "megera_hand_down",
+      "roles": ["megera"],
+      "name": ["Hag", "Megera"],
+      "parts": [
+        {
+          "text": ["The Hag lowers her hand.", "La Megera abbassa la mano."]
+        }
+      ]
+    },
+    {
+      "id": "guaritore_prima",
+      "roles": ["guaritore"],
+      "name": ["Healer", "Guaritore"],
+      "parts": [
+        {
+          "text": ["The Healer now opens their eyes.", "Ora apre gli occhi il Guaritore."]
+        },
+        {
+          "text": ["If anyone was killed tonight, point to them.", "Se qualcuno è stato ucciso questa notte, indicaglielo."],
+          "action": true
+        },
+        {
+          "text": ["I will show you how many Infected players are in play.", "Ti mostro quanti Contagiati ci sono in gioco."],
+          "roles": ["appestato"]
+        },
+        {
+          "text": ["Raise one finger for each Infected player.", "Alza un dito per ogni Contagiato."],
+          "in_game": ["appestato"],
+          "action": true
+        },
+        {
+          "text": [
+            "The Plague Bearer is not in play: make a zero with your hand.",
+            "L'Appestato non è in gioco: fai segno di zero."
+          ],
+          "not_in_game": ["appestato"],
+          "roles": ["appestato"],
+          "action": true
+        },
+        {
+          "text": ["The Healer closes their eyes.", "Il Guaritore chiude gli occhi."]
+        }
+      ]
+    }
+  ],
+  "every_night": [
+    {
+      "id": "veggente_ogni",
+      "roles": ["veggente"],
+      "name": ["Seer", "Veggente"],
+      "parts": [
+        {
+          "text": ["The Seer now opens their eyes.", "Ora apre gli occhi la Veggente."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they have a Dark Aura: thumbs up if they do, thumbs down if they do not.",
+            "Indicami un giocatore per scoprire se ha Aura Oscura: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Seer closes their eyes.", "La Veggente chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "sensitiva_ogni",
+      "roles": ["sensitiva"],
+      "name": ["Clairvoyant", "Sensitiva"],
+      "parts": [
+        {
+          "text": ["The Clairvoyant now opens their eyes.", "Ora apre gli occhi la Sensitiva."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they have a Faction other than Village: thumbs up if they do, thumbs down if they do not.",
+            "Indicami un giocatore per scoprire se ha una Fazione diversa da Villaggio: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Clairvoyant closes their eyes.", "La Sensitiva chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "roles": ["medium"],
+      "name": ["Medium", "Medium"],
+      "parts": [
+        {
+          "text": ["The Medium now opens their eyes.", "Ora apre gli occhi il Medium."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "Point to an eliminated player to learn whether they had a Dark Aura: thumbs up if they did, thumbs down if they did not.",
+            "Indicami un giocatore eliminato per scoprire se aveva Aura Oscura: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Medium closes their eyes.", "Il Medium chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "mago_ogni",
+      "roles": ["mago"],
+      "name": ["Wizard", "Mago"],
+      "parts": [
+        {
+          "text": ["The Wizard now opens their eyes.", "Ora apre gli occhi il Mago."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "Point to a player to learn whether they are a Mystic: thumbs up if they are, thumbs down if they are not.",
+            "Indicami un giocatore per scoprire se è un Mistico: pollice su se lo è, pollice giù se non lo è."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Wizard closes their eyes.", "Il Mago chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "strega",
+      "roles": ["strega"],
+      "name": ["Witch", "Strega"],
+      "parts": [
+        {
+          "text": ["The Witch now opens their eyes.", "Ora apre gli occhi la Strega."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "Point to another player to protect tonight from the Creatures of the Shadow. I will show you whether that player is Cursed: thumbs up if so, thumbs down if not.",
+            "Indicami un altro giocatore da proteggere questa notte dalle Creature dell'Ombra. Ti mostro se è Maledetto: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": ["The Witch closes their eyes.", "La Strega chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "amuleto_ogni",
+      "roles": ["amuleto"],
+      "name": ["Amulet", "Amuleto"],
+      "parts": [
+        {
+          "text": [
+            "Skip this call if the Amulet has already been used or destroyed.",
+            "Salta questa chiamata se l'Amuleto è già stato usato o distrutto."
+          ],
+          "action": true
+        },
+        {
+          "text": [
+            "The Holder of the Amulet now opens their eyes and points to a player, who becomes the new Holder.",
+            "Ora apre gli occhi il Possessore dell'Amuleto e mi indica un giocatore, che diventa il nuovo Possessore."
+          ]
+        },
+        {
+          "text": [
+            "Whoever is touched now is the new Holder, and keeps their eyes closed.",
+            "Chi viene toccato ora è il nuovo Possessore, e tiene gli occhi chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Touch the chosen player. If they had already held it, the Amulet is destroyed.",
+            "Tocca il giocatore indicato. Se l'aveva già posseduto, l'Amuleto viene distrutto."
+          ],
+          "action": true
+        },
+        {
+          "text": ["The previous Holder closes their eyes.", "Il vecchio Possessore chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "spada_ogni",
+      "roles": ["spada"],
+      "name": ["Sword", "Spada"],
+      "parts": [
+        {
+          "text": [
+            "Skip this call if the Sword has already been destroyed.",
+            "Salta questa chiamata se la Spada è già stata distrutta."
+          ],
+          "action": true
+        },
+        {
+          "text": [
+            "The Holder of the Sword now opens their eyes and points to a player, who becomes the new Holder.",
+            "Ora apre gli occhi il Possessore della Spada e mi indica un giocatore, che diventa il nuovo Possessore."
+          ]
+        },
+        {
+          "text": [
+            "Whoever is touched now is the new Holder, and keeps their eyes closed.",
+            "Chi viene toccato ora è il nuovo Possessore, e tiene gli occhi chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Touch the chosen player. If they had already held it, the Sword is destroyed.",
+            "Tocca il giocatore indicato. Se l'aveva già posseduta, la Spada viene distrutta."
+          ],
+          "action": true
+        },
+        {
+          "text": ["The previous Holder closes their eyes.", "Il vecchio Possessore chiude gli occhi."]
+        },
+        {
+          "text": [
+            "From now on, if a Creature of the Shadow points to the Holder, the Holder is killed.",
+            "Da qui in poi, se una Creatura dell'Ombra indica il Possessore, questi viene ucciso."
+          ],
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "velo_ogni",
+      "roles": ["velo_del_destino"],
+      "name": ["Veil of Fate", "Velo del Destino"],
+      "parts": [
+        {
+          "text": [
+            "Read nothing aloud. The Veil moves to the next player clockwise: note it down. That player's Aura is inverted while they hold it.",
+            "Non leggere nulla. Il Velo passa al giocatore successivo in senso orario: annotalo. Finché lo possiede, la sua Aura è invertita."
+          ],
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "lupi_mannari",
+      "roles": ["capo_branco", "lupo", "lupo_del_branco", "lupo_reietto", "giovane_lupo", "lupo_solitario"],
+      "name": ["Werewolves", "Lupi Mannari"],
+      "parts": [
+        {
+          "text": [
+            "The Lone Wolf keeps their eyes closed, unless touched.",
+            "Il Lupo Solitario tiene gli occhi chiusi, a meno che non venga toccato."
+          ],
+          "roles": ["lupo_solitario"]
+        },
+        {
+          "text": [
+            "Touch the Lone Wolf only if no member of the Wolf Pack is left in play.",
+            "Tocca il Lupo Solitario solo se non ci sono più membri del Branco in gioco."
+          ],
+          "in_game": ["lupo_solitario"],
+          "action": true
+        },
+        {
+          "text": [
+            "The Werewolves now open their eyes. Silently agree on who to attack tonight, and point to that player.",
+            "Ora aprono gli occhi i Lupi Mannari. Si accordano in silenzio su chi attaccare questa notte e me lo indicano."
+          ]
+        },
+        {
+          "text": ["The Werewolves close their eyes.", "I Lupi Mannari chiudono gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "vampiro_ogni",
+      "roles": ["vampiro"],
+      "name": ["Vampire", "Vampiro"],
+      "parts": [
+        {
+          "text": ["The Vampire now opens their eyes.", "Ora apre gli occhi il Vampiro."]
+        },
+        {
+          "text": ["The Ghoul opens their eyes too.", "Apre gli occhi anche il Ghoul."],
+          "roles": ["ghoul"]
+        },
+        {
+          "text": ["The Vampire may point to a player.", "Il Vampiro può indicarmi un giocatore."]
+        },
+        {
+          "text": [
+            "Whoever is touched once opens their eyes and recognizes the Vampire. Whoever is touched twice keeps their eyes closed.",
+            "Chi sente un tocco apre gli occhi e riconosce il Vampiro. Chi ne sente due li tiene chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Two touches if they are a Mystic (nothing happens) or a Werewolf (the Vampire is killed).",
+            "Due tocchi se è un Mistico (non accade nulla) o un Lupo Mannaro (il Vampiro viene ucciso)."
+          ],
+          "action": true
+        },
+        {
+          "text": [
+            "Two touches for the Vampire Hunter as well: the Vampire is killed.",
+            "Due tocchi anche per il Cacciatore di Vampiri: il Vampiro viene ucciso."
+          ],
+          "in_game": ["cacciatore_di_vampiri"],
+          "action": true
+        },
+        {
+          "text": [
+            "Two touches for the Monster as well: the Vampire is killed.",
+            "Due tocchi anche per il Mostro: il Vampiro viene ucciso."
+          ],
+          "in_game": ["contadino_mostro"],
+          "action": true
+        },
+        {
+          "text": [
+            "Do not touch a Protected or Undead player. One touch for anyone else, who becomes a Vampire Spawn.",
+            "Non toccare un giocatore Protetto o Non Morto. Un tocco per chiunque altro, che diventa Progenie Vampirica."
+          ],
+          "action": true
+        },
+        {
+          "text": ["Everyone closes their eyes.", "Tutti chiudono gli occhi."]
+        }
+      ],
+      "also": ["ghoul"]
+    },
+    {
+      "id": "nosferatu_ogni",
+      "roles": ["nosferatu"],
+      "name": ["Nosferatu", "Nosferatu"],
+      "parts": [
+        {
+          "text": ["The Nosferatu now opens their eyes.", "Ora apre gli occhi il Nosferatu."]
+        },
+        {
+          "text": ["The Ghoul opens their eyes too.", "Apre gli occhi anche il Ghoul."],
+          "roles": ["ghoul"]
+        },
+        {
+          "text": [
+            "I will show you who was killed tonight. You may point to one of them.",
+            "Ti mostro chi è stato ucciso questa notte. Puoi indicarmene uno."
+          ]
+        },
+        {
+          "text": [
+            "Point to the players killed, or shake your head if there are none.",
+            "Indica gli uccisi, o fai cenno di no se non ce ne sono."
+          ],
+          "action": true
+        },
+        {
+          "text": [
+            "Whoever is touched once opens their eyes and recognizes the Nosferatu. Whoever is touched twice keeps their eyes closed.",
+            "Chi sente un tocco apre gli occhi e riconosce il Nosferatu. Chi ne sente due li tiene chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Two touches if they are a Mystic (they come back to life unchanged) or a Werewolf (they come back to life and the Nosferatu is killed).",
+            "Due tocchi se è un Mistico (torna in vita così com'era) o un Lupo Mannaro (torna in vita e il Nosferatu viene ucciso)."
+          ],
+          "action": true
+        },
+        {
+          "text": [
+            "Two touches for the Vampire Hunter as well: they stay dead and the Nosferatu is killed.",
+            "Due tocchi anche per il Cacciatore di Vampiri: resta morto e il Nosferatu viene ucciso."
+          ],
+          "in_game": ["cacciatore_di_vampiri"],
+          "action": true
+        },
+        {
+          "text": [
+            "Two touches for the Monster as well: it comes back to life and the Nosferatu is killed.",
+            "Due tocchi anche per il Mostro: torna in vita e il Nosferatu viene ucciso."
+          ],
+          "in_game": ["contadino_mostro"],
+          "action": true
+        },
+        {
+          "text": [
+            "Do not touch a Protected or Undead player. One touch for anyone else, who comes back to life as a Vampire Spawn of the Nosferatu Faction.",
+            "Non toccare un giocatore Protetto o Non Morto. Un tocco per chiunque altro, che torna in vita come Progenie Vampirica di Fazione Nosferatu."
+          ],
+          "action": true
+        },
+        {
+          "text": ["Everyone closes their eyes.", "Tutti chiudono gli occhi."]
+        }
+      ],
+      "also": ["ghoul"]
+    },
+    {
+      "id": "guaritore_ogni",
+      "roles": ["guaritore"],
+      "name": ["Healer", "Guaritore"],
+      "parts": [
+        {
+          "text": ["The Healer now opens their eyes.", "Ora apre gli occhi il Guaritore."]
+        },
+        {
+          "text": [
+            "Pause. A Criminal may open their eyes now to use their once-per-game power: resolve it (see Reminders) and have them close their eyes before going on.",
+            "Pausa. Un Criminale può aprire gli occhi ora per usare il suo potere, una volta per partita: risolvilo (vedi Promemoria) e fagli richiudere gli occhi prima di proseguire."
+          ],
+          "in_game": ["assassino", "capo_gilda", "ladra"],
+          "action": true
+        },
+        {
+          "text": [
+            "The players killed tonight raise their hand, keeping their eyes closed.",
+            "I giocatori uccisi questa notte alzano la mano tenendo gli occhi chiusi."
+          ]
+        },
+        {
+          "text": [
+            "Once per game, the Healer may point to one of them to bring them back to life.",
+            "Una sola volta per partita, il Guaritore può indicarmene uno per riportarlo in vita."
+          ]
+        },
+        {
+          "text": ["Hands down.", "Giù le mani."]
+        },
+        {
+          "text": ["I will show you how many Infected players are in play.", "Ti mostro quanti Contagiati ci sono in gioco."],
+          "roles": ["appestato"]
+        },
+        {
+          "text": ["Raise one finger for each Infected player.", "Alza un dito per ogni Contagiato."],
+          "in_game": ["appestato"],
+          "action": true
+        },
+        {
+          "text": [
+            "The Plague Bearer is not in play: make a zero with your hand.",
+            "L'Appestato non è in gioco: fai segno di zero."
+          ],
+          "not_in_game": ["appestato"],
+          "roles": ["appestato"],
+          "action": true
+        },
+        {
+          "text": ["The Healer closes their eyes.", "Il Guaritore chiude gli occhi."]
+        }
+      ]
+    },
+    {
+      "id": "posseduto_peccatore_ogni",
+      "roles": ["posseduto"],
+      "name": ["Possessed", "Posseduto"],
+      "parts": [
+        {
+          "text": ["The Possessed now opens their eyes.", "Ora apre gli occhi il Posseduto."],
+          "unless": ["peccatore"]
+        },
+        {
+          "text": ["The Possessed and the Sinner now open their eyes.", "Ora aprono gli occhi il Posseduto e il Peccatore."],
+          "roles": ["peccatore"]
+        },
+        {
+          "text": [
+            "Possessed, I will show you whether you were killed: thumbs up if so, thumbs down if not.",
+            "Posseduto, ti mostro se sei stato ucciso: pollice su se sì, pollice giù se no."
+          ]
+        },
+        {
+          "text": ["Answer with your thumb.", "Rispondi con il pollice."],
+          "action": true
+        },
+        {
+          "text": [
+            "If you were killed, point to the player who will become the new Possessed.",
+            "Se sei stato ucciso, indicami chi diventerà il nuovo Posseduto."
+          ]
+        },
+        {
+          "text": [
+            "Whoever is touched now is the new Possessed: they open their eyes and recognize the previous one.",
+            "Chi viene toccato ora è il nuovo Posseduto: apre gli occhi e riconosce il precedente."
+          ]
+        },
+        {
+          "text": ["Touch the chosen player, if there is one.", "Tocca il giocatore indicato, se c'è."],
+          "action": true
+        },
+        {
+          "text": ["Everyone closes their eyes.", "Tutti chiudono gli occhi."]
+        }
+      ],
+      "also": ["peccatore"]
+    }
+  ],
+  "morning": [
+    {
+      "id": "bardo_morning",
+      "roles": ["bardo"],
+      "name": ["Bard", "Bardo"],
+      "parts": [
+        {
+          "text": [
+            "If the Bard is still in play and last night the Seer discovered a White Aura (even if she was killed):",
+            "Se il Bardo è ancora in gioco e questa notte la Veggente ha scoperto un'Aura Bianca (anche se è stata uccisa):"
+          ],
+          "in_game_all": ["bardo", "veggente"],
+          "action": true
+        },
+        {
+          "text": ["A White Aura was discovered last night.", "Questa notte è stata scoperta un'Aura Bianca."],
+          "in_game_all": ["bardo", "veggente"]
+        },
+        {
+          "text": [
+            "If the Bard is still in play and last night the Clairvoyant discovered a Village Faction (even if she was killed):",
+            "Se il Bardo è ancora in gioco e questa notte la Sensitiva ha scoperto una Fazione Villaggio (anche se è stata uccisa):"
+          ],
+          "in_game_all": ["bardo", "sensitiva"],
+          "action": true
+        },
+        {
+          "text": ["A Village Faction was discovered last night.", "Questa notte è stata scoperta una Fazione Villaggio."],
+          "in_game_all": ["bardo", "sensitiva"]
+        },
+        {
+          "text": ["Otherwise:", "Altrimenti:"],
+          "in_game": ["bardo"],
+          "action": true
+        },
+        {
+          "text": ["No rumors from the tavern.", "Nessuna voce dall'osteria."]
+        }
+      ]
+    },
+    {
+      "id": "oste_morning",
+      "roles": ["oste"],
+      "name": ["Innkeeper", "Oste"],
+      "parts": [
+        {
+          "text": [
+            "If the Innkeeper is still in play and last night the Seer discovered a Dark Aura (even if she was killed):",
+            "Se l'Oste è ancora in gioco e questa notte la Veggente ha scoperto un'Aura Oscura (anche se è stata uccisa):"
+          ],
+          "in_game_all": ["oste", "veggente"],
+          "action": true
+        },
+        {
+          "text": ["A Dark Aura was discovered last night.", "Questa notte è stata scoperta un'Aura Oscura."],
+          "in_game_all": ["oste", "veggente"]
+        },
+        {
+          "text": [
+            "If the Innkeeper is still in play and last night the Clairvoyant discovered a Faction other than Village (even if she was killed):",
+            "Se l'Oste è ancora in gioco e questa notte la Sensitiva ha scoperto una Fazione diversa da Villaggio (anche se è stata uccisa):"
+          ],
+          "in_game_all": ["oste", "sensitiva"],
+          "action": true
+        },
+        {
+          "text": [
+            "A Faction other than Village was discovered last night.",
+            "Questa notte è stata scoperta una Fazione diversa da Villaggio."
+          ],
+          "in_game_all": ["oste", "sensitiva"]
+        },
+        {
+          "text": ["Otherwise:", "Altrimenti:"],
+          "in_game": ["oste"],
+          "action": true
+        },
+        {
+          "text": ["No rumors from the tavern.", "Nessuna voce dall'osteria."]
+        }
+      ]
+    }
+  ]
+}

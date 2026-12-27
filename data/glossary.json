@@ -1,0 +1,55 @@
+[
+  {
+    "term": ["Creature of the Shadow", "Creatura dell'Ombra"],
+    "definition": [
+      "Creatures of the Shadow are the Werewolves, the Lone Wolf, the Undead, the Necromancer and the Possessed. The Traitor, the Ghoul and the Hag help the Shadow but are not Creatures of the Shadow. The game ends when no Creature of the Shadow is left in play, or when only those of a single Faction remain.",
+      "Sono Creature dell'Ombra i Lupi Mannari, il Lupo Solitario, i Non Morti, il Negromante e il Posseduto. Il Traditore, il Ghoul e la Megera aiutano l'Ombra ma non sono Creature dell'Ombra. La partita termina quando non ce n'è più nessuna in gioco oppure quando restano solo quelle di un'unica Fazione."
+    ]
+  },
+  {
+    "term": ["Mystic", "Mistico"],
+    "definition": [
+      "All Roles that can act during the night to gain information or protect their allies are Mystics. Mystics can be identified by the Wizard and cannot be turned into a Vampire Spawn.",
+      "Sono mistici tutti quei ruoli che possono agire durante la notte per ottenere informazioni o per proteggere i loro compagni. I mistici possono essere individuati dal Mago e non possono essere trasformati in Progenie Vampirica."
+    ]
+  },
+  {
+    "term": ["Protected", "Protetto"],
+    "definition": [
+      "Being Protected from a Role means that if that Role points to the Protected player, whether to attack them or otherwise, the action is cancelled. The Protected player is not normally told. Protection does not cancel counterattacks, such as those of the Monster or the Vampire Hunter.",
+      "Essere Protetto da un Ruolo significa che se quel Ruolo indica il giocatore Protetto, per attaccarlo o altro, l'azione viene annullata. Di norma il giocatore Protetto non viene avvisato. La protezione non annulla i contrattacchi, come quelli del Mostro o del Cacciatore di Vampiri."
+    ]
+  },
+  {
+    "term": ["Cursed", "Maledetto"],
+    "definition": [
+      "A player becomes Cursed if pointed to by the Necromancer, or if a Mystic points to the Hag. A Cursed player is always seen with a Dark Aura and receives one extra vote in every Vote. A Cursed Mystic, except the Medium, only gets negative answers and can no longer protect anyone. Additionally, solely for the purpose of determining the end of the game, they are considered a Creature of the Shadow. The curse ends if the Necromancer or the Hag who caused it is eliminated. The extra vote is only ever one, even if a player is cursed twice.",
+      "Si diventa maledetti se indicati dal Negromante o se un Mistico indica la Megera. Un giocatore maledetto viene sempre visto con aura oscura e riceve un voto in più in ogni votazione. Un Mistico maledetto, tranne il Medium, riceve solo responsi negativi e non può più proteggere. Inoltre, solo ai fini di determinare il termine della partita, viene considerato una Creatura dell'Ombra. La maledizione termina se il Negromante o la Megera che l'ha causata viene eliminato. Il voto in più è sempre uno solo, anche se si viene maledetti due volte."
+    ],
+    "roles": ["negromante", "megera", "contadino_mostro", "spettro"]
+  },
+  {
+    "term": ["Infected", "Contagiato"],
+    "definition": [
+      "A player becomes Infected by pointing to the Plague Bearer or by sitting next to them, even when they become neighbors because the players in between have been eliminated. Pointing to another Infected player does not spread the infection, which remains even after the Plague Bearer is eliminated. If the highest-ranking Werewolf becomes Infected, their attack is cancelled the following night. The Healer and the Undead cannot become Infected.",
+      "Si diventa contagiati indicando l'Appestato o essendogli seduti accanto, anche quando si diventa vicini perché i giocatori in mezzo sono stati eliminati. Indicare un altro Contagiato non trasmette il contagio, che resta anche dopo l'eliminazione dell'Appestato. Se il Lupo Mannaro più alto in gerarchia viene contagiato, la notte successiva il suo attacco verrà annullato. Il Guaritore e i Non Morti non possono essere contagiati."
+    ],
+    "roles": ["appestato"]
+  },
+  {
+    "term": ["Undead", "Non Morto"],
+    "definition": [
+      "The Vampire, the Nosferatu and every Vampire Spawn are Undead. They have a Dark Aura and are Creatures of the Shadow. They cannot become Infected, and anyone who was already Infected is cured on becoming Undead. They survive the Plague Bearer's massacre and are Protected from the attacks of the other Undead.",
+      "Sono Non Morti il Vampiro, il Nosferatu e ogni Progenie Vampirica. Hanno Aura Oscura e sono Creature dell'Ombra. Non possono essere contagiati, e chi era già Contagiato guarisce diventando Non Morto. Sopravvivono alla strage dell'Appestato e sono Protetti dagli attacchi degli altri Non Morti."
+    ],
+    "roles": ["vampiro", "nosferatu"]
+  },
+  {
+    "term": ["Vampire Spawn", "Progenie Vampirica"],
+    "definition": [
+      "Becoming a Vampire Spawn (turned by the Vampire or the Nosferatu) causes a player to lose all powers and victory conditions of their previous Role. They also acquire a Dark Aura and the Faction of whoever turned them (Vampires or Nosferatu). A Vampire Spawn is Undead.",
+      "Diventando Progenie Vampirica (trasformati dal Vampiro o dal Nosferatu) si perdono tutti i poteri e le condizioni di vittoria del ruolo precedente. Inoltre si acquisisce aura oscura e la fazione di chi ha trasformato il giocatore (Vampiri o Nosferatu). La progenie vampirica è un Non Morto."
+    ],
+    "roles": ["vampiro", "nosferatu"]
+  }
+]
