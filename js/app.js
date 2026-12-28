@@ -9,7 +9,7 @@ import { exclude, excludedSheet, fillAtRandom, filterRoles, setupChanged, setupV
 import { dealInSecret, reveal, seats, startGame, table } from "./players.js";
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
-import { archiveView } from "./archive.js";
+import { archiveView, refreshArchive } from "./archive.js";
 import { install, installHtml, startOffline } from "./install.js";
 
 // ----------------------------------------------------------------- frames
@@ -201,6 +201,13 @@ const CLICK = {
     if (await download(`Wherewolf ${today()}.json`, JSON.stringify({ wherewolf_saves: all }))) { S.lastExport = Date.now(); render(); }
   },
   import: () => $("file").click(),
+  findOpen: () => { S.ui.find.open = !S.ui.find.open; render(); },
+  findGroup: (d) => {                     // any -> with -> without -> any
+    const g = S.ui.find.groups;
+    if (!(d.id in g)) g[d.id] = true; else if (g[d.id]) g[d.id] = false; else delete g[d.id];
+    render();
+  },
+  findClear: () => { S.ui.find = { ...S.ui.find, q: "", players: 0, groups: {} }; render(); },
   remove: async (d) => {
     const x = library[d.id], games = x.kind === "setup" ? saved("game").filter((g) => g.setup === x.name) : [];
     if (!await ask(games.length ? tr("w_delete_setup_q", { name: x.name, n: games.length }) : tr("w_delete_q", { name: x.name || tr("w_untitled") }))) return;
@@ -252,6 +259,7 @@ const CHANGE = {
     const p = S.game.player(el.value || null);
     if (p && await ask(`${tr("live_monster")} ${p.name}?`)) { S.game.monsterRevenge(p.pid); touched(); } else render();
   },
+  findPlayers: (_d, el) => { S.ui.find.players = Number(el.value); render(); }, findSort: (_d, el) => { S.sort = el.value; render(); },
   dark: (_d, el) => { S.dark = el.checked; render(); }, side: (_d, el) => { S.side = el.checked; render(); },
   lang: (_d, el) => { S.lang = Number(el.value); render(); },
 };
@@ -259,6 +267,7 @@ const CHANGE = {
 // Typing: no redraw, or the keyboard would close
 const INPUT = {
   q: (_d, el) => { S.ui.q = el.value; filterRoles(); },
+  find: (_d, el) => { S.ui.find.q = el.value; refreshArchive(); },
   name: (_d, el) => {           // written either in the header or in the setup: keep the two alike
     S.setup.name = plain(el.value);
     for (const id of ["title", "name"]) if ($(id) && $(id) !== el) $(id).value = S.setup.name;

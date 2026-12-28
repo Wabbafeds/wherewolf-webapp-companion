@@ -6,12 +6,13 @@ import { esc, plain } from "./ui.js";
 import { INFO } from "./live.js";
 
 export const S = {
-  lang: 1, dark: true, side: true, names: [], lastExport: 0, closed: [], talk: 300,   // preferences
+  lang: 1, dark: true, side: true, names: [], lastExport: 0, closed: [], talk: 300, sort: "recent",   // preferences
   shown: null,            // what the players' cards tell in this game; null = what suits its roles
   setup: emptySetup(), game: null, ids: { setup: null, game: null }, base: null, setupBase: null,
   announce: false,        // roles dealt, night not begun: the excluded ones are being read aloud
   view: "setup", tab: "calls", doc: "storyteller",
-  ui: { info: new Set(), table: null, pick: {}, crime: {}, far: ["", 0], calls: false, q: "", mystic: false, dark: false, target: 10, order: null },
+  ui: { info: new Set(), table: null, pick: {}, crime: {}, far: ["", 0], calls: false, q: "", mystic: false, dark: false, target: 10, order: null,
+    find: { q: "", players: 0, groups: {}, open: false } },         // filters of the archive; groups: true = with, false = without,
 };
 
 export function emptySetup() {

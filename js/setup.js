@@ -85,7 +85,7 @@ export function setupView() {
 /** Reminders of a phase; the one on remembering the Peasants' identities is pointless if they know them. */
 export const remindersFor = (phase, sel) => stepsFor(D.reminders[phase], sel).filter((n) => !(n.id === "contadino_identity_note" && S.setup.tell));
 
-const SPECIAL = { spirit: "spirits_section", talisman: "talismans_section" };
+export const SPECIAL = { spirit: "spirits_section", talisman: "talismans_section" };
 
 /** What is excluded, in order: whole factions first, then the single roles of the others, faction by faction. */
 export function excludedNow() {
