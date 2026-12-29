@@ -1,7 +1,7 @@
 // The drawings: a symbol for each card, made for this app, and the pictures the
-// Moderator adds by hand. Those stay in this browser: they are never published
-// or saved with a game. With the lobby open, the phones
-// of the players receive small copies, and forget them when they leave.
+// Moderator adds: from the folder pictures/ beside the app, if there is one, or by
+// hand, and then they stay in this browser. They are never saved with a game. With
+// the lobby open the players' phones receive small copies, forgotten on leaving.
 
 import { FACTIONS, ROLES } from "./data.js";
 
@@ -101,6 +101,7 @@ export const scene = (day) => {
 
 // ------------------------------------------------- pictures added by hand
 
+const PICTURE = /\.(jpe?g|png|webp|avif|gif)$/i;
 const SIZE = 720, SMALL = 340;           // the longest side: here, and on the players' phones
 let db = null;
 const wait = (ask) => new Promise((resolve, reject) => { ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); });
@@ -112,12 +113,37 @@ async function box(mode) {
   }
   return db.transaction("cards", mode).objectStore("cards");
 }
-const show = (id, blob) => {
-  if (pictures[id]) URL.revokeObjectURL(pictures[id]);
-  if (blob) { pictures[id] = URL.createObjectURL(blob); stamps[id] = blob.size; } else { delete pictures[id]; delete stamps[id]; }
+// Where a picture comes from: added by hand, or else found in the folder pictures/ unless it was taken away
+export const folder = {};               // id of the card -> { url, stamp }
+export const byHand = {};               // id of the card -> true
+const away = new Set();                 // cards that keep their symbol although the folder has a picture
+export const takenAway = () => [...away].filter((id) => folder[id]);
+const show = (id, kept) => {
+  if (pictures[id]?.startsWith("blob:")) URL.revokeObjectURL(pictures[id]);
+  for (const x of [pictures, stamps, byHand]) delete x[id];
+  if (kept === false) away.add(id); else away.delete(id);
+  if (kept) { pictures[id] = URL.createObjectURL(kept); stamps[id] = kept.size; byHand[id] = true; }
+  else if (kept !== false && folder[id]) { pictures[id] = folder[id].url; stamps[id] = folder[id].stamp; }
 };
 
+/** The folder is read from the list of its files that servers such as `python3 -m http.server` give. Without a folder, or without a list, nothing happens. */
+async function readFolder() {
+  try {
+    const place = new URL("../pictures/", import.meta.url), answer = await fetch(place);
+    if (!answer.ok) return;
+    const list = new DOMParser().parseFromString(await answer.text(), "text/html");
+    for (const a of list.querySelectorAll("a[href]")) {
+      const url = new URL(a.getAttribute("href"), place), name = decodeURIComponent(url.pathname.split("/").pop());
+      if (!url.href.startsWith(place.href) || !PICTURE.test(name)) continue;
+      const stamp = [...name].reduce((sum, x) => (sum * 31 + x.codePointAt(0)) % 1e9, 7);
+      for (const id of cardsFor(name)) folder[id] = { url: url.href, stamp };
+    }
+    for (const id of Object.keys(folder)) show(id);
+  } catch { /* no connection */ }
+}
+
 export async function loadPictures() {
+  await readFolder();
   try {
     const cards = await box("readonly"), [ids, blobs] = await Promise.all([wait(cards.getAllKeys()), wait(cards.getAll())]);
     ids.forEach((id, i) => { if (id in ROLES) show(id, blobs[i]); });
@@ -141,11 +167,12 @@ export async function smallCopy(id) {
   }
   return copies[id].data;
 }
+/** Add a picture by hand; with null go back to what there was before it, with false to the symbol. */
 export async function setPicture(id, file) {
-  let blob = null;
+  let blob = file === false && folder[id] ? false : null;
   if (file) blob = await new Promise((done, no) => { shrink(file, SIZE).then((canvas) => canvas.toBlob(done, "image/jpeg", .85), no); });
   const cards = await box("readwrite");
-  await wait(blob ? cards.put(blob, id) : cards.delete(id));
+  await wait(blob === null ? cards.delete(id) : cards.put(blob, id));
   show(id, blob);
 }
 
@@ -159,7 +186,7 @@ export async function unzip(file) {
     const method = view.getUint16(at + 10, true), size = view.getUint32(at + 20, true), long = view.getUint16(at + 28, true), start = view.getUint32(at + 42, true);
     const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + long)), from = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
     at += 46 + long + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-    if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+    if (!PICTURE.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
     let content = new Blob([bytes.subarray(from, from + size)]);
     if (method === 8) content = await new Response(content.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
     else if (method) continue;

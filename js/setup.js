@@ -1,6 +1,6 @@
 // The setup screen: choosing and excluding roles, and the lines that tell the players what is excluded.
 
-import { emblem, pictures } from "./art.js";
+import { emblem, pictures, takenAway } from "./art.js";
 import { allIds, D, FACTIONS, kind, NEVER_TOGETHER, ROLES, stepsFor } from "./data.js";
 import { byName, excludedRole, facName, factionOrder, L, monacoPool, monacoShown, playerRoles, possibleIds, roleName, S, selectedIds, tags, tr } from "./state.js";
 import { esc, ICON, toast } from "./ui.js";
@@ -28,7 +28,7 @@ function roleRow(rid, special) {
 }
 /** What a card does, with its picture if the Moderator has added one. */
 const aboutCard = (rid) => `<div class="about">${pictures[rid] ? `<img class="pic" src="${pictures[rid]}" alt="${esc(roleName(rid))}">` : ""}<p>${esc(L(ROLES[rid].description))}</p>
-  <div class="row"><button class="small bare soft" data-a="addPicture" data-id="${rid}">${esc(tr(pictures[rid] ? "w_picture_change" : "w_picture_add"))}</button>${pictures[rid] ? `<button class="small bare soft" data-a="dropPicture" data-id="${rid}">${esc(tr("w_picture_drop"))}</button>` : ""}</div></div>`;
+  <div class="row"><button class="small bare soft" data-a="addPicture" data-id="${rid}">${esc(tr(pictures[rid] ? "w_picture_change" : "w_picture_add"))}</button>${pictures[rid] ? `<button class="small bare soft" data-a="dropPicture" data-id="${rid}">${esc(tr("w_picture_drop"))}</button>` : takenAway().includes(rid) ? `<button class="small bare soft" data-a="backPicture" data-id="${rid}">${esc(tr("w_picture_back"))}</button>` : ""}</div></div>`;
 /** Right under the Monk: the roles he will be shown. */
 function monkBox() {
   const shown = monacoShown();

@@ -11,7 +11,7 @@ import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTa
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
 import { assignSeat, joinedText, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
-import { cardsFor, loadPictures, pictures, setPicture, unzip } from "./art.js";
+import { byHand, cardsFor, loadPictures, pictures, setPicture, takenAway, unzip } from "./art.js";
 import { install, installHtml, startOffline } from "./install.js";
 
 const THEMES = ["blood", "violet", "light"];
@@ -77,8 +77,8 @@ let picFor = null;                      // the card a picture is being chosen fo
 const picturesSheet = () => {
   const n = Object.keys(pictures).length;
   return `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_pictures"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
-    <p>${esc(tr("w_pictures_info"))}</p><p class="hint">${esc(tr("w_pictures_where"))}</p><p>${esc(tr("w_pictures_n", { n }))}</p>
-    <button class="main" data-a="addPictures">${esc(tr("w_pictures_add"))}</button>${n ? `<button class="bad" data-a="dropPictures">${esc(tr("w_pictures_drop"))}</button>` : ""}</div>`;
+    <p>${esc(tr("w_pictures_info"))}</p><p class="hint">${esc(tr("w_pictures_where"))}</p><p class="hint">${esc(tr("w_pictures_folder"))}</p><p>${esc(tr("w_pictures_n", { n }))}</p>
+    <button class="main" data-a="addPictures">${esc(tr("w_pictures_add"))}</button>${n ? `<button class="bad" data-a="dropPictures">${esc(tr("w_pictures_drop"))}</button>` : ""}${takenAway().length ? `<button data-a="backPicture" data-id="">${esc(tr("w_pictures_back"))}</button>` : ""}</div>`;
 };
 async function addPictures(chosen) {
   const lost = [], files = [];
@@ -250,10 +250,11 @@ const CLICK = {
   pictures: () => { closeSheet(); openSheet(picturesSheet); },
   addPictures: () => { picFor = null; $("pics").multiple = true; $("pics").click(); },
   addPicture: (d) => { picFor = d.id; $("pics").multiple = false; $("pics").click(); },
-  dropPicture: async (d) => { await setPicture(d.id, null).catch(() => {}); render(); },
+  dropPicture: async (d) => { await setPicture(d.id, byHand[d.id] ? null : false).catch(() => {}); render(); },
+  backPicture: async (d) => { for (const id of d.id ? [d.id] : takenAway()) await setPicture(id, null).catch(() => {}); render(); },
   dropPictures: async () => {
     if (!await ask(tr("w_pictures_drop_q"))) return;
-    for (const id of Object.keys(pictures)) await setPicture(id, null).catch(() => {});
+    for (const id of Object.keys(pictures)) await setPicture(id, false).catch(() => {});
     render();
   },
   findOpen: () => { S.ui.find.open = !S.ui.find.open; render(); },
