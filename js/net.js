@@ -10,7 +10,7 @@
  */
 export const SERVER = globalThis.LOBBY_SERVER ?? {};
 
-export const VERSION = 6;               // of the messages: both sides must have the same
+export const VERSION = 7;               // of the messages: both sides must have the same
 export const PREFIX = "wherewolf-";     // the public server is shared with other apps
 
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";        // none that can be mistaken for another
@@ -34,7 +34,25 @@ export function loadPeer() {
   });
 }
 
+const PIECE = 4000;                     // characters: PeerJS refuses messages over 16300 bytes, and one character may take three
 export function send(conn, msg) {
-  try { if (conn?.open) { conn.send(msg); return true; } } catch { /* it is closing: whoever is there will come back */ }
+  try {
+    if (conn?.open) {
+      const text = JSON.stringify(msg), n = Math.ceil(text.length / PIECE);
+      if (n === 1) conn.send(msg); else for (let i = 0; i < n; i++) conn.send({ t: "piece", i, n, text: text.slice(i * PIECE, (i + 1) * PIECE) });
+      return true;
+    }
+  } catch { /* it is closing: whoever is there will come back */ }
   return false;
+}
+
+/** The other end of send(): calls `take` with every whole message. Pieces arrive in order. */
+export function listen(conn, take) {
+  let text = "";
+  conn.on("data", (msg) => {
+    if (!msg || typeof msg !== "object") return;
+    if (msg.t !== "piece") return take(msg);
+    text = (msg.i ? text : "") + msg.text;
+    if (msg.i === msg.n - 1) take(JSON.parse(text));
+  });
 }

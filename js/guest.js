@@ -3,7 +3,7 @@
 // said, and if the connection is lost it looks for that phone again by itself.
 
 import { D, FACTIONS, ROLES } from "./data.js";
-import { cleanCode, loadPeer, PREFIX, random, send, SERVER, simple, VERSION } from "./net.js";
+import { cleanCode, listen, loadPeer, PREFIX, random, send, SERVER, simple, VERSION } from "./net.js";
 
 const PLACE = `${location.pathname}guest`;            // where this page remembers who one is
 const recall = () => { try { return JSON.parse(localStorage.getItem(PLACE)) || {}; } catch { return {}; } };
@@ -19,7 +19,7 @@ const tr = (key, vars = {}) => Object.entries(vars).reduce((t, [k, v]) => t.repl
 const roleName = (r) => ROLES[r].group ? `${L(ROLES[r].group_name)} (${L(ROLES[r].name)})` : L(ROLES[r].name);
 
 /** view: enter, search, taken, stop (with `why`), in */
-const ui = { view: me.inside ? "search" : "enter", why: "", live: false, tab: "role", seen: false, know: false, look: false, draft: [], changing: false, ballot: "", power: false, find: { q: "", faction: "", mystic: false, dark: false } };
+const ui = { view: me.inside ? "search" : "enter", why: "", live: false, tab: "role", seen: false, know: false, look: false, draft: [], changing: false, ballot: "", power: false, word: "", find: { q: "", faction: "", mystic: false, dark: false } };
 const clock = { on: false, run: false, end: 0, ms: 0 };
 let state = null, peer = null, conn = null, retry = null, tries = 0, heard = 0, greeted = false, attempt = 0;
 
@@ -46,7 +46,7 @@ async function connect(sure = false) {
     if (mine !== attempt || conn) return;
     conn = p.connect(PREFIX + me.code, { reliable: true, serialization: "json" });
     conn.on("open", () => { greeted = true; send(conn, { t: "hi", v: VERSION, name: me.name, token: me.token, sure }); });
-    conn.on("data", (msg) => { if (mine === attempt) receive(msg); });
+    listen(conn, (msg) => { if (mine === attempt) receive(msg); });
     conn.on("close", () => { if (mine === attempt) { ui.live = false; fail("jn_not_found"); } });
     conn.on("error", () => fail("jn_no_direct"));
   });
@@ -93,6 +93,7 @@ function receive(msg) {
   Object.assign(ui, { view: "in", live: true, why: "" });
   if (msg.night && !before?.night) Object.assign(ui, { look: false, seen: false, know: false });
   if (before && JSON.stringify(before.card) !== JSON.stringify(msg.card)) ui.seen = false;
+  if (msg.recap && !before?.recap) ui.tab = "recap"; else if (!msg.recap && ui.tab === "recap") ui.tab = "game";
   if ((msg.ballot?.id || "") !== ui.ballot) {
     Object.assign(ui, { ballot: msg.ballot?.id || "", draft: [], changing: false, power: false });
     if (msg.ballot) { ui.tab = "vote"; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(150); } else if (ui.tab === "vote" && !msg.watch) ui.tab = "role";
@@ -165,8 +166,27 @@ function byDay(notes) {
   return days.reverse().map(([when, list]) => `<div class="day"><p class="soft">${esc(tr(when[0] === "N" ? "live_night" : "live_day"))} ${esc(when.slice(1))}</p>${list.map((x) => `<p>${esc(L(x))}</p>`).join("")}</div>`).join("");
 }
 function glossaryView() {
-  return D.glossary.filter((x) => !x.roles || x.roles.some((r) => state.possible.roles.includes(r)))
-    .map((x) => `<section class="card"><h3>${esc(L(x.term))}</h3><p>${esc(L(x.definition))}</p></section>`).join("");
+  return `<input id="find-w" type="search" value="${esc(ui.word)}" placeholder="${esc(tr("jn_find_word"))}" aria-label="${esc(tr("jn_find_word"))}" autocomplete="off"><div id="words" class="stack">${wordList()}</div>`;
+}
+/** Terms that match come before those that only mention what is looked for. */
+function wordList() {
+  const words = simple(ui.word).split(" "), has = (pair) => words.every((w) => simple(L(pair)).includes(w));
+  const all = D.glossary.filter((x) => !x.roles || x.roles.some((r) => state.possible.roles.includes(r)));
+  return [...all.filter((x) => has(x.term)), ...all.filter((x) => !has(x.term) && has(x.definition))].map((x) => `<section class="card"><h3>${esc(L(x.term))}</h3><p>${esc(L(x.definition))}</p></section>`).join("") || `<p class="soft">${esc(tr("jn_no_word"))}</p>`;
+}
+
+/** The whole game told at the end: nothing is secret any more. */
+function recapView() {
+  const r = state.recap, on = (when) => `${tr(when[0] === "N" ? "live_night" : "live_day")} ${when.slice(1)}`, name = (x) => x in ROLES ? roleName(x) : "?";
+  const player = (p) => {
+    const more = [p.first && p.role !== p.first ? tr("jn_became", { role: name(p.role) }) : "", p.romeo ? "Romeo" : "", ...p.marks.map((k) => tr("mark_" + k)), p.spirit ? name(p.spirit) : ""].filter(Boolean);
+    return `<div class="whoswho"><b>${esc(p.name)}</b> <span>${esc(name(p.first || p.role))}</span><span class="hint">${esc([...more, p.out ? `${tr("jn_gone")}: ${on(p.out)}${p.burned ? `, ${tr("jn_burned")}` : ""}` : tr("jn_survived")].join(" \u00b7 "))}</span></div>`;
+  };
+  const days = [];
+  for (const [when, msg] of r.log) { if (days.at(-1)?.[0] !== when) days.push([when, []]); days.at(-1)[1].push(msg); }
+  return `<section class="card stack"><h2>${esc(tr("jn_winners"))}</h2>${r.message ? `<p>${esc(L(r.message))}</p>` : ""}${r.winners.map((x) => `<p>\u2022 ${esc(L(x))}</p>`).join("")}</section>
+    <section class="card"><h2>${esc(tr("jn_who_was"))}</h2>${r.players.map(player).join("")}</section>
+    <section class="card"><h2>${esc(tr("jn_what_happened"))}</h2>${days.map(([when, list]) => `<details><summary>${esc(on(when))}</summary>${list.map((x) => `<p>${esc(L(x))}</p>`).join("")}</details>`).join("")}</section>`;
 }
 
 /** What this player has come to know, covered like the role. */
@@ -223,9 +243,9 @@ function insideView() {
   const bar = `<div class="bar"><div class="row"><span class="dot${ui.live ? " on" : ""}"></span><span class="grow soft">${esc(state.name)} \u00b7 ${esc(tr(ui.live ? "jn_online" : "jn_offline"))}</span>${button("lang", me.lang ? "EN" : "IT", 'class="bare small soft"')}${button("leave", tr("jn_leave"), 'class="bare small soft"')}</div>${clock.on && state.stage === "game" ? `<p class="soft">${esc(tr("jn_timer"))} <b id="clock" class="clock">${esc(clockText())}</b></p>` : ""}</div>`;
   if (state.stage === "lobby" || state.stage === "waiting") return `${bar}<section class="card mine"><h2>${esc(tr("jn_in", { name: state.name }))}</h2><p>${esc(tr(state.stage === "lobby" ? "jn_wait_start" : "jn_wait_seat"))}</p></section>`;
   if (state.night && !ui.look) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
-  const tabs = [...(state.ballot || state.watch ? [["vote", "jn_vote"]] : []), ["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ["words", "jn_words"]];
+  const tabs = [...(state.recap ? [["recap", "jn_recap"]] : []), ...(state.ballot || state.watch ? [["vote", "jn_vote"]] : []), ["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ["words", "jn_words"]];
   return `${bar}${state.stage === "over" ? `<p class="note info">${esc(tr("jn_over"))}</p>` : ""}<div class="tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-id="${k}"${ui.tab === k ? ' aria-current="true"' : ""}>${esc(tr(t))}</button>`).join("")}</div>
-    ${{ role: cardView, possible: possibleView, game: gameView, words: glossaryView, vote: voteView }[ui.tab]()}`;
+    ${{ role: cardView, possible: possibleView, game: gameView, words: glossaryView, recap: recapView, vote: voteView }[ui.tab]()}`;
 }
 
 function draw() {
@@ -276,7 +296,8 @@ function begin(sure = false) {
   connect(sure);
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (b) CLICK[b.dataset.a](b.dataset.id); });
-document.addEventListener("input", (e) => { if (e.target.id === "find") { ui.find.q = e.target.value; document.getElementById("roles").innerHTML = possibleList(); } });
+document.addEventListener("input", (e) => { if (e.target.id === "find") { ui.find.q = e.target.value; document.getElementById("roles").innerHTML = possibleList(); }
+  if (e.target.id === "find-w") { ui.word = e.target.value; document.getElementById("words").innerHTML = wordList(); } });
 document.addEventListener("change", (e) => {
   if (e.target.id === "find-f") { ui.find.faction = e.target.value; draw(); }
   if (e.target.id === "power") { ui.power = e.target.checked; if (!severalAllowed()) ui.draft = ui.draft.slice(0, 1); draw(); }

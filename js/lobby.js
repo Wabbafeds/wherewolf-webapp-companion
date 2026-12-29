@@ -12,14 +12,14 @@ import { store } from "./saves.js";
 import { ask, esc, plain, toast } from "./ui.js";
 import { clock, isDay } from "./live.js";
 import { render } from "./app.js";
-import { cleanCode, loadPeer, PREFIX, random, sameName, send, SERVER, showCode, VERSION } from "./net.js";
+import { cleanCode, listen, loadPeer, PREFIX, random, sameName, send, SERVER, showCode, VERSION } from "./net.js";
 import { renderSVG } from "../lib/uqr.js";
 
 const SILENT = 15000;                    // without news for this long, a phone counts as disconnected
 const KEEP = 12 * 3600e3;                // a lobby is opened again by itself only on the same evening
 
 /** members: {name, token, waiting, conn, seen, sent}; poll: the vote in progress, or the last one. */
-export const lobby = { code: "", state: "closed", members: [], poll: null, told: null, spied: null };
+export const lobby = { code: "", state: "closed", members: [], poll: null, told: null, spied: null, recap: "" };
 let peer = null, retry = null, tries = 0;
 
 export const isOpen = () => lobby.state !== "closed";
@@ -30,14 +30,14 @@ const playerOf = (m) => m.waiting ? null : S.game?.s.players.find((p) => sameNam
 export const hasPhone = (name) => { const m = isOpen() && byName(name); return Boolean(m && online(m)); };
 
 function remember() {
-  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll, told: lobby.told, spied: lobby.spied,
+  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll, told: lobby.told, spied: lobby.spied, recap: lobby.recap,
     members: lobby.members.map(({ name, token, waiting, saw }) => ({ name, token, waiting, saw })) } : null);
 }
 
 // ------------------------------------------------------------- connection
 
 export async function openLobby(saved = null) {
-  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null, told: saved?.told || null, spied: saved?.spied || null,
+  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null, told: saved?.told || null, spied: saved?.spied || null, recap: saved?.recap || "",
     members: (saved?.members || []).map((m) => ({ ...m, conn: null, seen: 0, sent: "" })) });
   tries = 0;
   remember();
@@ -85,7 +85,7 @@ export function closeLobby() {
   peer = null;
   clearTimeout(retry);
   setTimeout(() => old?.destroy(), 400);                       // let the goodbyes leave
-  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null, told: null, spied: null });
+  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null, told: null, spied: null, recap: "" });
   remember();
   changed();
 }
@@ -97,7 +97,7 @@ export function resumeLobby() {
 }
 
 function welcome(conn) {
-  conn.on("data", (msg) => { if (msg && typeof msg === "object") receive(conn, msg); });
+  listen(conn, (msg) => receive(conn, msg));
   const gone = () => { const m = lobby.members.find((x) => x.conn === conn); if (m) { m.conn = null; changed(); } };
   conn.on("close", gone);
   conn.on("error", gone);
@@ -192,6 +192,15 @@ export const lobbyActions = {
     remember();
     changed();
   },
+  sendRecap: async () => {
+    if (!await ask(tr("lb_recap_q"))) return;
+    lobby.recap = names();
+    const { message, winners } = S.game.recap();
+    if (message) S.game.publish([message, ["Winners:", "Vincono:"], ...winners.map((x) => [`\u2022 ${x[0]}`, `\u2022 ${x[1]}`])], "end");
+    remember();
+    toast(tr("lb_recap_done"));
+    changed();
+  },
   tellNews: () => { tell(); toast(tr("lb_news_done")); changed(); },
   pollStop: () => { noteSpy(); for (const pid of Object.keys(lobby.poll.votes)) count(pid, []); lobby.poll = null; remember(); changed(); },
   pollClose: () => closePoll(),
@@ -219,7 +228,7 @@ function tell() { lobby.told = { key: newsKey(), lines: S.game.announcements() }
 const knownOut = (p) => p.status === OUT && (p.out_when !== `N${S.game.s.number}` || Boolean(told()));
 const cardOf = (p) => p?.role ? `${p.pid}/${p.role}/${names()}` : "";
 /** A new game: nothing has been seen or told yet. */
-export function freshLobby() { lobby.told = lobby.poll = lobby.spied = null; for (const m of lobby.members) m.saw = ""; if (isOpen()) remember(); }
+export function freshLobby() { lobby.told = lobby.poll = lobby.spied = null; lobby.recap = ""; for (const m of lobby.members) m.saw = ""; if (isOpen()) remember(); }
 
 /** The Spy may keep her eyes open during the Accusations: then she votes for herself, and sees who votes for whom. */
 const isSpy = (stage, p) => stage === "accuse" && p.status === ALIVE && S.game.has(p, "spia");
@@ -300,12 +309,13 @@ function stateFor(m) {
   if (!p) return { ...base, stage: S.ui.table ? "lobby" : "waiting" };
   const role = ROLES[p.role], latent = Boolean(role?.group && !S.setup.tell && !p.marks.wolf);
   const state = {
-    ...base, stage: s.ended ? "over" : "game", night: s.phase === NIGHT && !S.announce, day: s.number,
+    ...base, stage: s.ended ? "over" : "game", night: s.phase === NIGHT && !S.announce && !s.ended, day: s.number,
     // Only what the player has been told: never curses, infection or protections
     card: { role: latent ? null : p.role, latent, faction: S.game.faction(p), spirit: p.status !== ALIVE ? p.spirit : null,
       marks: ["spawn_vampiri", "spawn_nosferatu", "wolf", "criminal"].filter((k) => p.marks[k]),
       dark: S.game.naturalDark(p), mystic: S.game.isMystic(p) },
     known: S.game.knownBy(p),
+    recap: recapSent() ? S.game.recap() : null,
     diary: s.public.map(([when, , msg]) => [when, msg]),
     // Whether there are Spirits is told, which ones is not
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
@@ -379,6 +389,13 @@ const sawRole = (m) => Boolean(m.saw && m.saw === cardOf(playerOf(m)));
 export function seenPanel() {
   const mine = isOpen() ? lobby.members.filter((m) => playerOf(m)) : [], missing = mine.filter((m) => !sawRole(m)).map((m) => m.name);
   return mine.length ? `<p class="note ${missing.length ? "warn" : "info"}">${esc(missing.length ? tr("lb_seen_some", { n: mine.length - missing.length, total: mine.length, names: missing.join(", ") }) : tr("lb_seen_all"))}</p>` : "";
+}
+
+const recapSent = () => S.game.s.ended && lobby.recap === names();
+/** Once the game is closed: the very last thing the players receive. */
+export function recapButton() {
+  if (!isOpen() || !lobby.members.some((m) => playerOf(m))) return "";
+  return recapSent() ? `<span class="hint">\u2713 ${esc(tr("lb_recap_sent"))}</span>` : `<button class="small main" data-a="sendRecap">${esc(tr("lb_recap"))}</button>`;
 }
 
 /** Under the morning announcements. */

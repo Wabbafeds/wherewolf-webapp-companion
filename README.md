@@ -8,7 +8,7 @@ Aiuto per il Moderatore: app web per chi conduce le partite di **Wherewolf**: si
 
 - **Preparazione**: scegli ruoli, Spiriti e Talismani, escludi singoli ruoli o intere Fazioni, completa a caso.
 - **Partita**: distribuzione segreta passando il telefono, chiamate della notte da leggere ad alta voce, effetti dei poteri, annunci del mattino, voti e ballottaggio, avvisi, diario e fine partita. Ogni risultato è un suggerimento: decide sempre il Moderatore, e si può annullare.
-- **Lobby** (facoltativa): i giocatori inquadrano un QR, scrivono il nome e dal proprio telefono vedono il loro ruolo e ciò che hanno scoperto, consultano i ruoli possibili e votano.
+- **Lobby** (facoltativa): i giocatori inquadrano un QR, scrivono il nome e dal proprio telefono vedono il loro ruolo e ciò che hanno scoperto, consultano i ruoli possibili, votano e alla fine ricevono il riepilogo della partita.
 - **Documenti**: copione del Moderatore e guida per i giocatori, da stampare o condividere in PDF.
 - **Archivio**: preparazioni e partite salvate, da cercare per nome, ruolo, numero di giocatori o Fazioni presenti.
 

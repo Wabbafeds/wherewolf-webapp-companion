@@ -1488,8 +1488,21 @@ export class Game {
     if (!over) return;
     this.log(over[0]);
     this.log(["Winners:", "Vincono:"]);
-    this.publish([over[0], ["Winners:", "Vincono:"], ...over[1].map((line) => [`\u2022 ${line[0]}`, `\u2022 ${line[1]}`])], "end");
     for (const line of over[1]) this.log([`\u2022 ${line[0]}`, `\u2022 ${line[1]}`]);
+  }
+
+  /**
+   * Everything about a closed game, to be read together at the end: who wins,
+   * who was who, and the Moderator's own log.
+   */
+  recap() {
+    const over = this.gameOver(), s = this.s, end = over ? s.log.findIndex(([, m]) => m[0] === over[0][0]) : -1;
+    return {
+      message: over ? over[0] : null, winners: over ? over[1] : [],
+      players: s.players.map((p) => ({ name: p.name, first: p.first_role, role: p.role, spirit: p.spirit, out: p.status === ALIVE ? "" : p.out_when, burned: p.cause === "burned",
+        marks: Object.keys(MARKS).filter((k) => p.marks[k] && k !== "shield_used" && k !== "protected"), romeo: this.isRomeo(p) })),
+      log: end < 0 ? s.log : s.log.slice(0, end),
+    };
   }
 
   /** null while the game goes on, otherwise [message, result lines]. Every player in play needs a role. */

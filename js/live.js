@@ -8,7 +8,7 @@ import { $, ask, askOne, dialog, esc, ICON, toast } from "./ui.js";
 import { announceView, remindersFor } from "./setup.js";
 import { playersView } from "./players.js";
 import { render } from "./app.js";
-import { lobbyButton, newsButton, pollPanel, seenPanel, votedByHand } from "./lobby.js";
+import { lobbyButton, newsButton, pollPanel, recapButton, seenPanel, votedByHand } from "./lobby.js";
 
 export const section = () => S.game.s.number === 1 ? "first_night" : "every_night";
 export const steps = () => stepsFor(D.calls[section()], S.game.s.possible);
@@ -95,7 +95,7 @@ export function liveView() {
 function alertCard({ tag, level, msg, action }, i) {
   const b = (a, key, cls = "") => `<button class="small ${cls}" data-a="${a}" data-n="${i}">${esc(tr(key))}</button>`;
   const buttons = tag.startsWith("over@") ? b("winners", "live_show_winners") + b("endGame", "live_end", "main")
-    : tag === "ended" ? b("winners", "live_show_winners") + b("reopen", "live_reopen") : action ? b("applyAlert", "live_apply", "main") : "";
+    : tag === "ended" ? b("winners", "live_show_winners") + b("reopen", "live_reopen") + recapButton() : action ? b("applyAlert", "live_apply", "main") : "";
   return `<div class="note ${level}"><p>${esc(L(msg))}</p>${buttons}${tag === "ended" ? "" : `<button class="sq bare" data-a="hideAlert" data-n="${i}" aria-label="${esc(tr("live_hide"))}">\u2715</button>`}</div>`;
 }
 
