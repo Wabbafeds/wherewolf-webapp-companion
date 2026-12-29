@@ -51,5 +51,20 @@
       "Diventando Progenie Vampirica (trasformati dal Vampiro o dal Nosferatu) si perdono tutti i poteri e le condizioni di vittoria del ruolo precedente. Inoltre si acquisisce aura oscura e la fazione di chi ha trasformato il giocatore (Vampiri o Nosferatu). La progenie vampirica è un Non Morto."
     ],
     "roles": ["vampiro", "nosferatu"]
+  },
+  {
+    "term": [
+      "Spirits",
+      "Spiriti"
+    ],
+    "definition": [
+      "When there are Spirits in the game, three face-down cards always lie on the table: Spirits or Rest in Peace. Whoever is eliminated draws one and shows it only to the Moderator. With a Rest in Peace they are out. With a Spirit they lose their role and victory condition, replaced by those on the card; they can no longer speak, but they vote in every vote, with their eyes closed, and at night they may keep them open. For the Possessed, and for those who by leaving the game have already won or lost (Madman, Jester, Traveler), any card is a Rest in Peace. Those of the Lovers stay with the Lovers.",
+      "Quando in gioco ci sono Spiriti, al centro del tavolo restano sempre tre carte coperte: Spiriti o Riposa in Pace. Chi viene eliminato ne pesca una e la mostra solo al Moderatore. Con un Riposa in Pace è fuori dal gioco. Con uno Spirito perde il suo ruolo e la sua condizione di vittoria, sostituiti da quelli della carta: non può più parlare, ma vota in tutte le Votazioni, a occhi chiusi, e di notte può tenerli aperti. Per il Posseduto e per chi, uscendo dal gioco, ha già vinto o perso (Pazzo, Giullare, Viaggiatore) ogni carta vale come Riposa in Pace. Chi è di Fazione Amanti resta degli Amanti."
+    ],
+    "roles": [
+      "fantasma",
+      "presenza",
+      "spettro"
+    ]
   }
 ]

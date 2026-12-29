@@ -19,7 +19,7 @@ const tr = (key, vars = {}) => Object.entries(vars).reduce((t, [k, v]) => t.repl
 const roleName = (r) => ROLES[r].group ? `${L(ROLES[r].group_name)} (${L(ROLES[r].name)})` : L(ROLES[r].name);
 
 /** view: enter, search, taken, stop (with `why`), in */
-const ui = { view: me.inside ? "search" : "enter", why: "", live: false, tab: "role", seen: false, know: false, look: false, draft: [], changing: false, ballot: "", power: false, word: "", find: { q: "", faction: "", mystic: false, dark: false } };
+const ui = { view: me.inside ? "search" : "enter", why: "", live: false, tab: "role", drew: false, seen: false, know: false, look: false, draft: [], changing: false, ballot: "", power: false, word: "", find: { q: "", faction: "", mystic: false, dark: false } };
 const clock = { on: false, run: false, end: 0, ms: 0 };
 let state = null, peer = null, conn = null, retry = null, tries = 0, heard = 0, greeted = false, attempt = 0;
 
@@ -92,13 +92,13 @@ function receive(msg) {
   remember();
   Object.assign(ui, { view: "in", live: true, why: "" });
   if (msg.night && !before?.night) Object.assign(ui, { look: false, seen: false, know: false });
-  if (before && JSON.stringify(before.card) !== JSON.stringify(msg.card)) ui.seen = false;
-  if (msg.recap && !before?.recap) ui.tab = "recap"; else if (!msg.recap && ui.tab === "recap") ui.tab = "game";
+  if (before && JSON.stringify(before.card) !== JSON.stringify(msg.card)) { ui.seen = ui.drew; ui.drew = false; }
+  if (msg.recap?.winners && !before?.recap?.winners) ui.tab = "recap"; else if (msg.draw && !before?.draw) ui.tab = "role"; else if (!msg.recap && ui.tab === "recap") ui.tab = "game";
   if ((msg.ballot?.id || "") !== ui.ballot) {
     Object.assign(ui, { ballot: msg.ballot?.id || "", draft: [], changing: false, power: false });
     if (msg.ballot) { ui.tab = "vote"; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(150); } else if (ui.tab === "vote" && !msg.watch) ui.tab = "role";
   }
-  if (msg.news?.length && !before?.news?.length && before && !msg.ballot) ui.tab = "game";
+  if (msg.news?.length && !before?.news?.length && before && !msg.ballot && !msg.draw) ui.tab = "game";
   if (ui.tab === "vote" && !msg.ballot && !msg.watch) ui.tab = "role";
   draw();
 }
@@ -130,10 +130,19 @@ function enterView() {
 
 function cardView() {
   const c = state.card;
+  if (state.draw) {
+    return `<section class="card mine"><h2>${esc(tr("jn_draw"))}</h2><p>${esc(tr("jn_draw_info"))}</p><div class="deck">${[1, 2, 3].map((n) => `<button data-a="draw" aria-label="${esc(tr("jn_card"))} ${n}">\u2726</button>`).join("")}</div></section>`;
+  }
   if (!ui.seen) return `<button class="card mine" data-a="see"><h2>${esc(state.name)}</h2><p>${esc(tr("jn_card_hidden"))}</p></button>`;
   const r = ROLES[c.role], kindLine = (x) => [tr("reveal_faction", { name: L(FACTIONS[c.faction || x.faction].names) }), tr(c.dark ? "aura_dark" : "aura_white"), tr(c.mystic ? "is_mystic" : "not_mystic")].join(" \u00b7 ");
   const spawn = c.marks.find((k) => k.startsWith("spawn_"));             // no longer their role, nor its powers
   let title, lines;
+  const card = c.spirit || c.past, was = c.role ? `<p class="soft">${esc(tr("jn_was", { role: roleName(c.role) }))}</p>` : "";
+  if (card || c.gone) {
+    const text = c.spirit ? [L(ROLES[card].description), tr("jn_spirit_how"), tr("jn_spirit_lost")] : [card ? tr("jn_spirit_past", { name: L(ROLES[card].name), text: L(ROLES[card].description) }) : "", tr("jn_gone_info")];
+    if (card && c.love) text.push(tr("jn_spirit_love"));
+    return `<section class="card mine"><h2>${esc(c.spirit ? L(ROLES[card].name) : tr(c.peace ? "live_peace" : "jn_you_are_out"))}</h2>${text.filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("")}${was}</section>${c.gone ? `<button data-a="tab" data-id="recap">${esc(tr("jn_follow"))}</button>` : ""}${button("see", tr("reveal_hide"), 'class="main big"')}`;
+  }
   if (c.latent) {
     const any = Object.values(ROLES).find((x) => x.group);
     [title, lines] = [L(any.group_name), [kindLine(any), tr("reveal_latent")]];
@@ -143,8 +152,7 @@ function cardView() {
     [title, lines] = [roleName(c.role), [kindLine(r), L(r.description)]];
   } else [title, lines] = ["?", [tr("jn_no_role")]];
   const marks = c.marks.filter((k) => k !== spawn).map((k) => `<p class="do"><b>${esc(tr("mark_" + k))}</b></p>`).join("");
-  const spirit = ROLES[c.spirit] ? `<p class="do"><b>${esc(L(ROLES[c.spirit].name))}</b></p><p>${esc(L(ROLES[c.spirit].description))}</p>` : "";
-  return `<section class="card mine"><h2>${esc(title)}</h2>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}${spirit}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
+  return `<section class="card mine"><h2>${esc(title)}</h2>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
 }
 
 /** Time left to talk, as set by the Moderator. */
@@ -171,7 +179,7 @@ function glossaryView() {
 /** Terms that match come before those that only mention what is looked for. */
 function wordList() {
   const words = simple(ui.word).split(" "), has = (pair) => words.every((w) => simple(L(pair)).includes(w));
-  const all = D.glossary.filter((x) => !x.roles || x.roles.some((r) => state.possible.roles.includes(r)));
+  const all = D.glossary.filter((x) => !x.roles || x.roles.some((r) => state.possible.roles.includes(r)) || (state.possible.spirits && x.roles.some((r) => ROLES[r].kind === "spirit")));
   return [...all.filter((x) => has(x.term)), ...all.filter((x) => !has(x.term) && has(x.definition))].map((x) => `<section class="card"><h3>${esc(L(x.term))}</h3><p>${esc(L(x.definition))}</p></section>`).join("") || `<p class="soft">${esc(tr("jn_no_word"))}</p>`;
 }
 
@@ -179,13 +187,14 @@ function wordList() {
 function recapView() {
   const r = state.recap, on = (when) => `${tr(when[0] === "N" ? "live_night" : "live_day")} ${when.slice(1)}`, name = (x) => x in ROLES ? roleName(x) : "?";
   const player = (p) => {
-    const more = [p.first && p.role !== p.first ? tr("jn_became", { role: name(p.role) }) : "", p.romeo ? "Romeo" : "", ...p.marks.map((k) => tr("mark_" + k)), p.spirit ? name(p.spirit) : ""].filter(Boolean);
-    return `<div class="whoswho"><b>${esc(p.name)}</b> <span>${esc(name(p.first || p.role))}</span><span class="hint">${esc([...more, p.out ? `${tr("jn_gone")}: ${on(p.out)}${p.burned ? `, ${tr("jn_burned")}` : ""}` : tr("jn_survived")].join(" \u00b7 "))}</span></div>`;
+    const more = [p.first && p.role !== p.first ? tr("jn_became", { role: name(p.role) }) : "", p.romeo ? "Romeo" : "", ...p.marks.map((k) => tr("mark_" + k)), p.cursed ? tr("mark_cursed") : "", p.spirit ? name(p.spirit) : "", p.peace ? tr("live_peace") : ""].filter(Boolean);
+    return `<div class="whoswho"><b>${esc(p.name)}</b> <span>${esc(name(p.first || p.role))}</span><span class="hint">${esc([...more, p.out ? `${tr("jn_gone")}: ${on(p.out)}${p.burned ? `, ${tr("jn_burned")}` : ""}` : tr(r.winners ? "jn_survived" : "jn_there")].join(" \u00b7 "))}</span></div>`;
   };
   const days = [];
   for (const [when, msg] of r.log) { if (days.at(-1)?.[0] !== when) days.push([when, []]); days.at(-1)[1].push(msg); }
-  return `<section class="card stack"><h2>${esc(tr("jn_winners"))}</h2>${r.message ? `<p>${esc(L(r.message))}</p>` : ""}${r.winners.map((x) => `<p>\u2022 ${esc(L(x))}</p>`).join("")}</section>
-    <section class="card"><h2>${esc(tr("jn_who_was"))}</h2>${r.players.map(player).join("")}</section>
+  if (!r.winners) days.reverse();                    // still going on: the latest first
+  return `${r.winners ? `<section class="card stack"><h2>${esc(tr("jn_winners"))}</h2>${r.message ? `<p>${esc(L(r.message))}</p>` : ""}${r.winners.map((x) => `<p>\u2022 ${esc(L(x))}</p>`).join("")}</section>` : `<p class="note warn">${esc(tr("jn_hush"))}</p>`}
+    <section class="card"><h2>${esc(tr(r.winners ? "jn_who_was" : "jn_who_is"))}</h2>${r.players.map(player).join("")}</section>
     <section class="card"><h2>${esc(tr("jn_what_happened"))}</h2>${days.map(([when, list]) => `<details><summary>${esc(on(when))}</summary>${list.map((x) => `<p>${esc(L(x))}</p>`).join("")}</details>`).join("")}</section>`;
 }
 
@@ -242,7 +251,7 @@ function voteView() {
 function insideView() {
   const bar = `<div class="bar"><div class="row"><span class="dot${ui.live ? " on" : ""}"></span><span class="grow soft">${esc(state.name)} \u00b7 ${esc(tr(ui.live ? "jn_online" : "jn_offline"))}</span>${button("lang", me.lang ? "EN" : "IT", 'class="bare small soft"')}${button("leave", tr("jn_leave"), 'class="bare small soft"')}</div>${clock.on && state.stage === "game" ? `<p class="soft">${esc(tr("jn_timer"))} <b id="clock" class="clock">${esc(clockText())}</b></p>` : ""}</div>`;
   if (state.stage === "lobby" || state.stage === "waiting") return `${bar}<section class="card mine"><h2>${esc(tr("jn_in", { name: state.name }))}</h2><p>${esc(tr(state.stage === "lobby" ? "jn_wait_start" : "jn_wait_seat"))}</p></section>`;
-  if (state.night && !ui.look) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
+  if (state.night && !ui.look && !state.card.gone) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
   const tabs = [...(state.recap ? [["recap", "jn_recap"]] : []), ...(state.ballot || state.watch ? [["vote", "jn_vote"]] : []), ["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ["words", "jn_words"]];
   return `${bar}${state.stage === "over" ? `<p class="note info">${esc(tr("jn_over"))}</p>` : ""}<div class="tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-id="${k}"${ui.tab === k ? ' aria-current="true"' : ""}>${esc(tr(t))}</button>`).join("")}</div>
     ${{ role: cardView, possible: possibleView, game: gameView, words: glossaryView, recap: recapView, vote: voteView }[ui.tab]()}`;
@@ -282,6 +291,7 @@ const CLICK = {
   lang: () => { me.lang = me.lang ? 0 : 1; remember(); draw(); },
   look: () => { ui.look = true; draw(); },
   know: () => { ui.know = !ui.know; draw(); },
+  draw: () => { ui.drew = true; send(conn, { t: "draw" }); },
   see: () => { ui.seen = !ui.seen; if (ui.seen) send(conn, { t: "seen" }); scrollTo(0, 0); draw(); },
   tab: (id) => { Object.assign(ui, { tab: id, seen: false, know: false }); scrollTo(0, 0); draw(); },
   pick: (id) => { ui.draft = ui.draft.includes(id) ? ui.draft.filter((x) => x !== id) : severalAllowed() ? [...ui.draft, id] : [id]; draw(); },

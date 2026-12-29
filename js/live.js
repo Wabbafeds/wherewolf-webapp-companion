@@ -1,7 +1,7 @@
 // The live game: calls, players, votes and log.
 
 import { composeText, D, kind, ROLES, stepsFor } from "./data.js";
-import { ACTIONS, ALIVE, CRIMINAL_POWERS, DAY, KILLED, MARKS, MYSTIC_CALLS, OUT } from "./rules.js";
+import { ACTIONS, ALIVE, CRIMINAL_POWERS, DAY, KILLED, MARKS, MYSTIC_CALLS, OUT, PEACE } from "./rules.js";
 import { byName, facName, L, monacoShown, roleName, S, tr } from "./state.js";
 import { autosave } from "./saves.js";
 import { $, ask, askOne, dialog, esc, ICON, toast } from "./ui.js";
@@ -95,7 +95,7 @@ export function liveView() {
 function alertCard({ tag, level, msg, action }, i) {
   const b = (a, key, cls = "") => `<button class="small ${cls}" data-a="${a}" data-n="${i}">${esc(tr(key))}</button>`;
   const buttons = tag.startsWith("over@") ? b("winners", "live_show_winners") + b("endGame", "live_end", "main")
-    : tag === "ended" ? b("winners", "live_show_winners") + b("reopen", "live_reopen") + recapButton() : action ? b("applyAlert", "live_apply", "main") : "";
+    : tag === "ended" ? b("winners", "live_show_winners") + b("reopen", "live_reopen") + recapButton() : action ? b("applyAlert", tag.startsWith("draw@") ? "live_draw" : "live_apply", "main") : "";
   return `<div class="note ${level}"><p>${esc(L(msg))}</p>${buttons}${tag === "ended" ? "" : `<button class="sq bare" data-a="hideAlert" data-n="${i}" aria-label="${esc(tr("live_hide"))}">\u2715</button>`}</div>`;
 }
 
@@ -230,6 +230,8 @@ function marksOf(p) {
   if (p.first_role && p.role !== p.first_role) out.push(`${tr("live_was")} ${roleName(p.first_role)}`);
   for (const [t, d] of Object.entries(s.talismans)) if (d.holder === p.pid && !d.gone) out.push(roleName(t));
   if (p.spirit) out.push(`${tr("live_spirit")}: ${roleName(p.spirit)}`);
+  if (p.past_spirit && !p.spirit) out.push(tr("live_past_spirit", { name: roleName(p.past_spirit) }));
+  if (p.peace) out.push(tr("live_peace"));
   if (p.note) out.push(p.note);
   return out;
 }
@@ -272,7 +274,7 @@ function playersTab() {
     return `<article class="pc ${esc(p.status)}"><button class="body" data-a="player" data-id="${id}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}"><span class="seat">${i + 1}</span><span><b class="nm">${esc(p.name)}</b><span class="r">${p.role ? esc(roleName(p.role)) : esc(tr("w_role_unknown"))}</span></span></button>
       <span class="acts"><button class="sq" data-a="player" data-id="${id}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}" title="${esc(tr("w_edit"))}">${ICON.edit}</button><button data-a="quick" data-id="${id}" data-v="${quick[0]}">${esc(tr(quick[1]))}</button></span>
       ${pills || p.status !== ALIVE ? `<p class="pills">${p.status === ALIVE ? "" : `<span class="pill x">${esc(statusText(p))}</span>`}${pills}</p>` : ""}</article>`;
-  }).join("")}</div><button style="margin-top:12px;width:100%" data-a="addPlayer">${esc(tr("live_add_player"))}</button>`;
+  }).join("")}</div>${g.spiritsOn() ? `<p class="hint" style="margin-top:10px">${esc(tr("live_deck", { cards: g.deck().map((r) => r === PEACE ? tr("live_peace") : roleName(r)).sort().join(", ") }))}</p>` : ""}<button style="margin-top:12px;width:100%" data-a="addPlayer">${esc(tr("live_add_player"))}</button>`;
 }
 
 export function playerSheet(pid) {
@@ -294,7 +296,7 @@ export function playerSheet(pid) {
     <div class="two"><label><span class="soft">${esc(tr("live_col_name"))}</span><input id="pname" data-c="pname" data-id="${id}" value="${esc(p.name)}" maxlength="60" autocomplete="off"></label>
     <label><span class="soft">${esc(tr("live_col_role"))}</span><select id="prole" data-c="prole" data-id="${id}"><option value="">\u2014</option>${roles.map((r) => `<option value="${r}"${r === p.role ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label></div>
     <label><span class="soft">${esc(tr("w_note"))}</span><input id="pnote" data-c="pnote" data-id="${id}" value="${esc(p.note)}" autocomplete="off"></label>
-    ${spirits.length && p.status === OUT ? `<label><span class="soft">${esc(tr("live_spirit"))}</span><select id="pspirit" data-c="pspirit" data-id="${id}"><option value="">${esc(tr("live_none"))}</option>${spirits.map((r) => `<option value="${r}"${r === p.spirit ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label>` : ""}
+    ${spirits.length && p.status === OUT ? `<label><span class="soft">${esc(tr("live_spirit"))}</span><select id="pspirit" data-c="pspirit" data-id="${id}"><option value="">${esc(tr(p.past_spirit ? "live_discarded" : "live_to_draw"))}</option><option value="${PEACE}"${p.peace ? " selected" : ""}>${esc(tr("live_peace"))}</option>${g.isSettled(p) ? "" : spirits.filter((r) => r === p.spirit || !s.players.some((q) => q.spirit === r)).map((r) => `<option value="${r}"${r === p.spirit ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label>${g.isSettled(p) ? `<p class="hint">${esc(tr("live_settled"))}</p>` : ""}` : ""}
     ${marks.length ? `<div><span class="soft">${esc(tr("live_col_marks"))}</span><div class="toggles">${marks.join("")}</div></div>` : ""}
     ${g.knownBy(p).length ? `<details><summary style="min-height:44px;padding-top:10px">${esc(tr("live_knows"))} (${g.knownBy(p).length})</summary>${g.knownBy(p).map(([when, msg]) => `<p class="hint"><b>${esc(tr(when[0] === "N" ? "live_night" : "live_day"))} ${when.slice(1)}</b>: ${esc(L(msg))}</p>`).join("")}</details>` : ""}
     <div class="row"><button class="grow" data-a="moveUp" data-id="${id}">\u25b2 ${esc(tr("w_up"))}</button><button class="grow" data-a="moveDown" data-id="${id}">\u25bc ${esc(tr("w_down"))}</button></div>

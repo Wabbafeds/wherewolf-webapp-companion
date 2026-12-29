@@ -91,6 +91,8 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)
 .guest .pickone[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .guest .darkroom{min-height:70vh;display:grid;place-content:center;gap:18px;text-align:center}
 .guest .tabs button{padding-inline:10px}
+.deck{display:flex;gap:12px;justify-content:center}
+.deck button{width:84px;height:120px;font-size:30px;color:var(--title)}
 .whoswho{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
 .whoswho .hint{grid-column:1/-1}
 .guest details p{margin:4px 0}

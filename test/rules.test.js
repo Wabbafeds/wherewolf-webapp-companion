@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import { ACTIONS, ALIVE, CRIMINAL_POWERS, DAY, Game, KILLED, MYSTIC_CALLS, newPlayer, newState, OUT, readState } from "../js/rules.js";
+import { ACTIONS, ALIVE, CRIMINAL_POWERS, DAY, Game, KILLED, MYSTIC_CALLS, newPlayer, newState, OUT, PEACE, readState } from "../js/rules.js";
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const ROLES = read("roles"), FACTIONS = read("factions");
@@ -481,6 +481,78 @@ describe("votes", () => {
   });
 });
 
+describe("Spirits", () => {
+  const start = (roles, extra = ["fantasma", "presenza"]) => make(roles, { extra, day: true });
+  test("three cards; a drawn Spirit is replaced at night, a Rest in Peace stays", () => {
+    const g = start("oste bardo guardia monaco capo_branco");
+    deepEqual(g.deck(), ["fantasma", "presenza", PEACE]);
+    out(g, "oste", "bardo", "guardia");
+    ok(alert(g, "draw@") && g.mustDraw(g.player("oste")));
+    equal(g.drawSpirit(g.player("oste"), 0.9), PEACE);
+    ok(g.isGone(g.player("oste")));
+    equal(g.drawSpirit(g.player("bardo"), 0), "fantasma");
+    deepEqual(g.deck(), ["presenza", PEACE]);
+    equal(g.drawSpirit(g.player("guardia"), 0), "presenza");
+    ok(!alert(g, "draw@") && !g.isGone(g.player("bardo")));
+    g.endDay();
+    deepEqual(g.deck(), [PEACE, PEACE, PEACE]);
+    ok(alert(g, "refill@"));
+  });
+  test("those who have already won or lost, and the Possessed, get a Rest in Peace; the card stays", () => {
+    const g = start("pazzo giullare viaggiatore posseduto oste capo_branco");
+    for (const pid of ["pazzo", "giullare", "viaggiatore", "posseduto"]) {
+      out(g, pid);
+      equal(g.drawSpirit(g.player(pid), 0), "fantasma");
+      ok(g.isGone(g.player(pid)) && !g.player(pid).spirit);
+    }
+    deepEqual(g.deck(), ["fantasma", "presenza", PEACE]);
+  });
+  test("discarded because of the Medium: back in the deck, but it still wins as the card said", () => {
+    const g = start("medium oste guardia capo_branco");
+    out(g, "oste");
+    g.drawSpirit(g.player("oste"), 0);
+    g.endDay();
+    act(g, "medium", "oste");
+    equal(g.player("oste").spirit, "fantasma");
+    g.s.number++;
+    act(g, "medium", "oste");
+    ok(g.isGone(g.player("oste")) && g.deck().includes("fantasma") && g.deck().length === 3);
+    g.s.phase = DAY;
+    out(g, "medium", "guardia");
+    ok(winners(g).includes("oste (Fantasma)"));          // burned: with the Shadow
+  });
+  test("the old role no longer wins", () => {
+    const g = start("traditore oste guardia capo_branco");
+    g.kill(g.player("traditore"), "wolves");
+    g.eliminate(g.player("traditore"), "wolves");
+    g.drawSpirit(g.player("traditore"), 0);
+    out(g, "oste", "guardia");
+    const lines = winners(g);
+    ok(lines.includes("Lupi Mannari") && !lines.some((x) => x.includes("(Traditore)")) && lines.some((x) => x.startsWith("traditore (Fantasma) perde")));
+  });
+  test("the Lovers stay so: the Angel's Spirit wins with the Beloved", () => {
+    for (const lives of [true, false]) {
+      const g = start("angelo_custode oste guardia capo_branco");
+      mark(g, "oste", "beloved");
+      out(g, "angelo_custode");
+      g.drawSpirit(g.player("angelo_custode"), 0);
+      out(g, "capo_branco");
+      if (!lives) out(g, "oste");
+      equal(winners(g).some((x) => x.startsWith("angelo_custode (Fantasma), degli Amanti")), lives);
+    }
+  });
+  test("without Spirits, or put back in play", () => {
+    let g = make("oste guardia capo_branco", { day: true });
+    out(g, "oste");
+    ok(g.isGone(g.player("oste")) && !alert(g, "draw@"));
+    g = start("oste guardia capo_branco");
+    out(g, "oste");
+    g.drawSpirit(g.player("oste"), 0);
+    g.restore(g.player("oste"));
+    ok(!g.player("oste").spirit && g.deck().includes("fantasma"));
+  });
+});
+
 describe("end of the game", () => {
   test("Village", () => {
     const g = make("capo_branco oste bardo");
@@ -566,7 +638,7 @@ describe("end of the game", () => {
         g.eliminate(g.player(role), cause);
         g.player(role).spirit = spirit;
         out(g, last === "guardia" ? "capo_branco" : "guardia");
-        equal(winners(g).some((x) => x.startsWith(`${role} (`)), shadow === (last === "capo_branco"));
+        equal(winners(g).some((x) => x.startsWith(`${role} (`) && !x.includes("perde")), shadow === (last === "capo_branco"));
       }
     }
   });

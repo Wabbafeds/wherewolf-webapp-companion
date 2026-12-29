@@ -25,6 +25,9 @@ const JESTERS = ["giullare", "altro_giullare"];
 const UNDEAD = ["vampiro", "nosferatu"];
 const GUARDS = ["guardia", "altra_guardia"];
 const SPIRITS = ["fantasma", "presenza", "spettro"];
+export const PEACE = "pace";            // the Rest in Peace card
+// Out of the game they have already won or lost (and the Possessed has moved on): for them any Spirit card is a Rest in Peace
+const SETTLED = ["posseduto", ...MADMEN, ...JESTERS, "viaggiatore"];
 const SHADOW_FACTIONS = ["lupi_mannari", "lupo_solitario", "vampiro", "nosferatu", "negromante", "posseduto"];
 const HUMAN_FACTIONS = ["villaggio", "citta", "criminali", "inquisizione", "amanti"];
 
@@ -81,7 +84,9 @@ export function newPlayer(pid, name, role = null) {
     status: ALIVE,
     marks: {},              // see MARKS
     note: "",
-    spirit: null,           // spirit card held once eliminated
+    spirit: null,           // Spirit card held once eliminated
+    past_spirit: null,      // Spirit discarded because of the Medium: its victory condition stays
+    peace: false,           // drew a Rest in Peace
     cause: "",              // why they were killed or eliminated
     out_when: "",           // e.g. "N2" / "D3"
     died_cursed: false,
@@ -111,6 +116,8 @@ export function newState(selected = [], possible = []) {
     lovers: null,           // [Juliet pid, Romeo pid]
     lovers_broken: false,
     winners: [],            // [reason, pid] for victories that do not end the game
+    deck: null,             // the three cards Spirits are drawn from, once needed
+    refilled: 0,            // night in which the deck was brought back to three cards
     talismans: {},          // id -> {holder, past, gone}
     votes: {},              // "accuse"/"runoff" -> {pid: votes}
     voters: {},             // "accuse"/"runoff" -> {voter pid: [pids]}, for the votes whose author is known
@@ -396,10 +403,63 @@ export class Game {
     if (p.role === "posseduto") this.#rememberPossessed(p);
   }
 
+  // The Spirits, as in the rules of Darkest Night. Three cards lie face down on
+  // the table: the Spirits in the game and Rest in Peace for the others. Whoever
+  // is eliminated draws one. With a Spirit they lose their role and its victory
+  // condition; a drawn Spirit is replaced by a Rest in Peace during the night.
+
+  spiritsOn() { return this.s.selected.some((r) => SPIRITS.includes(r)); }
+  /** The cards on the table now. */
+  deck() {
+    if (this.s.deck) return this.s.deck;
+    const free = this.s.selected.filter((r) => SPIRITS.includes(r) && !this.s.players.some((p) => p.spirit === r));
+    return [...free, ...Array(3 - free.length).fill(PEACE)];
+  }
+  /** Out for good: nothing more to do in this game. */
+  isGone(p) { return p.status === OUT && (!this.spiritsOn() || p.peace || (Boolean(p.past_spirit) && !p.spirit)); }
+  /** Eliminated, and yet to draw their card. */
+  mustDraw(p) { return p.status === OUT && !this.s.ended && !p.spirit && !this.isGone(p); }
+  isSettled(p) { return this.has(p, ...SETTLED); }
+
+  /** Draw a card at random. Returns it, as drawn. */
+  drawSpirit(p, chance = Math.random()) {
+    const deck = this.deck(), card = deck[Math.floor(chance * deck.length)] || PEACE;
+    this.giveSpirit(p, card);
+    const name = card === PEACE ? ["Rest in Peace", "Riposa in Pace"] : this.roleName(card);
+    this.log(p.peace && card !== PEACE ? [`${p.name} draws ${name[0]}, which for them is a Rest in Peace.`, `${p.name} pesca ${name[1]}, che per il suo ruolo vale come Riposa in Pace.`]
+      : [`${p.name} draws: ${name[0]}.`, `${p.name} pesca: ${name[1]}.`]);
+    return card;
+  }
+  /** Give a card by hand: a Spirit, PEACE, or "" to take it back. The deck follows. */
+  giveSpirit(p, card) {
+    if (!p.spirit && !p.peace && !card) return;
+    this.s.deck = [...this.deck()];
+    if (p.spirit) this.#backInDeck(p.spirit);
+    Object.assign(p, { spirit: null, peace: false });
+    if (!card) return;
+    if (card === PEACE || this.isSettled(p)) { p.peace = true; return; }
+    const i = this.s.deck.indexOf(card);
+    if (i >= 0) this.s.deck.splice(i, 1);
+    p.spirit = card;
+    p.past_spirit = null;
+  }
+  /** A Spirit goes back among the three cards, in place of a Rest in Peace. */
+  #backInDeck(card) {
+    const deck = this.s.deck, i = deck.indexOf(PEACE);
+    if (i >= 0) deck[i] = card; else deck.push(card);
+  }
+  /** The one whose survival makes this player of the Lovers win, if any. It holds for their Spirit too. */
+  loveOf(p) {
+    if (this.s.lovers?.includes(p.pid) && !this.s.lovers_broken) return this.player(this.s.lovers.find((x) => x !== p.pid));
+    return p.role === "angelo_custode" && !this.turned(p) ? this.s.players.find((q) => q.marks.beloved) || null : null;
+  }
+
   /** Put a player back in play by hand. */
   restore(p) {
     this.revive(p);
     p.died_cursed = false;
+    this.giveSpirit(p, "");
+    p.past_spirit = null;
     this.s.winners = this.s.winners.filter((w) => w[1] !== p.pid);
   }
 
@@ -571,9 +631,12 @@ export class Game {
       this.learn(me, [`${p.name}: thumbs ${dark ? "up, had a Dark Aura" : "down, did not have a Dark Aura"}.`, `${p.name}: pollice ${dark ? "su, aveva Aura Oscura" : "giù, non aveva Aura Oscura"}.`]);
       if (!p.spirit) return [];
       if (second) {
-        p.spirit = null;
+        this.s.deck = [...this.deck()];
+        this.#backInDeck(p.spirit);
+        Object.assign(p, { past_spirit: p.spirit, spirit: null });
         this.s.used = without(this.s.used, key);
-        return [[`Second time: ${p.name} discards the Spirit card.`, `Seconda volta: ${p.name} scarta la carta Spirito.`]];
+        return [[`Second time: ${p.name} discards the Spirit card. Put it secretly back on the table, in place of a Rest in Peace.`,
+          `Seconda volta: ${p.name} scarta la carta Spirito. Rimettila di nascosto fra le tre al centro, al posto di un Riposa in Pace.`]];
       }
       this.s.used.push(key);
       const spirit = this.roleName(p.spirit);
@@ -1045,6 +1108,10 @@ export class Game {
     this.checkpoint();
     Object.assign(s, { phase: NIGHT, step: 0, number: s.number + 1, seer_result: [], attacks_done: 0, done: {}, votes: {}, voters: {}, pointers: {}, accused: [] });
     this.log([`Night ${s.number} begins.`, `Inizia la notte ${s.number}.`]);
+    if (s.deck && s.deck.length < 3) {
+      while (s.deck.length < 3) s.deck.push(PEACE);
+      s.refilled = s.number;
+    }
     for (const p of this.alive()) {
       const due = p.marks.dies_night === s.number;
       delete p.marks.dies_night;
@@ -1401,6 +1468,12 @@ export class Game {
         () => this.#massacre((p) => !this.undead(p), "plague", (x) => [`${x} dies of the plague.`, `${x} muore di peste.`]));
       }
     }
+    const drawing = s.players.filter((p) => this.mustDraw(p));
+    if (drawing.length) {
+      add("draw", "warn", [`They must draw a Spirit card, showing it only to you: ${namesOf(drawing)}.`,
+        `Devono pescare una carta Spirito, mostrandola solo a te: ${namesOf(drawing)}.`],
+      () => { for (const p of this.s.players) if (this.mustDraw(p)) this.drawSpirit(p); });
+    }
     if (this.holder("negromante")) {
       if (s.players.filter((p) => p.status === OUT && p.died_cursed).length >= 2 && !s.necro_announced) {
         add("necro", "warn", ["Two Cursed have been eliminated: announce it. Tomorrow morning, if the Necromancer is still in play, everyone else dies.",
@@ -1456,6 +1529,10 @@ export class Game {
 
   #nightAlerts(add) {
     const s = this.s, wolf = this.attacker();
+    if (s.refilled === s.number) {
+      add("refill", "info", ["Bring the cards on the table back to three, with a Rest in Peace for each Spirit drawn today.",
+        "Riporta a tre le carte al centro del tavolo: un Riposa in Pace per ogni Spirito pescato oggi."]);
+    }
     if (s.no_attack === s.number) {
       add("noattack", "info", ["The Werewolves' attacks are cancelled tonight (Madman).", "Questa notte gli attacchi dei Lupi sono annullati (Pazzo)."]);
     }
@@ -1499,8 +1576,8 @@ export class Game {
     const over = this.gameOver(), s = this.s, end = over ? s.log.findIndex(([, m]) => m[0] === over[0][0]) : -1;
     return {
       message: over ? over[0] : null, winners: over ? over[1] : [],
-      players: s.players.map((p) => ({ name: p.name, first: p.first_role, role: p.role, spirit: p.spirit, out: p.status === ALIVE ? "" : p.out_when, burned: p.cause === "burned",
-        marks: Object.keys(MARKS).filter((k) => p.marks[k] && k !== "shield_used" && k !== "protected"), romeo: this.isRomeo(p) })),
+      players: s.players.map((p) => ({ name: p.name, first: p.first_role, role: p.role, spirit: p.spirit || p.past_spirit, peace: p.peace, out: p.status === ALIVE ? "" : p.out_when, burned: p.cause === "burned",
+        marks: Object.keys(MARKS).filter((k) => p.marks[k] && k !== "shield_used" && k !== "protected"), cursed: p.status !== OUT && Boolean(p.role) && this.isCursed(p), romeo: this.isRomeo(p) })),
       log: end < 0 ? s.log : s.log.slice(0, end),
     };
   }
@@ -1533,7 +1610,8 @@ export class Game {
   /** Who wins, one line each. `winner` is "human", "lovers", a Shadow faction or null. */
   #victories(winner) {
     const s = this.s, out = [], alive = this.alive(), shadowWins = SHADOW_FACTIONS.includes(winner);
-    const holding = (...rids) => s.players.filter((p) => this.has(p, ...rids));
+    const spirit = (p) => p.status === OUT && (p.spirit || p.past_spirit);
+    const holding = (...rids) => s.players.filter((p) => this.has(p, ...rids) && !spirit(p));          // a Spirit has lost its role
     const line = (players, rid) => { if (players.length) out.push(this.roleName(rid).map((n) => `${namesOf(players)} (${n})`)); };
 
     if (winner === "human") this.#humanVictory(out);
@@ -1562,9 +1640,12 @@ export class Game {
         else if (winner === "human") out.push([`${p.name} (Sinner) loses: they were eliminated.`, `${p.name} (Peccatore) perde: è stato eliminato.`]);
       }
     }
-    for (const p of s.players.filter((x) => x.status === OUT && SPIRITS.includes(x.spirit))) {
-      const dark = { spettro: true, fantasma: ["burned", "assassin"].includes(p.cause), presenza: this.naturalDark(p) }[p.spirit];
-      if (dark ? shadowWins : winner === "human") line([p], p.spirit);
+    for (const p of s.players.filter(spirit)) {
+      const card = spirit(p), love = this.loveOf(p), name = this.roleName(card);
+      const dark = { spettro: true, fantasma: ["burned", "assassin"].includes(p.cause), presenza: this.naturalDark(p) }[card];
+      if (love ? love.status === ALIVE : dark ? shadowWins : winner === "human") {
+        out.push(love ? [`${p.name} (${name[0]}), of the Lovers, with ${love.name}`, `${p.name} (${name[1]}), degli Amanti, con ${love.name}`] : [0, 1].map((k) => `${p.name} (${name[k]})`));
+      } else out.push([`${p.name} (${name[0]}) loses, whatever their old Faction.`, `${p.name} (${name[1]}) perde, qualunque fosse la sua Fazione.`]);
     }
     for (const p of alive.filter((x) => this.has(x, "viaggiatore"))) out.push([`${p.name} (Traveler)`, `${p.name} (Viaggiatore)`]);
     const label = { madman: ["Madman", "Pazzo"], jester: ["Jester", "Giullare"], traveler: ["Traveler", "Viaggiatore"] };

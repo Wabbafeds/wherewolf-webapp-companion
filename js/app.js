@@ -158,6 +158,7 @@ const CLICK = {
     closeSheet();
     change(() => {
       const s = S.game.s;
+      S.game.giveSpirit(p, "");
       s.players = s.players.filter((q) => q !== p);
       s.accused = s.accused.filter((x) => x !== p.pid);
       s.winners = s.winners.filter((w) => w[1] !== p.pid);
@@ -250,7 +251,7 @@ const CHANGE = {
   pname: (d, el) => { const v = plain(el.value); v ? change(() => { renamed(who(d).name, v); who(d).name = v; }) : render(); },
   pnote: (d, el) => change(() => { who(d).note = plain(el.value); }),
   prole: (d, el) => change(() => { const p = who(d), r = el.value || null; if (!p.first_role || p.first_role === p.role) p.first_role = r; p.role = r; }),
-  pspirit: (d, el) => change(() => { who(d).spirit = el.value || null; }),
+  pspirit: (d, el) => change(() => S.game.giveSpirit(who(d), el.value)),
   mark: (d, el) => change(() => {
     const p = who(d), n = S.game.s.number;
     if (el.checked) p.marks[d.k] = { infected: n, protected: n, cursed_megera: n, wolf: "lupi" }[d.k] ?? true; else delete p.marks[d.k];

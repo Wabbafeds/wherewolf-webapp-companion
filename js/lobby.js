@@ -6,7 +6,7 @@
 // than saying one's name. Members and players are matched by name.
 
 import { kind, ROLES } from "./data.js";
-import { ALIVE, NIGHT, OUT } from "./rules.js";
+import { ALIVE, NIGHT, OUT, PEACE } from "./rules.js";
 import { roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
 import { ask, esc, plain, toast } from "./ui.js";
@@ -111,7 +111,14 @@ function receive(conn, msg) {
   m.seen = Date.now();
   if (msg.t === "ping") send(conn, { t: "pong" });
   else if (msg.t === "vote") return takeVote(m, msg);
-  else if (msg.t === "seen") {
+  else if (msg.t === "draw") {
+    const p = playerOf(m);
+    if (!p || !knownOut(p) || !S.game.mustDraw(p)) return;
+    S.game.checkpoint();
+    const card = S.game.drawSpirit(p);
+    toast(tr("lb_drew", { name: p.name, card: card === PEACE ? tr("live_peace") : roleName(card) }) + (p.peace && card !== PEACE ? ` ${tr("live_settled")}` : ""));
+    return changed();
+  } else if (msg.t === "seen") {
     const card = cardOf(playerOf(m));
     if (card && m.saw !== card) { m.saw = card; remember(); return changed(); }
   }
@@ -305,17 +312,19 @@ function stateFor(m) {
   const base = { t: "state", v: VERSION, name: m.name };
   if (m.waiting) return { ...base, stage: "waiting" };
   if (!S.game) return { ...base, stage: "lobby" };
-  const s = S.game.s, p = playerOf(m), poll = lobby.poll;
+  const s = S.game.s, p = playerOf(m), poll = lobby.poll, out = p && knownOut(p), gone = out && S.game.isGone(p);
   if (!p) return { ...base, stage: S.ui.table ? "lobby" : "waiting" };
   const role = ROLES[p.role], latent = Boolean(role?.group && !S.setup.tell && !p.marks.wolf);
   const state = {
     ...base, stage: s.ended ? "over" : "game", night: s.phase === NIGHT && !S.announce && !s.ended, day: s.number,
     // Only what the player has been told: never curses, infection or protections
-    card: { role: latent ? null : p.role, latent, faction: S.game.faction(p), spirit: p.status !== ALIVE ? p.spirit : null,
+    card: { role: latent ? null : p.role, latent, faction: S.game.faction(p), spirit: out ? p.spirit : null, past: out ? p.past_spirit : null, peace: Boolean(out && p.peace), gone, love: Boolean(S.game.loveOf(p)),
       marks: ["spawn_vampiri", "spawn_nosferatu", "wolf", "criminal"].filter((k) => p.marks[k]),
       dark: S.game.naturalDark(p), mystic: S.game.isMystic(p) },
     known: S.game.knownBy(p),
-    recap: recapSent() ? S.game.recap() : null,
+    draw: out && S.game.mustDraw(p),
+    // Whoever is out for good follows the game as the Moderator does; who wins, like everyone else, only at the end
+    recap: recapSent() ? S.game.recap() : gone ? { ...S.game.recap(), message: null, winners: null } : null,
     diary: s.public.map(([when, , msg]) => [when, msg]),
     // Whether there are Spirits is told, which ones is not
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
