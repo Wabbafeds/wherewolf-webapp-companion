@@ -6,7 +6,7 @@
 // than saying one's name. Members and players are matched by name.
 
 import { kind, ROLES } from "./data.js";
-import { ALIVE, NIGHT } from "./rules.js";
+import { ALIVE, NIGHT, OUT } from "./rules.js";
 import { monacoShown, roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
 import { ask, esc, plain, toast } from "./ui.js";
@@ -19,7 +19,7 @@ const SILENT = 15000;                    // without news for this long, a phone 
 const KEEP = 12 * 3600e3;                // a lobby is opened again by itself only on the same evening
 
 /** members: {name, token, waiting, conn, seen, sent}; poll: the vote in progress, or the last one. */
-export const lobby = { code: "", state: "closed", members: [], poll: null };
+export const lobby = { code: "", state: "closed", members: [], poll: null, told: null };
 let peer = null, retry = null, tries = 0;
 
 export const isOpen = () => lobby.state !== "closed";
@@ -30,14 +30,14 @@ const playerOf = (m) => m.waiting ? null : S.game?.s.players.find((p) => sameNam
 export const hasPhone = (name) => { const m = isOpen() && byName(name); return Boolean(m && online(m)); };
 
 function remember() {
-  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll,
-    members: lobby.members.map(({ name, token, waiting }) => ({ name, token, waiting })) } : null);
+  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll, told: lobby.told,
+    members: lobby.members.map(({ name, token, waiting, saw }) => ({ name, token, waiting, saw })) } : null);
 }
 
 // ------------------------------------------------------------- connection
 
 export async function openLobby(saved = null) {
-  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null,
+  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null, told: saved?.told || null,
     members: (saved?.members || []).map((m) => ({ ...m, conn: null, seen: 0, sent: "" })) });
   tries = 0;
   remember();
@@ -85,7 +85,7 @@ export function closeLobby() {
   peer = null;
   clearTimeout(retry);
   setTimeout(() => old?.destroy(), 400);                       // let the goodbyes leave
-  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null });
+  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null, told: null });
   remember();
   changed();
 }
@@ -111,6 +111,10 @@ function receive(conn, msg) {
   m.seen = Date.now();
   if (msg.t === "ping") send(conn, { t: "pong" });
   else if (msg.t === "vote") return takeVote(m, msg);
+  else if (msg.t === "seen") {
+    const card = cardOf(playerOf(m));
+    if (card && m.saw !== card) { m.saw = card; remember(); return changed(); }
+  }
   else if (msg.t === "bye") { m.conn = null; if (seating() || m.waiting) remove(m); return changed(); }
   if (back) changed();
 }
@@ -177,6 +181,7 @@ export const lobbyActions = {
   },
   pollStart: async () => {
     const stage = stageNow(), votes = S.game.s.votes;
+    if (!told()) tell();                  // if they vote, they have heard who is out
     if (Object.values(S.game.currentVotes(stage)).length && !await ask(tr("lb_poll_reset"))) return;
     votes[stage] = {};
     for (const { rid } of Object.values(lobby.poll?.points || {})) delete S.game.s.pointers[stage]?.[rid];
@@ -184,6 +189,7 @@ export const lobbyActions = {
     remember();
     changed();
   },
+  tellNews: () => { tell(); toast(tr("lb_news_done")); changed(); },
   pollStop: () => { lobby.poll = null; remember(); changed(); },
   pollClose: () => closePoll(),
   pollShow: () => { lobby.poll.shown = !lobby.poll.shown; remember(); changed(); },
@@ -202,7 +208,21 @@ export function assignSeat(token, pid) {
 // ------------------------------------------------------------------ votes
 
 const stageNow = () => S.game.s.accused.length ? "runoff" : "accuse";
-const pollKey = () => { const s = S.game?.s; return s ? [S.game.when(), s.accused.join(), s.burned_today, s.players.map((p) => p.name).join("|")].join("/") : ""; };
+const names = () => S.game.s.players.map((p) => p.name).join("|");
+const newsKey = () => `${S.game.when()}/${names()}`;
+/** Today's announcements, if they have already been read and sent to the phones. */
+const told = () => S.game && isDay() && lobby.told?.key === newsKey() ? lobby.told : null;
+function tell() { lobby.told = { key: newsKey(), lines: S.game.announcements() }; remember(); }
+/** Nobody learns from the phone who died, before the Moderator has said it. */
+const knownOut = (p) => p.status === OUT && (p.out_when !== `N${S.game.s.number}` || Boolean(told()));
+const cardOf = (p) => p?.role ? `${p.pid}/${p.role}/${names()}` : "";
+/** A new game: nothing has been seen or told yet. */
+export function freshLobby() { lobby.told = lobby.poll = null; for (const m of lobby.members) m.saw = ""; if (isOpen()) remember(); }
+
+/** The Spy may keep her eyes open during the Accusations: then she votes for herself, and sees who votes for whom. */
+const isSpy = (stage, p) => stage === "accuse" && p.status === ALIVE && S.game.has(p, "spia");
+
+const pollKey = () => { const s = S.game?.s; return s ? [S.game.when(), s.accused.join(), s.burned_today, names()].join("/") : ""; };
 /** Whom this player may choose: at the Accusations anyone but themselves, at the Runoff any of the Accused. */
 const peopleFor = (stage, p) => stage === "runoff" ? S.game.s.accused.map((x) => S.game.player(x)).filter(Boolean) : S.game.alive().filter((x) => x !== p);
 const pollVoters = (stage) => S.game.voters(stage).filter((p) => byName(p.name));
@@ -211,6 +231,14 @@ const nameOf = (pid) => S.game.player(pid)?.name || "?";
 function takeVote(m, msg) {
   const poll = lobby.poll, p = playerOf(m);
   if (!poll?.open || poll.id !== msg.id || !p || !poll.to.includes(p.pid) || !Array.isArray(msg.for)) return;
+  if (poll.spy === p.pid) return;                     // she has seen the votes: no second thoughts
+  if (msg.power && isSpy(poll.stage, p)) {
+    poll.spy = p.pid;
+    poll.votes[p.pid] = [p.pid];
+    remember();
+    if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
+    return;
+  }
   const people = peopleFor(poll.stage, p).map((x) => x.pid), chosen = [...new Set(msg.for)].filter((x) => people.includes(x));
   const power = msg.power && chosen.length ? S.game.pointingPower(poll.stage, p) : null, onlyPoints = power && !power.votes;
   if (chosen.length > 1 && !(onlyPoints ? power.many : S.game.votesForMany(p))) return;
@@ -260,12 +288,16 @@ function stateFor(m) {
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
       talismans: s.selected.filter((r) => kind(r) === "talisman") },
   };
+  state.people = s.players.map((x) => [x.name, knownOut(x)]);
+  state.news = told()?.lines || [];
   if (poll?.open && poll.to.includes(p.pid)) {
     const points = poll.points[p.pid];
     state.ballot = { id: poll.id, stage: poll.stage, many: S.game.votesForMany(p), people: peopleFor(poll.stage, p).map((x) => [x.pid, x.name]),
-      power: S.game.pointingPower(poll.stage, p), mine: points?.to || poll.votes[p.pid] || null, used: Boolean(points) };
+      power: isSpy(poll.stage, p) ? { spy: true } : S.game.pointingPower(poll.stage, p), mine: points?.to || poll.votes[p.pid] || null, used: Boolean(points) };
   }
-  if (poll && !poll.open && poll.shown) state.result = { stage: poll.stage, rows: ballots(poll) };
+  if (poll?.spy === p.pid) state.watch = Object.entries(poll.votes).filter(([pid, to]) => pid !== p.pid && to.length).map(([pid, to]) => [nameOf(pid), to.map(nameOf)]);
+  // The Accusations are voted with eyes closed: the others are told how many votes, not whose
+  if (poll && !poll.open && poll.shown) state.result = { stage: poll.stage, rows: ballots(poll).map(([name, by]) => [name, by.length, poll.stage === "runoff" ? by : []]) };
   return state;
 }
 
@@ -319,10 +351,26 @@ export function lobbyButton() {
   return `<button class="small exb phones${lobby.state === "ready" ? "" : " off"}" data-a="lobby" aria-label="${esc(`${tr("lb_title")}: ${n}/${lobby.members.length}`)}">${PHONE}${n}/${lobby.members.length}${ask1 ? ' <i class="dirty"></i>' : ""}</button>`;
 }
 
+const sawRole = (m) => Boolean(m.saw && m.saw === cardOf(playerOf(m)));
+
+/** After dealing: who has already looked at their role on the phone. */
+export function seenPanel() {
+  const mine = isOpen() ? lobby.members.filter((m) => playerOf(m)) : [], missing = mine.filter((m) => !sawRole(m)).map((m) => m.name);
+  return mine.length ? `<p class="note ${missing.length ? "warn" : "info"}">${esc(missing.length ? tr("lb_seen_some", { n: mine.length - missing.length, total: mine.length, names: missing.join(", ") }) : tr("lb_seen_all"))}</p>` : "";
+}
+
+/** Under the morning announcements. */
+export function newsButton() {
+  if (!isOpen() || !lobby.members.some((m) => playerOf(m))) return "";
+  const now = told();
+  if (now && JSON.stringify(now.lines) === JSON.stringify(S.game.announcements())) return `<p class="hint">\u2713 ${esc(tr("lb_news_shown"))}</p>`;
+  return `<button data-a="tellNews">${esc(tr(now ? "lb_news_again" : "lb_news"))}</button>`;
+}
+
 function memberRow(m) {
   const on = online(m);
   const free = m.waiting && S.game ? S.game.s.players.filter((p) => !hasPhone(p.name)) : [];
-  return `<div class="row saved"><span class="dot${on ? " on" : ""}" title="${esc(tr(on ? "lb_on" : "lb_off"))}"></span><span class="grow">${esc(m.name)}<br><span class="hint">${esc(tr(m.waiting ? "lb_waiting" : on ? "lb_on" : "lb_off"))}</span></span>
+  return `<div class="row saved"><span class="dot${on ? " on" : ""}" title="${esc(tr(on ? "lb_on" : "lb_off"))}"></span><span class="grow">${esc(m.name)}<br><span class="hint">${esc(tr(m.waiting ? "lb_waiting" : on ? "lb_on" : "lb_off"))}${sawRole(m) ? ` \u00b7 ${esc(tr("lb_saw"))}` : ""}</span></span>
     ${m.waiting && S.game ? `<select id="as-${esc(m.token)}" data-c="lobbySeat" data-id="${esc(m.token)}" class="seatfor" aria-label="${esc(tr("lb_assign"))}"><option value="">${esc(tr("lb_assign"))}</option>${free.map((p) => `<option value="${esc(p.pid)}">${esc(p.name)}</option>`).join("")}</select>` : ""}
     <button class="sq bare" data-a="lobbyKick" data-id="${esc(m.token)}" aria-label="${esc(tr("lb_remove"))} ${esc(m.name)}">\u2715</button></div>`;
 }
@@ -354,5 +402,5 @@ export function pollPanel(stage) {
   const none = Object.entries(poll.votes).filter(([pid, to]) => !to.length && !poll.points[pid]).map(([pid]) => nameOf(pid));
   const powers = Object.entries(poll.points).map(([pid, x]) => `<p class="do">${esc(tr("lb_poll_points", { name: nameOf(pid), role: roleName(x.rid), names: x.to.map(nameOf).join(", ") }))}</p>`).join("");
   return `<div class="card stack poll"><h3>${esc(tr("lb_poll_result"))}</h3><div>${ballots(poll).map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}${powers}${none.length ? `<p class="hint">${esc(tr("lb_poll_none", { names: none.join(", ") }))}</p>` : ""}${missing.length ? `<p class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</p>` : ""}</div>
-    <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button><button class="grow" data-a="pollShow">${esc(tr(poll.shown ? "lb_poll_hide" : "lb_poll_show"))}</button></div></div>`;
+    <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button><button class="grow" data-a="pollShow">${esc(tr(poll.shown ? "lb_poll_hide" : stage === "runoff" ? "lb_poll_show" : "lb_poll_show_totals"))}</button></div></div>`;
 }

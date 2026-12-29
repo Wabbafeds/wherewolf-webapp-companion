@@ -94,10 +94,11 @@ function receive(msg) {
   if (before && JSON.stringify(before.card) !== JSON.stringify(msg.card)) ui.seen = false;
   if ((msg.ballot?.id || "") !== ui.ballot) {
     Object.assign(ui, { ballot: msg.ballot?.id || "", draft: [], changing: false, power: false });
-    if (msg.ballot) { ui.tab = "vote"; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(150); } else if (ui.tab === "vote" && !msg.result) ui.tab = "role";
+    if (msg.ballot) { ui.tab = "vote"; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(150); } else if (ui.tab === "vote" && !msg.result && !msg.watch) ui.tab = "role";
   }
   if (msg.result && !before?.result) ui.tab = "vote";
-  if (ui.tab === "vote" && !msg.ballot && !msg.result) ui.tab = "role";
+  if (msg.news?.length && !before?.news?.length && before && !msg.ballot) ui.tab = "game";
+  if (ui.tab === "vote" && !msg.ballot && !msg.result && !msg.watch) ui.tab = "role";
   draw();
 }
 
@@ -155,6 +156,13 @@ setInterval(() => {
   if (!timeLeft() && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([200, 100, 200]);
 }, 250);
 
+/** What everybody knows: this morning's announcements and who is still in play. */
+function gameView() {
+  const group = (out) => state.people.filter((x) => x[1] === out).map((x) => x[0]), there = group(false), gone = group(true);
+  return `${state.news.length ? `<section class="card stack"><h2>${esc(tr("jn_news", { n: state.day }))}</h2>${state.news.map((x) => `<p>${esc(L(x))}</p>`).join("")}</section>` : ""}
+    <section class="card stack"><h3>${esc(tr("jn_there"))} <span class="soft">${there.length}</span></h3><p>${esc(there.join(", "))}</p>${gone.length ? `<h3>${esc(tr("jn_gone"))} <span class="soft">${gone.length}</span></h3><p class="soft">${esc(gone.join(", "))}</p>` : ""}</section>`;
+}
+
 const matches = (r) => { const f = ui.find; return simple(f.q).split(" ").every((word) => simple(roleName(r)).includes(word)) && (!f.faction || ROLES[r].faction === f.faction) && (!f.mystic || ROLES[r].mystical) && (!f.dark || ROLES[r].dark_aura); };
 function possibleView() {
   const f = ui.find, here = Object.keys(FACTIONS).filter((x) => state.possible.roles.some((r) => ROLES[r]?.faction === x));
@@ -173,29 +181,32 @@ function possibleList() {
 }
 
 const severalAllowed = () => { const b = state.ballot; return ui.power && b.power && !b.power.votes ? b.power.many : b.many; };
+const resultHtml = () => `<section class="card stack"><h2>${esc(tr("jn_result"))}</h2>${state.result.rows.map(([name, n, by]) => `<p><b>${esc(name)}</b>: ${n}${by.length ? ` <span class="soft">(${esc(by.join(", "))})</span>` : ""}</p>`).join("")}</section>`;
+const watchHtml = () => `<section class="card stack"><h3>${esc(tr("jn_watch"))}</h3>${state.watch.map(([name, to]) => `<p>${esc(name)} \u2192 <b>${esc(to.join(", "))}</b></p>`).join("") || `<p class="soft">${esc(tr("jn_watch_none"))}</p>`}</section>`;
 function voteView() {
+  if (state.watch) return `<p>${esc(tr("jn_spied"))}</p>${watchHtml()}${state.result ? resultHtml() : ""}`;
   const b = state.ballot, nameOf = (pid) => b.people.find((x) => x[0] === pid)?.[1] || "?", power = b?.power;
   if (b?.mine && !ui.changing) {
     return `<section class="card mine"><h2>${esc(b.mine.length ? b.mine.map(nameOf).join(", ") : tr("jn_voted_none"))}</h2><p>${esc(!b.used ? tr("jn_voted") : tr(power?.votes ? "jn_voted_pointed" : "jn_pointed"))}</p>${button("change", tr("jn_change"))}</section>`;
   }
   if (b) {
     // The same for everyone, and no role is named: the neighbours can see this page
-    const points = ui.power && !power?.votes, title = tr(points ? "jn_point" : b.stage === "runoff" ? "jn_runoff" : "jn_accuse");
+    const points = ui.power && !power?.votes && !power?.spy, spying = ui.power && power?.spy, title = tr(points ? "jn_point" : b.stage === "runoff" ? "jn_runoff" : "jn_accuse");
     return `<section class="stack"><h2>${esc(title)}</h2><label class="card row"><input type="checkbox" id="power"${ui.power ? " checked" : ""}><span class="grow">${esc(tr("jn_power"))}</span></label>
-      ${ui.power ? `<p class="do">${esc(tr(!power ? "jn_power_none" : power.votes ? "jn_power_too" : "jn_power_instead"))}</p>` : ""}${severalAllowed() ? `<p class="hint">${esc(tr("jn_many"))}</p>` : ""}
-      ${b.people.map(([pid, name]) => `<button class="pickone" data-a="pick" data-id="${esc(pid)}" aria-pressed="${ui.draft.includes(pid)}">${esc(name)}</button>`).join("")}
-      ${button("vote", tr(points ? "jn_send_point" : "jn_send"), `class="main big"${ui.draft.length && !(ui.power && !power) ? "" : " disabled"}`)}${button("abstain", tr("jn_nobody"))}</section>`;
+      ${ui.power ? `<p class="do">${esc(tr(!power ? "jn_power_none" : power.spy ? "jn_power_spy" : power.votes ? "jn_power_too" : "jn_power_instead"))}</p>` : ""}${severalAllowed() ? `<p class="hint">${esc(tr("jn_many"))}</p>` : ""}
+      ${spying ? button("vote", tr("jn_spy_go"), 'class="main big"') : b.people.map(([pid, name]) => `<button class="pickone" data-a="pick" data-id="${esc(pid)}" aria-pressed="${ui.draft.includes(pid)}">${esc(name)}</button>`).join("")}
+      ${spying ? "" : button("vote", tr(points ? "jn_send_point" : "jn_send"), `class="main big"${ui.draft.length && !(ui.power && !power) ? "" : " disabled"}`)}${button("abstain", tr("jn_nobody"))}</section>`;
   }
-  return `<section class="card stack"><h2>${esc(tr("jn_result"))}</h2>${state.result.rows.map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}</section>`;
+  return resultHtml();
 }
 
 function insideView() {
   const bar = `<div class="bar"><div class="row"><span class="dot${ui.live ? " on" : ""}"></span><span class="grow soft">${esc(state.name)} \u00b7 ${esc(tr(ui.live ? "jn_online" : "jn_offline"))}</span>${button("lang", me.lang ? "EN" : "IT", 'class="bare small soft"')}${button("leave", tr("jn_leave"), 'class="bare small soft"')}</div>${clock.on && state.stage === "game" ? `<p class="soft">${esc(tr("jn_timer"))} <b id="clock" class="clock">${esc(clockText())}</b></p>` : ""}</div>`;
   if (state.stage === "lobby" || state.stage === "waiting") return `${bar}<section class="card mine"><h2>${esc(tr("jn_in", { name: state.name }))}</h2><p>${esc(tr(state.stage === "lobby" ? "jn_wait_start" : "jn_wait_seat"))}</p></section>`;
   if (state.night && !ui.look) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
-  const tabs = [["role", "jn_role"], ["possible", "jn_possible"], ...(state.ballot || state.result ? [["vote", "jn_vote"]] : [])];
+  const tabs = [["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ...(state.ballot || state.result || state.watch ? [["vote", "jn_vote"]] : [])];
   return `${bar}${state.stage === "over" ? `<p class="note info">${esc(tr("jn_over"))}</p>` : ""}<div class="tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-id="${k}"${ui.tab === k ? ' aria-current="true"' : ""}>${esc(tr(t))}</button>`).join("")}</div>
-    ${{ role: cardView, possible: possibleView, vote: voteView }[ui.tab]()}`;
+    ${{ role: cardView, possible: possibleView, game: gameView, vote: voteView }[ui.tab]()}`;
 }
 
 function draw() {
@@ -230,11 +241,11 @@ const CLICK = {
   leave: () => { if (confirm(tr("jn_leave_q"))) { send(conn, { t: "bye" }); setTimeout(CLICK.rename, 200); } },
   lang: () => { me.lang = me.lang ? 0 : 1; remember(); draw(); },
   look: () => { ui.look = true; draw(); },
-  see: () => { ui.seen = !ui.seen; scrollTo(0, 0); draw(); },
+  see: () => { ui.seen = !ui.seen; if (ui.seen) send(conn, { t: "seen" }); scrollTo(0, 0); draw(); },
   tab: (id) => { Object.assign(ui, { tab: id, seen: false }); scrollTo(0, 0); draw(); },
   pick: (id) => { ui.draft = ui.draft.includes(id) ? ui.draft.filter((x) => x !== id) : severalAllowed() ? [...ui.draft, id] : [id]; draw(); },
   only: (id) => { ui.find[id] = !ui.find[id]; draw(); },
-  vote: () => vote(ui.draft, ui.power), abstain: () => vote([]),
+  vote: () => { if (ui.power && state.ballot.power?.spy) send(conn, { t: "vote", id: state.ballot.id, for: [], power: true }); else vote(ui.draft, ui.power); }, abstain: () => vote([]),
   change: () => { Object.assign(ui, { changing: true, draft: [...state.ballot.mine], power: state.ballot.used }); draw(); },
 };
 function begin(sure = false) {

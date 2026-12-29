@@ -7,7 +7,7 @@ import { $, ask, esc, plain, tell } from "./ui.js";
 import { shuffle } from "./setup.js";
 import { touched } from "./live.js";
 import { go } from "./app.js";
-import { hasPhone, isOpen, lobbyCard, seatMembers } from "./lobby.js";
+import { freshLobby, hasPhone, isOpen, lobbyCard, seatMembers } from "./lobby.js";
 
 export function table() {
   if (!S.ui.table) {
@@ -53,6 +53,7 @@ export async function startGame(rows) {
   S.names = rows.map((r) => r.name);
   S.shown = null;
   S.announce = true;
+  freshLobby();
   S.ids.game = null;
   S.ui.table = null;
   S.ui.far = ["", 0];

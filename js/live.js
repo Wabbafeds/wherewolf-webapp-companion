@@ -8,7 +8,7 @@ import { $, ask, askOne, dialog, esc, ICON, toast } from "./ui.js";
 import { announceView, remindersFor } from "./setup.js";
 import { playersView } from "./players.js";
 import { render } from "./app.js";
-import { lobbyButton, pollPanel } from "./lobby.js";
+import { lobbyButton, newsButton, pollPanel, seenPanel } from "./lobby.js";
 
 export const section = () => S.game.s.number === 1 ? "first_night" : "every_night";
 export const steps = () => stepsFor(D.calls[section()], S.game.s.possible);
@@ -73,7 +73,7 @@ export async function nextPhase() {
 
 export function liveView() {
   if (!S.game || S.ui.table) return playersView();
-  if (S.announce) return announceView();
+  if (S.announce) return `<div class="stack">${seenPanel()}${announceView()}</div>`;
   const g = S.game, s = g.s, day = isDay(), alive = g.alive().length;
   const bits = [`${esc(tr("live_in_play"))}: <b>${alive}</b>/${s.players.length}`];
   if (s.selected.includes("appestato")) bits.push(`${esc(tr("live_infected"))}: <b>${g.inPlay().filter((p) => g.isInfected(p)).length}</b> (${esc(tr("live_limit"))} ${Math.max(1, Math.floor(alive / 2))})`);
@@ -304,7 +304,7 @@ export function playerSheet(pid) {
 
 function morningTab() {
   const g = S.game, notes = stepsFor(D.reminders.morning, g.s.selected).map((n) => [L(n.name), compose(n, g.s.selected)]).filter((n) => n[1]);
-  return `<section class="card stack"><h2>${esc(tr("live_say_aloud"))}</h2>${g.announcements().map((x) => `<p class="say">${esc(L(x))}</p>`).join("")}</section>
+  return `<section class="card stack"><h2>${esc(tr("live_say_aloud"))}</h2>${g.announcements().map((x) => `<p class="say">${esc(L(x))}</p>`).join("")}${newsButton()}</section>
     ${notes.length ? `<section class="stack" style="gap:6px"><h3>${esc(tr("live_reminders"))}</h3>${notes.map(([n, t]) => `<p class="hint"><b>${esc(n)}</b>: ${t}</p>`).join("")}</section>` : ""}
     <button data-a="tab" data-v="votes">${esc(tr("live_tab_votes"))} \u25b8</button>`;
 }
