@@ -360,6 +360,17 @@ describe("votes", () => {
     g.s.accused = ["oste"];
     equal(g.votesGap("runoff"), 0);
   });
+  test("who may point, and how", () => {
+    const g = make("oratore boia borgomastro inquisitore azzeccagarbugli oste capo_branco", { extra: ["fantasma"], day: true });
+    const power = (stage, pid) => g.pointingPower(stage, g.player(pid));
+    deepEqual(["inquisitore", "azzeccagarbugli", "oratore", "oste"].map((x) => power("accuse", x)?.rid), ["inquisitore", "azzeccagarbugli", undefined, undefined]);
+    out(g, "oste");
+    g.player("oste").spirit = "fantasma";
+    equal(power("accuse", "oste").rid, "fantasma");
+    g.s.accused = ["boia", "capo_branco"];
+    equal(power("runoff", "boia"), null);                // Accused: cannot
+    ok(power("runoff", "oratore").many && power("runoff", "borgomastro").votes);
+  });
   test("they are written in the log", () => {
     const g = make("oste contadino_mostro guardia capo_branco", { day: true });
     g.s.votes.accuse = { oste: 2, contadino_mostro: 2 };

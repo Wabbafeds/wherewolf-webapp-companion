@@ -967,6 +967,16 @@ export class Game {
   }
 
   /**
+   * The pointing power this player may use now, as {rid, many, votes}: `many`
+   * if it can point to several players, `votes` if it goes along with the vote
+   * (the Mayor points to whom he votes for) instead of replacing it.
+   */
+  pointingPower(stage, p) {
+    const rid = this.pointerRoles(stage).find((r) => SPIRITS.includes(r) ? p.status === OUT && p.spirit === r : p.status === ALIVE && this.has(p, r));
+    return rid ? { rid, many: rid === "oratore", votes: rid === "borgomastro" } : null;
+  }
+
+  /**
    * Who votes: everyone in play, and the Spirits; not whoever is using a
    * pointing power, nor, at the Runoff, the Accused outside the City.
    */

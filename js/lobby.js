@@ -7,9 +7,10 @@
 
 import { kind, ROLES } from "./data.js";
 import { ALIVE, NIGHT } from "./rules.js";
-import { monacoShown, S, tr } from "./state.js";
+import { monacoShown, roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
 import { ask, esc, plain, toast } from "./ui.js";
+import { clock, isDay } from "./live.js";
 import { render } from "./app.js";
 import { cleanCode, loadPeer, PREFIX, random, sameName, send, SERVER, showCode, VERSION } from "./net.js";
 import { renderSVG } from "../lib/uqr.js";
@@ -36,7 +37,7 @@ function remember() {
 // ------------------------------------------------------------- connection
 
 export async function openLobby(saved = null) {
-  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll || null,
+  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null,
     members: (saved?.members || []).map((m) => ({ ...m, conn: null, seen: 0, sent: "" })) });
   tries = 0;
   remember();
@@ -130,7 +131,7 @@ function hello(conn, msg) {
     }
   }
   const old = m.conn;
-  Object.assign(m, { conn, seen: Date.now(), sent: "" });
+  Object.assign(m, { conn, seen: Date.now(), sent: "", clock: null });
   if (old && old !== conn) old.close();
   remember();
   changed();
@@ -178,7 +179,8 @@ export const lobbyActions = {
     const stage = stageNow(), votes = S.game.s.votes;
     if (Object.values(S.game.currentVotes(stage)).length && !await ask(tr("lb_poll_reset"))) return;
     votes[stage] = {};
-    lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, open: true, shown: false };
+    for (const { rid } of Object.values(lobby.poll?.points || {})) delete S.game.s.pointers[stage]?.[rid];
+    lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, points: {}, open: true, shown: false };
     remember();
     changed();
   },
@@ -201,16 +203,19 @@ export function assignSeat(token, pid) {
 
 const stageNow = () => S.game.s.accused.length ? "runoff" : "accuse";
 const pollKey = () => { const s = S.game?.s; return s ? [S.game.when(), s.accused.join(), s.burned_today, s.players.map((p) => p.name).join("|")].join("/") : ""; };
-const peopleFor = (stage) => stage === "runoff" ? S.game.s.accused.map((x) => S.game.player(x)).filter(Boolean) : S.game.alive();
+/** Whom this player may choose: at the Accusations anyone but themselves, at the Runoff any of the Accused. */
+const peopleFor = (stage, p) => stage === "runoff" ? S.game.s.accused.map((x) => S.game.player(x)).filter(Boolean) : S.game.alive().filter((x) => x !== p);
 const pollVoters = (stage) => S.game.voters(stage).filter((p) => byName(p.name));
 const nameOf = (pid) => S.game.player(pid)?.name || "?";
 
 function takeVote(m, msg) {
   const poll = lobby.poll, p = playerOf(m);
   if (!poll?.open || poll.id !== msg.id || !p || !poll.to.includes(p.pid) || !Array.isArray(msg.for)) return;
-  const people = peopleFor(poll.stage).map((x) => x.pid), chosen = [...new Set(msg.for)].filter((x) => people.includes(x));
-  if (chosen.length > 1 && !S.game.votesForMany(p)) return;
-  poll.votes[p.pid] = chosen;
+  const people = peopleFor(poll.stage, p).map((x) => x.pid), chosen = [...new Set(msg.for)].filter((x) => people.includes(x));
+  const power = msg.power && chosen.length ? S.game.pointingPower(poll.stage, p) : null, onlyPoints = power && !power.votes;
+  if (chosen.length > 1 && !(onlyPoints ? power.many : S.game.votesForMany(p))) return;
+  poll.votes[p.pid] = onlyPoints ? [] : chosen;
+  if (power) poll.points[p.pid] = { rid: power.rid, to: chosen }; else delete poll.points[p.pid];
   remember();
   if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
 }
@@ -221,8 +226,9 @@ function closePoll() {
   if (!poll.open) return;
   poll.open = false;
   for (const pid of Object.values(poll.votes).flat()) votes[pid] = (Number(votes[pid]) || 0) + 1;
-  const line = (none) => Object.entries(poll.votes).map(([pid, to]) => `${nameOf(pid)} \u2192 ${to.map(nameOf).join(", ") || none}`).join("; ");
-  if (Object.keys(poll.votes).length) S.game.log([`Votes from the phones: ${line("no one")}.`, `Voti dai telefoni: ${line("nessuno")}.`]);
+  for (const { rid, to } of Object.values(poll.points)) (S.game.s.pointers[poll.stage] ??= {})[rid] = [...to];       // same effect as pointing written by the Moderator
+  const line = (none) => Object.entries(poll.votes).filter(([pid, to]) => to.length || !poll.points[pid]).map(([pid, to]) => `${nameOf(pid)} \u2192 ${to.map(nameOf).join(", ") || none}`).join("; ");
+  if (Object.values(poll.votes).some((to) => to.length)) S.game.log([`Votes from the phones: ${line("no one")}.`, `Voti dai telefoni: ${line("nessuno")}.`]);
   toast(tr("lb_poll_done"));
   remember();
   changed();
@@ -255,7 +261,9 @@ function stateFor(m) {
       talismans: s.selected.filter((r) => kind(r) === "talisman") },
   };
   if (poll?.open && poll.to.includes(p.pid)) {
-    state.ballot = { id: poll.id, stage: poll.stage, many: S.game.votesForMany(p), people: peopleFor(poll.stage).map((x) => [x.pid, x.name]), mine: poll.votes[p.pid] || null };
+    const points = poll.points[p.pid];
+    state.ballot = { id: poll.id, stage: poll.stage, many: S.game.votesForMany(p), people: peopleFor(poll.stage, p).map((x) => [x.pid, x.name]),
+      power: S.game.pointingPower(poll.stage, p), mine: points?.to || poll.votes[p.pid] || null, used: Boolean(points) };
   }
   if (poll && !poll.open && poll.shown) state.result = { stage: poll.stage, rows: ballots(poll) };
   return state;
@@ -276,6 +284,9 @@ export function syncPhones() {
     if (!m.conn?.open) continue;
     const state = stateFor(m), text = JSON.stringify(state);
     if (text !== m.sent && send(m.conn, state)) m.sent = text;
+    // The time left and not the hour, since no two phones agree on it
+    const on = Boolean(S.game) && isDay() && !S.game.s.ended && Boolean(clock.until || clock.left !== clock.total), now = on ? `${clock.until}/${clock.left}` : "";
+    if (now !== m.clock && send(m.conn, { t: "clock", on, run: Boolean(clock.until), ms: clock.until ? Math.max(0, clock.until - Date.now()) : clock.left * 1000 })) m.clock = now;
   }
 }
 
@@ -340,7 +351,8 @@ export function pollPanel(stage) {
     return `<div class="card stack poll"><p><b>${esc(tr("lb_poll_open", { n: poll.to.length - missing.length, total: poll.to.length }))}</b>${missing.length ? `<br><span class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</span>` : ""}</p>
       <div class="row"><button class="grow" data-a="pollStop">${esc(tr("w_cancel"))}</button><button class="grow main" data-a="pollClose">${esc(tr("lb_poll_close"))}</button></div></div>`;
   }
-  const none = Object.entries(poll.votes).filter(([, to]) => !to.length).map(([pid]) => nameOf(pid));
-  return `<div class="card stack poll"><h3>${esc(tr("lb_poll_result"))}</h3><div>${ballots(poll).map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}${none.length ? `<p class="hint">${esc(tr("lb_poll_none", { names: none.join(", ") }))}</p>` : ""}${missing.length ? `<p class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</p>` : ""}</div>
+  const none = Object.entries(poll.votes).filter(([pid, to]) => !to.length && !poll.points[pid]).map(([pid]) => nameOf(pid));
+  const powers = Object.entries(poll.points).map(([pid, x]) => `<p class="do">${esc(tr("lb_poll_points", { name: nameOf(pid), role: roleName(x.rid), names: x.to.map(nameOf).join(", ") }))}</p>`).join("");
+  return `<div class="card stack poll"><h3>${esc(tr("lb_poll_result"))}</h3><div>${ballots(poll).map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}${powers}${none.length ? `<p class="hint">${esc(tr("lb_poll_none", { names: none.join(", ") }))}</p>` : ""}${missing.length ? `<p class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</p>` : ""}</div>
     <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button><button class="grow" data-a="pollShow">${esc(tr(poll.shown ? "lb_poll_hide" : "lb_poll_show"))}</button></div></div>`;
 }

@@ -10,7 +10,7 @@
  */
 export const SERVER = globalThis.LOBBY_SERVER ?? {};
 
-export const VERSION = 1;               // of the messages: both sides must have the same
+export const VERSION = 2;               // of the messages: both sides must have the same
 export const PREFIX = "wherewolf-";     // the public server is shared with other apps
 
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";        // none that can be mistaken for another
@@ -20,7 +20,7 @@ export const showCode = (x) => x.replace(/(.{4})(?=.)/g, "$1-");
 
 /** The same name even with different capitals, accents or spaces. */
 export const sameName = (a, b) => simple(a) === simple(b);
-const simple = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+export const simple = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
 
 let loading = null;
 /** The PeerJS library, loaded only by those who use the lobby. */

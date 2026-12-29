@@ -175,7 +175,7 @@ const CLICK = {
     const n = Number(d.n);
     if (clock.until) clock.until += n * 1000;
     else { const fresh = clock.left === clock.total; clock.left = Math.max(0, clock.left + n); if (fresh && clock.left) keepTalk(clock.left); }
-    clock.until ? tick() : render();
+    if (clock.until) { tick(); syncPhones(); } else render();
   },
   clock: () => { if (clock.until) { clock.left = Math.max(0, Math.ceil((clock.until - Date.now()) / 1000)); clock.until = 0; } else clock.until = Date.now() + (clock.left || clock.total) * 1000; render(); },
   clockReset: () => { clock.until = 0; clock.left = clock.total; render(); },
