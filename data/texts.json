@@ -221,6 +221,8 @@
   "m_script": ["The whole script on the right during the game.", "Il copione intero a destra durante la partita."],
   "lb_new": ["New lobby", "Nuova lobby"],
   "lb_new_q": ["Start the lobby over with a new code? Everyone is disconnected and must scan again. The game stays as it is.", "Ricominciare la lobby con un codice nuovo? Tutti vengono scollegati e devono inquadrare di nuovo. La partita resta com'è."],
+  "w_move": ["Drag to move, or use the arrow keys", "Trascina per spostare, o usa le frecce"],
+  "w_hold_move": ["To move a player, hold them down and drag.", "Per spostare un giocatore, tienilo premuto e trascinalo."],
   "w_theme": ["Look", "Aspetto"],
   "theme_blood": ["Black and red", "Nero e rosso"],
   "theme_violet": ["Dark violet", "Viola scuro"],

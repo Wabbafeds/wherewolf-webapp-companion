@@ -12,6 +12,7 @@ import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
 import { assignSeat, closeLobby, isOpen, joinedText, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
 import { byHand, cardsFor, loadPictures, pictures, setPicture, takenAway, unzip } from "./art.js";
+import { isDragging, startDrag } from "./drag.js";
 import { install, installHtml, startOffline } from "./install.js";
 
 const THEMES = ["blood", "violet", "light"];
@@ -34,6 +35,7 @@ function renderSoon() {
 }
 
 export function render() {
+  if (isDragging()) return;                            // drawn when it is dropped
   if (leavingField) return renderSoon();
   clearTimeout(waiting);
   tidyLobby();
@@ -155,7 +157,6 @@ const CLICK = {
   backToGame: () => { S.ui.table = null; render(); },
   // players before the game
   seat: (d) => { const t = table(); if (d.n > 0 && t.length < 80) t.push({ name: S.names[t.length] || "", role: "" }); else if (d.n < 0 && t.length > 1) t.pop(); render(); },
-  seatUp: (d) => { const t = table(), i = Number(d.n); if (i) [t[i - 1], t[i]] = [t[i], t[i - 1]]; render(); },
   deal: () => { const r = shuffle(playerRoles()); table().forEach((x, i) => { x.role = r[i] || ""; }); render(); },
   undeal: () => { table().forEach((x) => { x.role = ""; }); render(); },
   startGame: () => { const rows = seats(); return rows && startGame(rows); },
@@ -407,6 +408,22 @@ document.addEventListener("keydown", (e) => {
   const act = { s: () => e.shiftKey ? S.game && saveGame() : saveSetup(), h: cover, z: live && !typing && S.game.canUndo() && CLICK.undo,
     ArrowRight: live && !typing && !isDay() && (() => CLICK.step({ n: 1 })), ArrowLeft: live && !typing && !isDay() && (() => CLICK.step({ n: -1 })) }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (act) { e.preventDefault(); run(act, document.body); }
+});
+
+/** The players in a new order. Those not on screen, such as the eliminated when hidden, keep their place. */
+function reorder(list, keys) {
+  if (list === "seats") { const t = table(); S.ui.table = keys.map((i) => t[i]); return render(); }
+  const s = S.game.s, moved = keys.map((pid) => S.game.player(pid)).filter(Boolean);
+  change(() => { s.players = s.players.map((p) => keys.includes(p.pid) ? moved.shift() : p); });
+}
+startDrag(reorder, render);
+document.addEventListener("keydown", (e) => {                       // the same with the keyboard, on the handle
+  const n = Number(e.target.dataset?.n), to = n + ({ ArrowUp: -1, ArrowDown: 1 }[e.key] || 0), t = S.ui.table;
+  if (!e.target.closest?.("[data-grip]") || to === n || !t?.[to]) return;
+  e.preventDefault();
+  [t[n], t[to]] = [t[to], t[n]];
+  render();
+  $(`g-${to}`)?.focus();
 });
 
 // ------------------------------------------------------------------ start

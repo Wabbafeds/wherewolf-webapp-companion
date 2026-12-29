@@ -282,12 +282,12 @@ function playersTab() {
   return `<button class="showbar" data-a="showInfo" aria-expanded="${Boolean(S.ui.showInfo)}"><span><span class="soft">${esc(tr("w_show"))}:</span> ${esc(names)}</span><span class="soft">${S.ui.showInfo ? "\u25b4" : "\u25be"}</span></button>
   ${S.ui.showInfo ? `<div class="shown" role="group" aria-label="${esc(tr("w_show"))}">${Object.keys(INFO).map((k) =>
     `<button data-a="shown" data-id="${k}" aria-pressed="${on.includes(k)}">${esc(tr("w_info_" + k))}</button>`).join("")}${auto ? "" : `<button class="bare" data-a="shownAuto">${esc(tr("w_suggested"))}</button>`}</div>` : ""}
-  <div class="cards">${list.map(([p, i]) => {
+  <div class="cards" data-drag="players">${list.map(([p, i]) => {
     const id = esc(p.pid), pills = pillsOf(p), quick = p.status !== ALIVE ? [ALIVE, "w_back"] : day ? [OUT, "w_eliminate"] : [KILLED, "w_kill"];
-    return `<article class="pc ${esc(p.status)}"><button class="body" data-a="player" data-id="${id}" title="${esc(tr("w_edit"))}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}">${p.role ? emblem(p.role, "med") : `<span class="emb med">?</span>`}<span><b class="nm"><span class="seat">${i + 1}</span> ${esc(p.name)}</b><span class="r">${p.role ? esc(roleName(p.role)) : esc(tr("w_role_unknown"))}</span></span></button>
-      <span class="acts"><button data-a="quick" data-id="${id}" data-v="${quick[0]}">${esc(tr(quick[1]))}</button></span>
+    return `<article class="pc ${esc(p.status)}" data-key="${id}"><button class="body" data-a="player" data-id="${id}" title="${esc(tr("w_edit"))}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}">${p.role ? emblem(p.role, "med") : `<span class="emb med">?</span>`}<span><b class="nm"><span class="seat">${i + 1}</span> ${esc(p.name)}</b><span class="r">${p.role ? esc(roleName(p.role)) : esc(tr("w_role_unknown"))}</span></span></button>
+      <span class="acts"><button data-nodrag data-a="quick" data-id="${id}" data-v="${quick[0]}">${esc(tr(quick[1]))}</button></span>
       ${pills || p.status !== ALIVE ? `<p class="pills">${p.status === ALIVE ? "" : `<span class="pill x">${esc(statusText(p))}</span>`}${pills}</p>` : ""}</article>`;
-  }).join("")}</div>${g.spiritsOn() ? `<p class="hint" style="margin-top:10px">${esc(tr("live_deck", { cards: g.deck().map((r) => r === PEACE ? tr("live_peace") : roleName(r)).sort().join(", ") }))}</p>` : ""}<button style="margin-top:12px;width:100%" data-a="addPlayer">${esc(tr("live_add_player"))}</button>`;
+  }).join("")}</div>${list.length > 1 ? `<p class="hint" style="margin-top:10px">${esc(tr("w_hold_move"))}</p>` : ""}${g.spiritsOn() ? `<p class="hint" style="margin-top:10px">${esc(tr("live_deck", { cards: g.deck().map((r) => r === PEACE ? tr("live_peace") : roleName(r)).sort().join(", ") }))}</p>` : ""}<button style="margin-top:12px;width:100%" data-a="addPlayer">${esc(tr("live_add_player"))}</button>`;
 }
 
 export function playerSheet(pid) {
