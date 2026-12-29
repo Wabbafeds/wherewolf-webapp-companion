@@ -27,6 +27,11 @@ test("every text used by the app exists, in both languages", () => {
   for (const mark of Object.keys(rules.MARKS)) assert.ok(`mark_${mark}` in texts, mark);
 });
 
+test("every card has its symbol", () => {
+  const art = text("js/art.js");
+  for (const rid of Object.keys(roles)) assert.match(art, new RegExp(`\\b${rid}: `), rid);
+});
+
 test("roles, factions and calls refer to one another correctly", () => {
   for (const [rid, r] of Object.entries(roles)) {
     assert.ok(["role", "spirit", "talisman"].includes(r.kind), rid);

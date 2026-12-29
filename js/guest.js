@@ -2,6 +2,7 @@
 // It keeps nothing of the game: it shows the last thing the Moderator's phone
 // said, and if the connection is lost it looks for that phone again by itself.
 
+import { emblem } from "./art.js";
 import { D, FACTIONS, ROLES } from "./data.js";
 import { cleanCode, listen, loadPeer, PREFIX, random, send, SERVER, simple, VERSION } from "./net.js";
 
@@ -141,7 +142,7 @@ function cardView() {
   if (card || c.gone) {
     const text = c.spirit ? [L(ROLES[card].description), tr("jn_spirit_how"), tr("jn_spirit_lost")] : [card ? tr("jn_spirit_past", { name: L(ROLES[card].name), text: L(ROLES[card].description) }) : "", tr("jn_gone_info")];
     if (card && c.love) text.push(tr("jn_spirit_love"));
-    return `<section class="card mine"><h2>${esc(c.spirit ? L(ROLES[card].name) : tr(c.peace ? "live_peace" : "jn_you_are_out"))}</h2>${text.filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("")}${was}</section>${c.gone ? `<button data-a="tab" data-id="recap">${esc(tr("jn_follow"))}</button>` : ""}${button("see", tr("reveal_hide"), 'class="main big"')}`;
+    return `<section class="card mine">${emblem(c.spirit || "pace", "big")}<h2>${esc(c.spirit ? L(ROLES[card].name) : tr(c.peace ? "live_peace" : "jn_you_are_out"))}</h2>${text.filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join("")}${was}</section>${c.gone ? `<button data-a="tab" data-id="recap">${esc(tr("jn_follow"))}</button>` : ""}${button("see", tr("reveal_hide"), 'class="main big"')}`;
   }
   if (c.latent) {
     const any = Object.values(ROLES).find((x) => x.group);
@@ -152,7 +153,7 @@ function cardView() {
     [title, lines] = [roleName(c.role), [kindLine(r), L(r.description)]];
   } else [title, lines] = ["?", [tr("jn_no_role")]];
   const marks = c.marks.filter((k) => k !== spawn).map((k) => `<p class="do"><b>${esc(tr("mark_" + k))}</b></p>`).join("");
-  return `<section class="card mine"><h2>${esc(title)}</h2>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
+  return `<section class="card mine">${c.role ? emblem(c.role, "big") : ""}<h2>${esc(title)}</h2><i class="orn"></i>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
 }
 
 /** Time left to talk, as set by the Moderator. */
@@ -221,7 +222,7 @@ function possibleView() {
     <div id="roles" class="stack">${possibleList()}</div>`;
 }
 function possibleList() {
-  const p = state.possible, item = (r) => `<details><summary>${esc(roleName(r))}${ROLES[r].mystical ? ' <span class="tag m">M</span>' : ""}${ROLES[r].dark_aura ? ` <span class="tag o">${me.lang ? "O" : "D"}</span>` : ""}</summary><p class="hint">${esc(L(ROLES[r].description))}</p></details>`;
+  const p = state.possible, item = (r) => `<details><summary>${emblem(r)} ${esc(roleName(r))}${ROLES[r].mystical ? ' <span class="tag m">M</span>' : ""}${ROLES[r].dark_aura ? ` <span class="tag o">${me.lang ? "O" : "D"}</span>` : ""}</summary><p class="hint">${esc(L(ROLES[r].description))}</p></details>`;
   const known = (list) => list.filter((r) => r in ROLES).sort((a, b) => roleName(a).localeCompare(roleName(b)));
   const f = ui.find, all = !f.q.trim() && !f.faction && !f.mystic && !f.dark, shown = known(p.roles).filter(matches);
   const factions = Object.keys(FACTIONS).map((x) => [x, shown.filter((r) => ROLES[r].faction === x)]).filter((x) => x[1].length);
@@ -251,7 +252,7 @@ function voteView() {
 function insideView() {
   const bar = `<div class="bar"><div class="row"><span class="dot${ui.live ? " on" : ""}"></span><span class="grow soft">${esc(state.name)} \u00b7 ${esc(tr(ui.live ? "jn_online" : "jn_offline"))}</span>${button("lang", me.lang ? "EN" : "IT", 'class="bare small soft"')}${button("leave", tr("jn_leave"), 'class="bare small soft"')}</div>${clock.on && state.stage === "game" ? `<p class="soft">${esc(tr("jn_timer"))} <b id="clock" class="clock">${esc(clockText())}</b></p>` : ""}</div>`;
   if (state.stage === "lobby" || state.stage === "waiting") return `${bar}<section class="card mine"><h2>${esc(tr("jn_in", { name: state.name }))}</h2><p>${esc(tr(state.stage === "lobby" ? "jn_wait_start" : "jn_wait_seat"))}</p></section>`;
-  if (state.night && !ui.look && !state.card.gone) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
+  if (state.night && !ui.look && !state.card.gone) return `<section class="darkroom">${emblem("night", "big")}<h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
   const tabs = [...(state.recap ? [["recap", "jn_recap"]] : []), ...(state.ballot || state.watch ? [["vote", "jn_vote"]] : []), ["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ["words", "jn_words"]];
   return `${bar}${state.stage === "over" ? `<p class="note info">${esc(tr("jn_over"))}</p>` : ""}<div class="tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-id="${k}"${ui.tab === k ? ' aria-current="true"' : ""}>${esc(tr(t))}</button>`).join("")}</div>
     ${{ role: cardView, possible: possibleView, game: gameView, words: glossaryView, recap: recapView, vote: voteView }[ui.tab]()}`;

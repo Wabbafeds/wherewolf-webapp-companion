@@ -33,7 +33,7 @@ export function keep(entry) {
 
 export function autosave() {
   store.set("current", { doc: makeDoc(), ids: S.ids, base: S.base, setupBase: S.setupBase, announce: S.announce, view: S.view, tab: S.tab, random: [...S.setup.random], order: null });
-  store.set("prefs", { lang: S.lang, dark: S.dark, side: S.side, names: S.names, lastExport: S.lastExport, closed: S.closed, talk: S.talk, sort: S.sort });
+  store.set("prefs", { lang: S.lang, theme: S.theme, side: S.side, names: S.names, lastExport: S.lastExport, closed: S.closed, talk: S.talk, sort: S.sort });
 }
 
 export function saveSetup() {

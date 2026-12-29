@@ -25,6 +25,10 @@ Aiuto per il Moderatore: app web per chi conduce le partite di **Wherewolf**: si
 
 Dopo la prima apertura funziona anche senza internet. Quando c'è una versione nuova, l'app lo segnala.
 
+## Aspetto e immagini
+
+Dal menu si sceglie il tema: nero e rosso, viola scuro o chiaro. Ogni ruolo ha un simbolo disegnato per questa app; con **Menu → Immagini dei ruoli** ognuno può sostituirli con immagini proprie, per esempio le foto delle sue carte. Restano solo su quel dispositivo.
+
 ## Lobby
 
 Si apre dalla schermata dei giocatori o dal menu e serve internet. A mettere in contatto i telefoni è il server pubblico di [PeerJS](https://peerjs.com): vede il codice della lobby e gli indirizzi di rete, non nomi, ruoli o voti, che viaggiano cifrati fra i telefoni. Per scoprire il proprio indirizzo i telefoni contattano anche un server di Google (STUN). Se due telefoni non riescono a parlarsi direttamente, i messaggi cifrati passano da un ripetitore dello stesso servizio.
@@ -44,6 +48,7 @@ HTML, CSS e JavaScript senza passaggi di compilazione: i file del repository son
 | `data/` | ruoli, Fazioni, chiamate, promemoria e testi, sempre in coppia `[inglese, italiano]` |
 | `js/rules.js` | le regole della partita, indipendenti dalla pagina |
 | `join.html`, `js/guest.js` | la pagina dei giocatori |
+| `js/art.js` | simboli dei ruoli, sfondi e immagini aggiunte a mano |
 | `js/lobby.js`, `js/net.js` | la lobby dal lato del Moderatore; in `net.js` si può indicare un proprio server |
 | `lib/` | PeerJS e uqr (licenza MIT) |
 | `js/` (il resto) | schermate, salvataggi, installazione |

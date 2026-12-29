@@ -83,6 +83,8 @@ export const ICON = {
   docs: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg>',
   archive: '<svg viewBox="0 0 24 24"><path d="M3 7l2-3h5l2 3h9v13H3zM3 11h18"/></svg>',
   hide: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10 5.300A9.500 9.500 0 0 1 21 12a14 14 0 0 1-2.500 3.300M6.500 7A14 14 0 0 0 3 12a9.500 9.500 0 0 0 13 5M10 10a3 3 0 0 0 4 4"/></svg>',
+  ban: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></svg>',
+  undo: '<svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-4"/></svg>',
   edit: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>',
   more: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>',
 };

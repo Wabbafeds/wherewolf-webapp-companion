@@ -1,5 +1,6 @@
 // The live game: calls, players, votes and log.
 
+import { emblem, scene } from "./art.js";
 import { composeText, D, kind, ROLES, stepsFor } from "./data.js";
 import { ACTIONS, ALIVE, CRIMINAL_POWERS, DAY, KILLED, MARKS, MYSTIC_CALLS, OUT, PEACE } from "./rules.js";
 import { byName, facName, L, monacoShown, roleName, S, tr } from "./state.js";
@@ -75,7 +76,7 @@ export function liveView() {
   if (!S.game || S.ui.table) return playersView();
   if (S.announce) return `<div class="stack">${seenPanel()}${announceView()}</div>`;
   const g = S.game, s = g.s, day = isDay(), alive = g.alive().length;
-  const bits = [`${esc(tr("live_in_play"))}: <b>${alive}</b>/${s.players.length}`];
+  const count = `<span class="alive">${esc(tr("live_in_play"))}: <b>${alive}</b>/${s.players.length}</span>`, bits = [];
   if (s.selected.includes("appestato")) bits.push(`${esc(tr("live_infected"))}: <b>${g.inPlay().filter((p) => g.isInfected(p)).length}</b> (${esc(tr("live_limit"))} ${Math.max(1, Math.floor(alive / 2))})`);
   if (s.templar_deadline) bits.push(`${esc(tr("live_templar"))}: <b>${Math.max(0, s.templar_deadline - s.number)}</b>`);
   const tabs = [...(day ? [["morning", "live_tab_morning"], ["votes", "live_tab_votes"]] : [["calls", "w_calls_tab"]]), ["players", "w_players_tab"], ["log", "live_tab_log"]];
@@ -83,9 +84,9 @@ export function liveView() {
   const narrowOnly = S.tab === "players", shown = narrowOnly ? tabs[0][0] : S.tab;     // on a wide screen the players are always there
   const body = (t) => ({ calls: callsTab, morning: morningTab, votes: votesTab, log: logTab, players: playersTab })[t]();
   return `<div class="live two-col">
-    <div class="phase full${day ? " day" : ""}"><h2>${esc(s.ended ? tr("live_ended") : `${tr(day ? "live_day" : "live_night")} ${s.number}`)}</h2><span class="grow">${bits.join(" &nbsp;\u00b7&nbsp; ")}</span>
-      ${lobbyButton()}<button class="small exb" data-a="excluded">${esc(tr("w_excluded_btn"))}</button><button class="small" data-a="undo"${g.canUndo() ? "" : " disabled"}>${esc(tr("live_undo"))}</button>
-      <button class="main small" data-a="nextPhase"${s.ended ? " disabled" : ""}>${esc(tr(day ? "live_to_night" : "live_to_day"))}</button></div>
+    <div class="phase full${day ? " day" : ""}">${scene(day)}<h2>${esc(s.ended ? tr("live_ended") : `${tr(day ? "live_day" : "live_night")} ${s.number}`)}${count}</h2>${bits.length ? `<span class="bits">${bits.join(" &nbsp;\u00b7&nbsp; ")}</span>` : ""}<span class="gap"></span>
+      ${lobbyButton()}<button class="small ic" data-a="excluded" aria-label="${esc(tr("w_excluded_btn"))}" title="${esc(tr("w_excluded_btn"))}">${ICON.ban}<span class="wide">${esc(tr("w_excluded_btn"))}</span></button><button class="small ic" data-a="undo" aria-label="${esc(tr("live_undo"))}" title="${esc(tr("live_undo"))}"${g.canUndo() ? "" : " disabled"}>${ICON.undo}<span class="wide">${esc(tr("live_undo"))}</span></button>
+      <button class="main small" data-a="nextPhase"${s.ended ? " disabled" : ""} aria-label="${esc(tr(day ? "live_to_night" : "live_to_day"))}"><span class="narrow">${esc(tr(day ? "live_night" : "live_day"))} \u25b8</span><span class="wide">${esc(tr(day ? "live_to_night" : "live_to_day"))}</span></button></div>
     ${g.alerts().length ? `<div class="stack full" style="gap:6px">${g.alerts().map(alertCard).join("")}</div>` : ""}
     <section class="card wide">${playersTab()}</section>
     <div class="stack"><div class="tabs" role="tablist">${tabs.map(([t, k]) => `<button role="tab" data-a="tab" data-v="${t}" class="${t === "players" ? "narrow" : ""}"${t === S.tab ? ' aria-current="true"' : ""}>${esc(tr(k))}</button>`).join("")}</div>
@@ -96,7 +97,7 @@ function alertCard({ tag, level, msg, action }, i) {
   const b = (a, key, cls = "") => `<button class="small ${cls}" data-a="${a}" data-n="${i}">${esc(tr(key))}</button>`;
   const buttons = tag.startsWith("over@") ? b("winners", "live_show_winners") + b("endGame", "live_end", "main")
     : tag === "ended" ? b("winners", "live_show_winners") + b("reopen", "live_reopen") + recapButton() : action ? b("applyAlert", tag.startsWith("draw@") ? "live_draw" : "live_apply", "main") : "";
-  return `<div class="note ${level}"><p>${esc(L(msg))}</p>${buttons}${tag === "ended" ? "" : `<button class="sq bare" data-a="hideAlert" data-n="${i}" aria-label="${esc(tr("live_hide"))}">\u2715</button>`}</div>`;
+  return `<div class="note ${level}"><p>${esc(L(msg))}</p>${tag === "ended" ? "" : `<button class="sq bare" data-a="hideAlert" data-n="${i}" aria-label="${esc(tr("live_hide"))}">\u2715</button>`}${buttons ? `<span class="row">${buttons}</span>` : ""}</div>`;
 }
 
 // calls
@@ -106,17 +107,17 @@ export const compose = (step, possible, selected = possible) => composeText(step
   .map(([action, text]) => action ? `<em class="do">[${text}]</em>` : text).join(" ");
 
 function whoLine(step) {
-  const g = S.game, bits = [];
+  const g = S.game, bits = [], label = (rid) => L(step.name) === roleName(rid) ? "" : `${esc(roleName(rid))}: `;      // the title says it already
   for (const rid of [...step.roles, ...(step.also || [])]) {
     if (!g.s.selected.includes(rid)) continue;
     if (kind(rid) === "talisman") {
       const t = g.s.talismans[rid];
-      bits.push(`${esc(roleName(rid))}: <b>${esc(t?.gone ? tr("live_destroyed") : g.player(t?.holder ?? null)?.name || "?")}</b>`);
+      bits.push(`${label(rid)}<b>${esc(t?.gone ? tr("live_destroyed") : g.player(t?.holder ?? null)?.name || "?")}</b>`);
       continue;
     }
     const owners = g.s.players.filter((p) => p.role === rid);
-    if (!owners.length) bits.push(`${esc(roleName(rid))}: <b>?</b>`);
-    for (const p of owners) bits.push(`${esc(roleName(rid))}: <b>${esc(p.name)}</b>${p.status === ALIVE ? "" : ` (${esc(statusText(p).toLowerCase())})`}${g.turned(p) ? ` (${esc(tr("live_lost_powers"))})` : ""}`);
+    if (!owners.length) bits.push(`${label(rid)}<b>?</b>`);
+    for (const p of owners) bits.push(`${label(rid)}<b>${esc(p.name)}</b>${p.status === ALIVE ? "" : ` (${esc(statusText(p).toLowerCase())})`}${g.turned(p) ? ` (${esc(tr("live_lost_powers"))})` : ""}`);
   }
   return bits.join(" &nbsp;\u00b7&nbsp; ");
 }
@@ -124,7 +125,7 @@ function whoLine(step) {
 const playerOptions = (list, chosen, first = "live_choose") => `<option value="">${esc(tr(first))}</option>` + list.map((p) =>
   `<option value="${esc(p.pid)}"${p.pid === chosen ? " selected" : ""}>${esc(p.name)}${p.role ? ` (${esc(roleName(p.role))})` : ""}</option>`).join("");
 
-const resultBox = (out, a) => out ? `<div class="res">${out.messages.map((m) => esc(L(m))).join("<br>")}</div>${out.effect ? `<button class="main" data-a="${a}">${esc(tr("live_apply"))}</button>` : ""}` : "";
+const resultBox = (out, a) => out ? `<div class="res">${out.messages.map((m) => esc(L(m))).join("<br>")}</div>${out.effect && a ? `<button class="main" data-a="${a}">${esc(tr("live_apply"))}</button>` : ""}` : "";
 
 export function pickFor(sid) {
   const key = `${S.game.when()}/${sid}/${S.game.s.attacks_done}`;
@@ -141,6 +142,16 @@ export function crimeOutcome(sid) {
   return S.game.criminalPower(c.who, sid, c.target || null);
 }
 
+/** The players to point to, as buttons. Once chosen, only they stay: another tap brings all of them back. */
+function aimButtons(list, pids, label) {
+  const full = pids.every(Boolean), people = full ? pids.map((x) => S.game.player(x)).filter(Boolean) : list;
+  return `<div class="aims" role="group" aria-label="${esc(label)}">${people.map((p) => {
+    const on = pids.includes(p.pid);
+    return `<button id="aim-${esc(p.pid)}" data-a="aim" data-id="${esc(p.pid)}" aria-pressed="${on}"><b>${esc(p.name)}</b><small>${p.role ? esc(roleName(p.role)) : "?"}</small></button>`;
+  }).join("")}${full ? `<button class="bare soft" data-a="aim" data-id="">${esc(tr("live_aim_again"))}</button>` : ""}</div>`;
+}
+
+const canAct = (sid) => ACTIONS[sid][1] === "attack" ? S.game.s.attacks_done < S.game.attacksAllowed() : !(sid in S.game.s.done);
 function actionPanel(step) {
   const g = S.game, s = g.s, sid = step.id, what = ACTIONS[sid][1], attack = what === "attack";
   let head = "";
@@ -150,14 +161,14 @@ function actionPanel(step) {
     if (total > 1) head = `<b>${esc(tr("live_attack_n", { n: s.attacks_done + 1, total }))}</b>`;
   } else if (sid in s.done && what !== "talisman") return "";
   const pick = pickFor(sid), targets = g.targets(sid);
-  if (sid === "velo_ogni" && !pick.pids[0]) pick.pids[0] = g.nextVeilHolder()?.pid || "";
+  if (sid === "velo_ogni" && !pick.pids[0] && !pick.changed) pick.pids[0] = g.nextVeilHolder()?.pid || "";
   const label = tr(["medium", "nosferatu", "heal"].includes(what) ? "live_target_dead" : "live_target");
   const option = what === "curse" && g.roleActive("becchino") ? "live_opt_gravedigger" : attack && g.roleActive("bracconiere") ? "live_opt_poacher" : "";
   const nobody = ["aura", "village", "mystic", "medium", "protect", "attack", "vampire", "nosferatu", "heal"].includes(what);
   return `<div class="card stack">${head}<span class="soft">${esc(label)}</span>
-    ${pick.pids.slice(0, what === "curse" ? 2 : 1).map((v, i) => `<select id="t-${i}" data-c="target" data-n="${i}" aria-label="${esc(label)}">${playerOptions(targets, v)}</select>`).join("")}
+    ${aimButtons(targets, pick.pids.slice(0, what === "curse" ? 2 : 1), label)}
     ${option ? `<label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="opt" data-c="opt"${pick.opt ? " checked" : ""}>${esc(tr(option))}</label>` : ""}
-    ${resultBox(outcome(sid), "applyCall")}
+    ${resultBox(outcome(sid), sid in s.done && !attack ? "applyCall" : "")}
     ${nobody && !pick.pids[0] ? `<button data-a="nobody">${esc(tr("live_point_nobody_tip").split(":")[0])}</button>` : ""}</div>`;
 }
 
@@ -198,17 +209,19 @@ function callsTab() {
   const notes = remindersFor(section(), sel).filter((n) => (n.roles || []).some((r) => step.roles.includes(r)))
     .map((n) => [L(n.name), compose(n, sel)]).filter((n) => n[1]);
   const crew = [...step.roles, ...(step.also || [])];
-  const roster = crew.length > 1 ? `<p class="hint">${crew.map((r) => sel.includes(r) ? `<b>${esc(L(ROLES[r].name))}</b>` : `<s>${esc(L(ROLES[r].name))}</s>`).join(", ")}</p>` : "";
+  const roster = crew.some((r) => !sel.includes(r)) && crew.length > 1 ? `<p class="hint">${crew.map((r) => sel.includes(r) ? `<b>${esc(L(ROLES[r].name))}</b>` : `<s>${esc(L(ROLES[r].name))}</s>`).join(", ")}</p>` : "";
   const last = row === list.length - 1;
+  const panel = sid in ACTIONS && active ? actionPanel(step) : "";
+  const ready = sid in ACTIONS && active && canAct(sid) && outcome(sid)?.effect;        // chosen but not applied yet: the big button does that first
   return `<div class="night"><div class="card wide" style="padding:6px">${callsList(list, row)}</div><div class="stack">
-    <button class="narrow row" data-a="calls" style="justify-content:space-between"><span>${esc(tr("w_call_of", { n: row + 1, total: list.length }))}</span><span class="soft">${esc(tr("w_all_calls"))}${missingRows(list).some((i) => i < S.ui.far[1]) ? ' <b class="do">!</b>' : ""} \u25be</span></button>
-    <section class="card stack"><h2>${esc(L(step.name))}</h2>${roster}<p class="say">${compose(step, s.possible, sel)}</p></section>
-    <p>${whoLine(step) || `<span class="do">${esc(tr("live_not_in_play"))}</span>`}</p>
+    <section class="card stack call1${active ? "" : " idle"}"><div class="callhead">${emblem(step.roles.find((r) => sel.includes(r)) || step.roles[0], "mid")}<div class="grow"><h2>${esc(L(step.name))}</h2><p class="who">${whoLine(step) || `<span class="do">${esc(tr("live_not_in_play"))}</span>`}</p></div>
+      <button class="narrow small" data-a="calls" aria-label="${esc(tr("w_call_of", { n: row + 1, total: list.length }))}. ${esc(tr("w_all_calls"))}">${row + 1}/${list.length}${missingRows(list).some((i) => i < S.ui.far[1]) ? ' <b class="do">!</b>' : ""} \u25be</button></div>
+      <p class="say">${compose(step, s.possible, sel)}</p>${roster}</section>
     ${monk}${sid in MYSTIC_CALLS && s.number > 1 ? crimePanel(sid) : ""}${info}
-    ${sid in ACTIONS && active ? actionPanel(step) : ""}
+    ${panel}
     ${sid in s.done ? `<div class="ok">\u2713 ${s.done[sid].map((m) => esc(L(m))).join("<br>")}</div>` : ""}
     ${notes.map(([n, t]) => `<p class="hint"><b>${esc(n)}</b>: ${t}</p>`).join("")}
-    <div class="step"><button data-a="step" data-n="-1"${row ? "" : " disabled"}>${esc(tr("live_prev_call"))}</button><button class="main" data-a="step" data-n="1"${last && s.ended ? " disabled" : ""}>${esc(tr(last ? "live_to_day" : "live_next_call"))}</button></div>
+    <div class="step"><button data-a="step" data-n="-1"${row ? "" : " disabled"}>${esc(tr("live_prev_call"))}</button>${ready ? `<button class="main" data-a="applyCall">${esc(tr("live_apply"))}</button>` : `<button class="main" data-a="step" data-n="1"${last && s.ended ? " disabled" : ""}>${esc(tr(last ? "live_to_day" : "live_next_call"))}</button>`}</div>
   </div></div>`;
 }
 
@@ -271,8 +284,8 @@ function playersTab() {
     `<button data-a="shown" data-id="${k}" aria-pressed="${on.includes(k)}">${esc(tr("w_info_" + k))}</button>`).join("")}${auto ? "" : `<button class="bare" data-a="shownAuto">${esc(tr("w_suggested"))}</button>`}</div>` : ""}
   <div class="cards">${list.map(([p, i]) => {
     const id = esc(p.pid), pills = pillsOf(p), quick = p.status !== ALIVE ? [ALIVE, "w_back"] : day ? [OUT, "w_eliminate"] : [KILLED, "w_kill"];
-    return `<article class="pc ${esc(p.status)}"><button class="body" data-a="player" data-id="${id}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}"><span class="seat">${i + 1}</span><span><b class="nm">${esc(p.name)}</b><span class="r">${p.role ? esc(roleName(p.role)) : esc(tr("w_role_unknown"))}</span></span></button>
-      <span class="acts"><button class="sq" data-a="player" data-id="${id}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}" title="${esc(tr("w_edit"))}">${ICON.edit}</button><button data-a="quick" data-id="${id}" data-v="${quick[0]}">${esc(tr(quick[1]))}</button></span>
+    return `<article class="pc ${esc(p.status)}"><button class="body" data-a="player" data-id="${id}" title="${esc(tr("w_edit"))}" aria-label="${esc(tr("w_edit"))} ${esc(p.name)}">${p.role ? emblem(p.role, "med") : `<span class="em med">?</span>`}<span><b class="nm"><span class="seat">${i + 1}</span> ${esc(p.name)}</b><span class="r">${p.role ? esc(roleName(p.role)) : esc(tr("w_role_unknown"))}</span></span></button>
+      <span class="acts"><button data-a="quick" data-id="${id}" data-v="${quick[0]}">${esc(tr(quick[1]))}</button></span>
       ${pills || p.status !== ALIVE ? `<p class="pills">${p.status === ALIVE ? "" : `<span class="pill x">${esc(statusText(p))}</span>`}${pills}</p>` : ""}</article>`;
   }).join("")}</div>${g.spiritsOn() ? `<p class="hint" style="margin-top:10px">${esc(tr("live_deck", { cards: g.deck().map((r) => r === PEACE ? tr("live_peace") : roleName(r)).sort().join(", ") }))}</p>` : ""}<button style="margin-top:12px;width:100%" data-a="addPlayer">${esc(tr("live_add_player"))}</button>`;
 }
@@ -290,8 +303,8 @@ export function playerSheet(pid) {
   const roles = [...new Set([...s.selected.filter((r) => kind(r) === "role"), ...s.players.map((q) => q.role).filter(Boolean)])].sort(byName);
   const why = g.darkReasons(p).map((k) => k.startsWith("mark_") ? tr(k).toLowerCase() : tr(k)).join(", ");
   const st = (v, key) => `<button data-a="status" data-id="${id}" data-v="${v}"${p.status === v ? " disabled" : ""}>${esc(tr(key))}</button>`;
-  return `<div class="stack"><div class="row"><h2 class="grow">${esc(p.name)}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
-    <p class="hint">${esc(statusText(p))}${why ? ` \u00b7 <span class="dot">\u25cf ${esc(tr("aura_tip"))}: ${esc(why)}</span>` : ""}</p>
+  return `<div class="stack"><div class="row">${p.role ? emblem(p.role, "mid") : ""}<h2 class="grow">${esc(p.name)}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
+    <p class="hint">${esc(statusText(p))}${why ? ` \u00b7 <span class="au">\u25cf ${esc(tr("aura_tip"))}: ${esc(why)}</span>` : ""}</p>
     <div class="row even">${isDay() ? "" : st(KILLED, "live_kill")}${st(OUT, "live_eliminate")}${st(ALIVE, "live_restore")}</div>
     <div class="two"><label><span class="soft">${esc(tr("live_col_name"))}</span><input id="pname" data-c="pname" data-id="${id}" value="${esc(p.name)}" maxlength="60" autocomplete="off"></label>
     <label><span class="soft">${esc(tr("live_col_role"))}</span><select id="prole" data-c="prole" data-id="${id}"><option value="">\u2014</option>${roles.map((r) => `<option value="${r}"${r === p.role ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label></div>
@@ -336,10 +349,10 @@ setInterval(() => {
 
 function votesTab() {
   const g = S.game, s = g.s;
-  const timer = `<div class="row card"><span class="soft">${esc(tr("live_timer"))}</span>${clock.until ? `<span id="clock" class="clock grow">${clockText()}</span>`
+  const timer = `<div class="row card timer"><span class="soft wide">${esc(tr("live_timer"))}</span>${clock.until ? `<span id="clock" class="clock grow">${clockText()}</span>`
     : `<span class="clock grow set"><input id="mins" data-i="clock" type="number" inputmode="numeric" min="0" max="99" value="${Math.floor(clock.left / 60)}" aria-label="${esc(tr("w_minutes"))}">:<input id="secs" data-i="clock" type="number" inputmode="numeric" min="0" max="59" value="${String(clock.left % 60).padStart(2, "0")}" aria-label="${esc(tr("w_seconds"))}"></span>`}
     <button class="sq" data-a="time" data-n="-60" aria-label="-1 ${esc(tr("w_minutes"))}">\u22121</button><button class="sq" data-a="time" data-n="60" aria-label="+1 ${esc(tr("w_minutes"))}">+1</button>
-    <button data-a="clock">${esc(tr(clock.until ? "live_timer_pause" : "live_timer_start"))}</button><button data-a="clockReset">${esc(tr("live_timer_reset"))}</button></div>`;
+    <button data-a="clock">${esc(tr(clock.until ? "live_timer_pause" : "live_timer_start"))}</button><button class="ic" data-a="clockReset" aria-label="${esc(tr("live_timer_reset"))}" title="${esc(tr("live_timer_reset"))}">${ICON.undo}</button></div>`;
   if (s.burned_today) {
     const revenge = g.burnedMonster()
       ? `<div class="card stack"><label class="stack"><span>${esc(tr("live_monster"))}</span><select id="revenge" data-c="revenge">${playerOptions(g.alive(), "")}</select></label></div>` : "";
@@ -363,7 +376,7 @@ function votesTab() {
   if (stage === "accuse") {
     title = "live_accuse";
     ends = `<button class="main grow" data-a="toRunoff">${esc(tr("live_to_runoff"))}</button>`;
-    info = `<div class="row"><button class="grow" data-a="pickAccused">${esc(tr("live_pick_accused"))}</button>${direct}</div>`;
+    info = `<div class="row accusing"><button class="grow" data-a="pickAccused">${esc(tr("live_pick_accused"))}</button>${direct}</div>`;
   } else {
     const city = g.cityAlive(), silent = runoff.filter((p) => !city.includes(p)).map((p) => p.name).join(", ") || tr("live_none");
     title = "live_runoff";

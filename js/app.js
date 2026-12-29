@@ -11,7 +11,10 @@ import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTa
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
 import { assignSeat, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
+import { cardsFor, loadPictures, pictures, setPicture } from "./art.js";
 import { install, installHtml, startOffline } from "./install.js";
+
+const THEMES = ["blood", "violet", "light"];
 
 // ----------------------------------------------------------------- frames
 
@@ -36,15 +39,17 @@ export function render() {
   tidyLobby();
   const active = document.activeElement, focus = active?.id && active !== document.body ? active.id : null;
   const y = scrollY;
-  document.documentElement.dataset.theme = S.dark ? "dark" : "light";
+  document.documentElement.dataset.theme = S.theme;
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document.documentElement.lang = S.lang ? "it" : "en";
   document.title = `${setupName()} \u00b7 Wherewolf`;
   const here = (v) => v === S.view ? ' aria-current="page"' : "";
   const mark = (on) => on ? `<i class="dirty" title="${esc(tr("w_unsaved"))}"></i>` : "";
-  $("top").innerHTML = `<input id="title" data-i="name" maxlength="80" value="${esc(S.setup.name)}" placeholder="${esc(tr("w_untitled"))}" aria-label="${esc(tr("w_name"))}" title="${esc(tr("w_rename_tip"))}" autocomplete="off" enterkeyhint="done">
+  const inGame = Boolean(S.view === "live" && S.game && !S.ui.table);
+  $("top").innerHTML = `<input id="title" data-i="name" maxlength="80" value="${esc(S.setup.name)}" placeholder="${esc(tr("w_name_it"))}" aria-label="${esc(tr("w_name"))}" title="${esc(tr("w_rename_tip"))}" autocomplete="off" enterkeyhint="done">
     <div class="tabs">${VIEWS.map(([v, k]) => `<button data-a="go" data-v="${v}"${here(v)}>${esc(tr(k))}</button>`).join("")}</div><span class="gap"></span>
-    <button class="sv" data-a="saveSetup" title="${esc(tr("w_save_setup"))} (Ctrl+S)">${esc(tr("w_save"))}${mark(setupPrint() !== S.setupBase)}</button>
-    <button class="sv" data-a="saveGame" title="${esc(tr("w_save_game"))} (Ctrl+Shift+S)"${S.game ? "" : " disabled"}>${esc(tr("w_save_game_short"))}${mark(S.game && dirty())}</button>
+    <button class="sv${inGame ? " wide" : ""}" data-a="saveSetup" title="${esc(tr("w_save_setup"))} (Ctrl+S)">${esc(tr("w_save"))}${mark(setupPrint() !== S.setupBase)}</button>
+    <button class="sv${inGame ? "" : " wide"}" data-a="saveGame" title="${esc(tr("w_save_game"))} (Ctrl+Shift+S)"${S.game ? "" : " disabled"}><span class="narrow">${esc(tr("w_save"))}</span><span class="wide">${esc(tr("w_save_game_short"))}</span>${mark(S.game && dirty())}</button>
     <button class="sq bare" data-a="cover" aria-label="${esc(tr("w_cover"))}" title="${esc(tr("w_cover"))}">${ICON.hide}</button>
     <button class="sq bare" data-a="menu" aria-label="${esc(tr("w_menu"))}" title="${esc(tr("w_menu"))}">${ICON.more}</button>`;
   $("nav").innerHTML = VIEWS.map(([v, , k]) => `<button data-a="go" data-v="${v}"${here(v)}>${ICON[v]}${esc(tr(k))}</button>`).join("");
@@ -61,10 +66,30 @@ export function render() {
 }
 
 const menuSheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_menu"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
-  <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="lobby">${esc(tr("lb_title"))}</button><button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
-  <div class="opts"><label><input type="checkbox" data-c="dark" id="m-dark"${S.dark ? " checked" : ""}>${esc(tr("w_dark"))}</label><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.side ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
+  <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="lobby">${esc(tr("lb_title"))}</button><button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="pictures">${esc(tr("w_pictures"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
+  <div class="opts"><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.side ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
+  <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_theme"))}</span><select data-c="theme" id="m-theme">${THEMES.map((t) => `<option value="${t}"${t === S.theme ? " selected" : ""}>${esc(tr("theme_" + t))}</option>`).join("")}</select></label>
   <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_language"))}</span><select data-c="lang" id="m-lang"><option value="1"${S.lang ? " selected" : ""}>Italiano</option><option value="0"${S.lang ? "" : " selected"}>English</option></select></label>
   ${installHtml()}<p class="hint">${esc(tr("w_about"))}</p></div>`;
+
+let picFor = null;                      // the card a picture is being chosen for; null = many, by their names
+const picturesSheet = () => {
+  const n = Object.keys(pictures).length;
+  return `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_pictures"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
+    <p>${esc(tr("w_pictures_info"))}</p><p class="hint">${esc(tr("w_pictures_where"))}</p><p>${esc(tr("w_pictures_n", { n }))}</p>
+    <button class="main" data-a="addPictures">${esc(tr("w_pictures_add"))}</button>${n ? `<button class="bad" data-a="dropPictures">${esc(tr("w_pictures_drop"))}</button>` : ""}</div>`;
+};
+async function addPictures(files) {
+  const lost = [];
+  for (const file of files) {
+    const ids = picFor ? [picFor] : cardsFor(file.name);
+    try { for (const id of ids) await setPicture(id, file); } catch (e) { console.error(e); ids.length = 0; }
+    if (!ids.length) lost.push(file.name);
+  }
+  render();
+  if (lost.length) await tell(`${tr(picFor ? "w_picture_bad" : "w_pictures_lost")}\n\n${lost.slice(0, 12).join("\n")}${lost.length > 12 ? "\n..." : ""}`);
+  else toast(tr("w_pictures_done"));
+}
 
 // ---------------------------------------------------------------- actions
 
@@ -119,6 +144,15 @@ const CLICK = {
     const s = S.game.s, n = Math.min(s.step, steps().length - 1) + Number(d.n);
     if (n >= steps().length) return nextPhase();
     if (n >= 0) { s.step = n; scrollTo(0, 0); render(); }
+  },
+  aim: (d) => {
+    const pick = pickFor(callNow().id), n = ACTIONS[callNow().id][1] === "curse" ? 2 : 1, i = pick.pids.indexOf(d.id);
+    pick.changed = true;
+    if (!d.id) pick.pids = ["", ""];
+    else if (i >= 0) pick.pids[i] = "";
+    else { const free = pick.pids.slice(0, n).indexOf(""); pick.pids[free < 0 ? n - 1 : free] = d.id; }
+    render();
+    document.querySelector(".aims ~ .res")?.scrollIntoView({ block: "nearest" });          // what to answer must be in sight
   },
   nobody: () => { const st = callNow(); S.game.pointToNobody(st.id, st.name); touched(); },
   applyCall: () => {
@@ -208,6 +242,15 @@ const CLICK = {
     if (await download(`Wherewolf ${today()}.json`, JSON.stringify({ wherewolf_saves: all }))) { S.lastExport = Date.now(); render(); }
   },
   import: () => $("file").click(),
+  pictures: () => { closeSheet(); openSheet(picturesSheet); },
+  addPictures: () => { picFor = null; $("pics").multiple = true; $("pics").click(); },
+  addPicture: (d) => { picFor = d.id; $("pics").multiple = false; $("pics").click(); },
+  dropPicture: async (d) => { await setPicture(d.id, null).catch(() => {}); render(); },
+  dropPictures: async () => {
+    if (!await ask(tr("w_pictures_drop_q"))) return;
+    for (const id of Object.keys(pictures)) await setPicture(id, null).catch(() => {});
+    render();
+  },
   findOpen: () => { S.ui.find.open = !S.ui.find.open; render(); },
   findGroup: (d) => {                     // any -> with -> without -> any
     const g = S.ui.find.groups;
@@ -245,7 +288,6 @@ const CHANGE = {
   onlyM: (_d, el) => { S.ui.mystic = el.checked; filterRoles(); }, onlyD: (_d, el) => { S.ui.dark = el.checked; filterRoles(); },
   monaco: (d, el) => { el.checked ? S.setup.monaco.add(d.id) : S.setup.monaco.delete(d.id); render(); },
   seatRole: (d, el) => { table()[d.n].role = el.value; render(); },
-  target: (d, el) => { pickFor(callNow().id).pids[d.n] = el.value; render(); },
   opt: (_d, el) => { pickFor(callNow().id).opt = el.checked; render(); },
   crimeWho: (_d, el) => { S.ui.crime.who = el.value; S.ui.crime.target = ""; render(); },
   crimeTarget: (_d, el) => { S.ui.crime.target = el.value; render(); },
@@ -268,7 +310,7 @@ const CHANGE = {
   },
   findPlayers: (_d, el) => { S.ui.find.players = Number(el.value); render(); }, findSort: (_d, el) => { S.sort = el.value; render(); },
   lobbySeat: (d, el) => { if (el.value) assignSeat(d.id, el.value); },
-  dark: (_d, el) => { S.dark = el.checked; render(); }, side: (_d, el) => { S.side = el.checked; render(); },
+  theme: (_d, el) => { S.theme = el.value; render(); }, side: (_d, el) => { S.side = el.checked; render(); },
   lang: (_d, el) => { S.lang = Number(el.value); render(); },
 };
 
@@ -322,6 +364,7 @@ document.addEventListener("submit", (e) => {
   const text = plain($("lognote").value);
   if (text) { change(() => {}, [text, text]); $("lognote")?.focus(); }
 });
+$("pics").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) addPictures(files); });
 $("file").addEventListener("change", async (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) await importFiles(files); });
 document.addEventListener("keydown", (e) => {
   if (!$("over").hidden) { if (e.key === "Escape" && $("over").onclick && !$("over").querySelector(".reveal")) $("over").click(); return; }
@@ -336,7 +379,12 @@ document.addEventListener("keydown", (e) => {
 
 {
   const prefs = store.get("prefs", null);
-  if (prefs) Object.assign(S, prefs);
+  if (prefs) {
+    const { dark, ...rest } = prefs;                       // older versions only had dark or light
+    Object.assign(S, rest);
+    if (!rest.theme && dark === false) S.theme = "light";
+    if (!THEMES.includes(S.theme)) S.theme = THEMES[0];
+  }
   clock.left = clock.total = S.talk;
   if (!prefs) S.lang = (navigator.language || "it").startsWith("it") ? 1 : 0;
   const last = store.get("current", null);
@@ -360,4 +408,5 @@ document.addEventListener("keydown", (e) => {
   render();
   resumeLobby();
   startOffline();
+  loadPictures().then(() => { if (Object.keys(pictures).length) render(); });
 }

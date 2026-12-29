@@ -10,7 +10,7 @@
 
 const FILES = [
   "./", "join.html", "style.css", "manifest.webmanifest",
-  "js/app.js", "js/archive.js", "js/data.js", "js/fresh.js", "js/guest.js", "js/install.js", "js/live.js", "js/lobby.js", "js/net.js", "js/papers.js", "js/pdf.js",
+  "js/app.js", "js/archive.js", "js/art.js", "js/data.js", "js/fresh.js", "js/guest.js", "js/install.js", "js/live.js", "js/lobby.js", "js/net.js", "js/papers.js", "js/pdf.js",
   "js/players.js", "js/rules.js", "js/saves.js", "js/setup.js", "js/state.js", "js/ui.js",
   "lib/peerjs.min.js", "lib/uqr.js",
   "data/calls.json", "data/factions.json", "data/glossary.json", "data/reminders.json", "data/roles.json", "data/texts.json",

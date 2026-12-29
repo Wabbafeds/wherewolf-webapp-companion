@@ -1,5 +1,6 @@
 // Seating the players and dealing the roles.
 
+import { emblem } from "./art.js";
 import { FACTIONS, ROLES } from "./data.js";
 import { Game, newPlayer, newState } from "./rules.js";
 import { byName, facName, L, monacoShown, playerRoles, possibleIds, roleName, S, selectedIds, tr } from "./state.js";
@@ -82,7 +83,7 @@ export function reveal(rows, single = false) {
       if (done) html = `<p class="who1">${esc(tr("reveal_done"))}</p><p class="txt">${esc(tr("reveal_done_info"))}</p><button class="main" data-r="on">${esc(tr("reveal_start"))}</button>`;
       else if (showing) {
         const [title, text] = roleCard(queue[0].role);
-        html = `<p class="who1">${esc(tr("reveal_you_are", { name }))}</p><p class="card1">${esc(title)}</p><p class="txt">${text}</p><button class="main" data-r="on">${esc(tr("reveal_hide"))}</button>`;
+        html = `<p class="who1">${esc(tr("reveal_you_are", { name }))}</p>${emblem(queue[0].role, "big")}<p class="card1">${esc(title)}</p><i class="orn"></i><p class="txt">${text}</p><button class="main" data-r="on">${esc(tr("reveal_hide"))}</button>`;
       } else html = `${single ? "" : `<p>${esc(tr("reveal_progress", { n: total - queue.length + 1, total }))}</p>`}<p class="who1">${esc(tr("reveal_call", { name }))}</p>
         <button class="main" data-r="on">${esc(tr("reveal_show"))}</button><div class="row">${queue.length > 1 ? `<button data-r="later">${esc(tr("reveal_later"))}</button>` : ""}
         <button data-r="stop">${esc(tr(single ? "reveal_close" : "btn_cancel"))}</button></div>`;
@@ -131,7 +132,7 @@ export function showMonk() {
     document.exitFullscreen?.().catch(() => {});
   };
   box.onclick = null;
-  box.innerHTML = `<div class="reveal"><p class="who1">${esc(tr("monk_title"))}</p>${monacoShown().map((r) => `<p class="card1">${esc(roleName(r))}</p>`).join("")}<button class="hold">${esc(tr("monk_hold"))}</button></div>`;
+  box.innerHTML = `<div class="reveal"><p class="who1">${esc(tr("monk_title"))}</p><i class="orn"></i>${monacoShown().map((r) => `<div class="shownrole">${emblem(r, "med")}<p class="card1">${esc(roleName(r))}</p></div>`).join("")}<button class="hold">${esc(tr("monk_hold"))}</button></div>`;
   const hold = box.querySelector(".hold"), stop = () => { clearTimeout(timer); hold.classList.remove("on"); };
   hold.onpointerdown = () => { stop(); hold.classList.add("on"); timer = setTimeout(end, HOLD); };
   hold.onpointerup = hold.onpointerleave = hold.onpointercancel = stop;

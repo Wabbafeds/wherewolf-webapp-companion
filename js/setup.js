@@ -1,8 +1,9 @@
 // The setup screen: choosing and excluding roles, and the lines that tell the players what is excluded.
 
+import { emblem, pictures } from "./art.js";
 import { allIds, D, FACTIONS, kind, NEVER_TOGETHER, ROLES, stepsFor } from "./data.js";
 import { byName, excludedRole, facName, factionOrder, L, monacoPool, monacoShown, playerRoles, possibleIds, roleName, S, selectedIds, tags, tr } from "./state.js";
-import { esc, toast } from "./ui.js";
+import { esc, ICON, toast } from "./ui.js";
 import { render } from "./app.js";
 
 function groupsOf(fid, rids) {
@@ -20,11 +21,14 @@ function groupsOf(fid, rids) {
 function roleRow(rid, special) {
   const r = ROLES[rid], on = S.setup.selected.has(rid), ex = S.setup.excluded.has(rid), open = S.ui.info.has(rid);
   return `<div class="rolebox" data-role="${rid}"><div class="role${ex ? " off" : ""}">
-    <label class="pick${S.setup.random.has(rid) ? " rand" : ""}"><input type="checkbox" id="r-${rid}" data-c="pick" data-id="${rid}"${on ? " checked" : ""}><span>${esc(roleName(rid))}${tags(r)}</span></label>
+    <label class="pick${S.setup.random.has(rid) ? " rand" : ""}"><input type="checkbox" id="r-${rid}" data-c="pick" data-id="${rid}"${on ? " checked" : ""}>${emblem(rid)}<span>${esc(roleName(rid))}${tags(r)}</span></label>
     <button class="sq bare soft" data-a="info" data-id="${rid}" aria-expanded="${open}" aria-label="${esc(tr("w_what"))}: ${esc(roleName(rid))}">?</button>
-    ${special ? "" : `<label class="ex"><input type="checkbox" id="x-${rid}" data-c="exclude" data-id="${rid}"${ex ? " checked" : ""}>${esc(tr("exclude_role_label"))}</label>`}
-  </div>${open ? `<p class="about">${esc(L(r.description))}</p>` : ""}${rid === "monaco" && on ? monkBox() : ""}</div>`;
+    ${special ? "" : `<label class="ex" title="${esc(tr("exclude_role_label"))}"><input type="checkbox" id="x-${rid}" data-c="exclude" data-id="${rid}"${ex ? " checked" : ""} aria-label="${esc(tr("exclude_role_label"))}: ${esc(roleName(rid))}">${ICON.ban}</label>`}
+  </div>${open ? aboutCard(rid) : ""}${rid === "monaco" && on ? monkBox() : ""}</div>`;
 }
+/** What a card does, with its picture if the Moderator has added one. */
+const aboutCard = (rid) => `<div class="about">${pictures[rid] ? `<img class="pic" src="${pictures[rid]}" alt="${esc(roleName(rid))}">` : ""}<p>${esc(L(ROLES[rid].description))}</p>
+  <div class="row"><button class="small bare soft" data-a="addPicture" data-id="${rid}">${esc(tr(pictures[rid] ? "w_picture_change" : "w_picture_add"))}</button>${pictures[rid] ? `<button class="small bare soft" data-a="dropPicture" data-id="${rid}">${esc(tr("w_picture_drop"))}</button>` : ""}</div></div>`;
 /** Right under the Monk: the roles he will be shown. */
 function monkBox() {
   const shown = monacoShown();
@@ -40,7 +44,7 @@ function sectionBox(key, title, rids, off, extra, inside) {
   const special = !(key in FACTIONS);         // Spirits and Talismans: those not chosen are excluded without having to say so
   const line = off ? tr("w_excluded") : special ? !mine.length ? tr("w_special_none") : closed ? names : tr(mine.length < rids.length ? "w_special_some" : "w_in_game", { n: mine.length, total: rids.length }) : closed ? names : mine.length ? tr("w_in_game", { n: mine.length, total: rids.length }) : tr("w_none_in");
   return `<section class="fac${closed ? " closed" : ""}${off ? " gone" : ""}" data-fac="${key}"><div class="head"><button class="fold" id="fold-${key}" data-a="fold" data-id="${key}" aria-expanded="${!closed}"${off ? " disabled" : ""}>
-    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${special ? "" : `<button class="sq bare soft" id="w-${key}" data-a="info" data-id="${key}" aria-expanded="${S.ui.info.has(key)}" aria-label="${esc(tr("w_how_wins"))}: ${esc(title)}">?</button>`}${extra}</div>${!special && S.ui.info.has(key) ? winInfo(key) : ""}<div class="inside">${inside}</div></section>`;
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>${emblem(key)}<span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${special ? "" : `<button class="sq bare soft" id="w-${key}" data-a="info" data-id="${key}" aria-expanded="${S.ui.info.has(key)}" aria-label="${esc(tr("w_how_wins"))}: ${esc(title)}">?</button>`}${extra}</div>${!special && S.ui.info.has(key) ? winInfo(key) : ""}<div class="inside">${inside}</div></section>`;
 }
 
 /** How a Faction wins, with those of its roles that win in their own way. */
@@ -54,9 +58,9 @@ export function setupView() {
   const p = S.setup, fids = factionOrder(allIds.filter((r) => kind(r) === "role").map((r) => ROLES[r].faction));
   const factions = fids.map((fid) => {
     const rids = allIds.filter((r) => kind(r) === "role" && ROLES[r].faction === fid), off = p.factions.has(fid);
-    const exclude = `<label class="ex"><input type="checkbox" id="f-${fid}" data-c="faction" data-id="${fid}"${off ? " checked" : ""}>${esc(tr("exclude_role_label"))}</label>`;
+    const exclude = `<label class="ex"><input type="checkbox" id="f-${fid}" data-c="faction" data-id="${fid}"${off ? " checked" : ""}>${ICON.ban}${esc(tr("exclude_role_label"))}</label>`;
     return sectionBox(fid, facName(fid), rids, off, exclude, off ? "" : groupsOf(fid, rids).map((g) => `<div class="block">${g.title ? `<div class="grp"><i>${esc(g.title)}</i>${g.roles.length > 1
-      ? `<label class="ex"><input type="checkbox" data-c="group" id="g-${g.roles[0]}" data-id="${g.roles.join(" ")}"${g.roles.every((r) => p.excluded.has(r)) ? " checked" : ""}>${esc(tr("exclude_group_label"))}</label>` : ""}</div>` : ""}
+      ? `<label class="ex"><input type="checkbox" data-c="group" id="g-${g.roles[0]}" data-id="${g.roles.join(" ")}"${g.roles.every((r) => p.excluded.has(r)) ? " checked" : ""}>${ICON.ban}${esc(tr("exclude_group_label"))}</label>` : ""}</div>` : ""}
       ${g.roles.map((r) => roleRow(r)).join("")}${g.roles.some((r) => ROLES[r].group && p.selected.has(r)) ? `<label class="tell"><input type="checkbox" id="tell" data-c="tell"${p.tell ? " checked" : ""}><span>${esc(tr("w_tell"))}<small>${esc(tr(p.tell ? "w_tell_yes" : "w_tell_no"))}</small></span></label>` : ""}</div>`).join(""));
   }).join("");
   const special = [["spirit", "spirits_section"], ["talisman", "talismans_section"]].map(([k, title]) => {
@@ -70,7 +74,6 @@ export function setupView() {
   }).join("");
   const start = `<button class="main" style="width:100%;min-height:52px" data-a="toLive">${esc(tr(S.game ? "view_live" : "w_start"))} (${mine.length})</button>`;
   return `<div class="setup"><div class="left">
-    <label><span class="soft">${esc(tr("w_name"))}</span><input id="name" data-i="name" maxlength="80" value="${esc(p.name)}" placeholder="${esc(tr("w_untitled"))}" autocomplete="off" enterkeyhint="done"></label>
     <div class="bar"><input id="q" type="search" data-i="q" placeholder="${esc(tr("roles_search_placeholder"))}" aria-label="${esc(tr("roles_search_placeholder"))}" value="${esc(S.ui.q)}">
       <div class="chips"><label><input type="checkbox" id="only-m" data-c="onlyM"${S.ui.mystic ? " checked" : ""}>${esc(tr("filter_mystical_label"))}</label>
       <label><input type="checkbox" id="only-d" data-c="onlyD"${S.ui.dark ? " checked" : ""}>${esc(tr("filter_dark_aura_label"))}</label></div></div>
