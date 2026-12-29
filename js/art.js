@@ -3,7 +3,7 @@
 // hand, and then they stay in this browser. They are never saved with a game. With
 // the lobby open the players' phones receive small copies, forgotten on leaving.
 
-import { FACTIONS, ROLES } from "./data.js";
+import { ROLES } from "./data.js";
 
 const c = (x, y, r, full = "") => `<circle cx="${x}" cy="${y}" r="${r}"${full && ' fill="currentColor"'}/>`, eyes = c(9.5, 12, .9, 1) + c(14.5, 12, .9, 1);
 const p = (d) => `<path d="${d}"/>`;
@@ -83,12 +83,12 @@ export const drawn = Object.keys(GLYPHS);
 export const pictures = {};             // id of the card -> address of the picture added for it
 export const stamps = {};               // id of the card -> a number that changes with its picture
 
-/** The symbol of a card or faction, or its picture. Purely decorative: the name is always beside it. */
-export function emblem(id, cls = "") {
-  const key = id in FACTIONS || id === "spirit" || id === "talisman" ? FACTION[id] : id;
-  const shadow = SHADOW.includes(id in FACTIONS ? id : ROLES[id]?.faction);
-  return `<span class="emb ${cls}${shadow ? " sh" : ""}" aria-hidden="true">${pictures[id] ? `<img src="${pictures[id]}" alt="">` : `<svg viewBox="0 0 24 24">${GLYPHS[key] || GLYPHS.viaggiatore}</svg>`}</span>`;
-}
+/** The symbol of a card, or its picture. Purely decorative: the name is always beside it. */
+const drawing = (inside, cls, shadow) => `<span class="emb ${cls}${shadow ? " sh" : ""}" aria-hidden="true">${inside}</span>`;
+const glyph = (key) => `<svg viewBox="0 0 24 24">${GLYPHS[key] || GLYPHS.viaggiatore}</svg>`;
+export const emblem = (id, cls = "") => drawing(pictures[id] ? `<img src="${pictures[id]}" alt="">` : glyph(id), cls, SHADOW.includes(ROLES[id]?.faction));
+/** A whole faction (or the Spirits, or the Talismans) always has its symbol, even when its only role has a picture. */
+export const factionEmblem = (id) => drawing(glyph(FACTION[id]), "", SHADOW.includes(id));
 
 /** The landscape behind the number of the night or of the day: woods under the moon, or roofs against the sun. */
 export const scene = (day) => {
@@ -117,29 +117,35 @@ async function box(mode) {
 export const folder = {};               // id of the card -> { url, stamp }
 export const byHand = {};               // id of the card -> true
 const away = new Set();                 // cards that keep their symbol although the folder has a picture
-export const takenAway = () => [...away].filter((id) => folder[id]);
+export const takenAway = () => [...away].filter((id) => folder[id] || pictures[LIKE[id]]);
+const LIKE = { lupo: "lupo_del_branco" };              // without a picture of its own, it uses the one of the other
 const show = (id, kept) => {
-  if (pictures[id]?.startsWith("blob:")) URL.revokeObjectURL(pictures[id]);
+  if (byHand[id]) URL.revokeObjectURL(pictures[id]);
   for (const x of [pictures, stamps, byHand]) delete x[id];
   if (kept === false) away.add(id); else away.delete(id);
   if (kept) { pictures[id] = URL.createObjectURL(kept); stamps[id] = kept.size; byHand[id] = true; }
   else if (kept !== false && folder[id]) { pictures[id] = folder[id].url; stamps[id] = folder[id].stamp; }
+  for (const [one, other] of Object.entries(LIKE)) {
+    if (byHand[one] || folder[one]) continue;
+    if (pictures[other] && !away.has(one)) { pictures[one] = pictures[other]; stamps[one] = stamps[other]; } else { delete pictures[one]; delete stamps[one]; }
+  }
 };
 
-/** The folder is read from the list of its files that servers such as `python3 -m http.server` give. Without a folder, or without a list, nothing happens. */
+/**
+ * What is in the folder: as the server lists it, if it does (`python3 -m http.server`),
+ * or else as written in pictures/list.txt, one name on each line (GitHub Pages lists nothing).
+ */
 async function readFolder() {
-  try {
-    const place = new URL("../pictures/", import.meta.url), answer = await fetch(place);
-    if (!answer.ok) return;
-    const list = new DOMParser().parseFromString(await answer.text(), "text/html");
-    for (const a of list.querySelectorAll("a[href]")) {
-      const url = new URL(a.getAttribute("href"), place), name = decodeURIComponent(url.pathname.split("/").pop());
-      if (!url.href.startsWith(place.href) || !PICTURE.test(name)) continue;
-      const stamp = [...name].reduce((sum, x) => (sum * 31 + x.codePointAt(0)) % 1e9, 7);
-      for (const id of cardsFor(name)) folder[id] = { url: url.href, stamp };
-    }
-    for (const id of Object.keys(folder)) show(id);
-  } catch { /* no connection */ }
+  const place = new URL("../pictures/", import.meta.url);
+  const read = async (path) => { try { const answer = await fetch(new URL(path, place)); return answer.ok ? await answer.text() : ""; } catch { return ""; } };
+  const listed = [...new DOMParser().parseFromString(await read("./"), "text/html").querySelectorAll("a[href]")].map((a) => new URL(a.getAttribute("href"), place)).filter((url) => url.href.startsWith(place.href));
+  let names = listed.map((url) => decodeURIComponent(url.pathname.split("/").pop())).filter((name) => PICTURE.test(name));
+  if (!names.length) names = (await read("list.txt")).split("\n").map((name) => name.trim()).filter((name) => PICTURE.test(name));
+  for (const name of names) {
+    const stamp = [...name].reduce((sum, x) => (sum * 31 + x.codePointAt(0)) % 1e9, 7);
+    for (const id of cardsFor(name)) folder[id] = { url: new URL(encodeURIComponent(name), place).href, stamp };
+  }
+  for (const id of Object.keys(folder)) show(id);
 }
 
 export async function loadPictures() {
@@ -169,7 +175,7 @@ export async function smallCopy(id) {
 }
 /** Add a picture by hand; with null go back to what there was before it, with false to the symbol. */
 export async function setPicture(id, file) {
-  let blob = file === false && folder[id] ? false : null;
+  let blob = file === false && (folder[id] || LIKE[id]) ? false : null;
   if (file) blob = await new Promise((done, no) => { shrink(file, SIZE).then((canvas) => canvas.toBlob(done, "image/jpeg", .85), no); });
   const cards = await box("readwrite");
   await wait(blob === null ? cards.delete(id) : cards.put(blob, id));

@@ -29,7 +29,13 @@ Dopo la prima apertura funziona anche senza internet. Quando c'è una versione n
 
 Dal menu si sceglie il tema: nero e rosso, viola scuro o chiaro. Ogni ruolo ha un simbolo disegnato per questa app; con **Menu → Immagini dei ruoli** ognuno può sostituirli con immagini proprie, per esempio le foto delle sue carte. Restano su quel dispositivo; con la lobby aperta le vedono anche i giocatori, sul proprio telefono.
 
-Quando l'app è avviata dal proprio computer (`python3 -m http.server`), le immagini nella cartella `pictures/` vengono usate da sole: basta che ogni file abbia il nome del ruolo, come `Veggente.jpg`. Quelle aggiunte dal menu hanno la precedenza. La cartella è esclusa da Git, perché ciò che si pubblica è visibile a tutti: metterci solo immagini che si ha il diritto di diffondere, se si decide di includerla.
+Le immagini predefinite stanno nella cartella `pictures/`: ogni file ha il nome del ruolo, come `Veggente.jpg`. Dopo averne aggiunte, tolte o rinominate, aggiorna l'elenco, che serve al sito pubblicato e all'uso senza internet:
+
+```sh
+command ls pictures > pictures/list.txt
+```
+
+Chi manca nella cartella tiene il simbolo; quelle aggiunte dal menu hanno la precedenza.
 
 ## Lobby
 
@@ -51,7 +57,7 @@ HTML, CSS e JavaScript senza passaggi di compilazione: i file del repository son
 | `js/rules.js` | le regole della partita, indipendenti dalla pagina |
 | `join.html`, `js/guest.js` | la pagina dei giocatori |
 | `js/art.js` | simboli dei ruoli, sfondi e immagini aggiunte a mano |
-| `pictures/` | immagini dei ruoli, solo su questo computer |
+| `pictures/` | immagini predefinite dei ruoli ed elenco `list.txt` |
 | `js/lobby.js`, `js/net.js` | la lobby dal lato del Moderatore; in `net.js` si può indicare un proprio server |
 | `lib/` | PeerJS e uqr (licenza MIT) |
 | `js/` (il resto) | schermate, salvataggi, installazione |

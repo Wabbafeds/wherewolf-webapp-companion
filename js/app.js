@@ -5,7 +5,7 @@ import { ACTIONS, newPlayer } from "./rules.js";
 import { dirty, emptySetup, fingerprint, L, playerRoles, readDoc, S, setupName, setupPrint, tr } from "./state.js";
 import { autosave, download, fileName, importFiles, keep, library, mayLeave, openEntry, saved, saveGame, saveSetup, store, today } from "./saves.js";
 import { $, ask, askMany, closeSheet, cover, dialog, esc, ICON, openSheet, plain, sheet, stayAwake, tell, toast } from "./ui.js";
-import { exclude, excludedSheet, fillAtRandom, filterRoles, setupChanged, setupView, shuffle } from "./setup.js";
+import { exclude, excludedSheet, fillAtRandom, filterRoles, pictureSheet, setupChanged, setupView, shuffle } from "./setup.js";
 import { dealInSecret, reveal, seats, showMonk, startGame, table } from "./players.js";
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, toggleVoter, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
@@ -248,6 +248,7 @@ const CLICK = {
   },
   import: () => $("file").click(),
   pictures: () => { closeSheet(); openSheet(picturesSheet); },
+  picture: (d) => openSheet(() => pictureSheet(d.id)),
   addPictures: () => { picFor = null; $("pics").multiple = true; $("pics").click(); },
   addPicture: (d) => { picFor = d.id; $("pics").multiple = false; $("pics").click(); },
   dropPicture: async (d) => { await setPicture(d.id, byHand[d.id] ? null : false).catch(() => {}); render(); },

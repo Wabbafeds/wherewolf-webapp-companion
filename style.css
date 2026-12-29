@@ -144,10 +144,16 @@ details.tell{display:block}
 details.tell .opts{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 details.tell .opts label{font-size:15px}
 .tell small{display:block;font-size:14px;color:var(--soft)}
-.about{margin:0 0 8px 32px;font-size:15px;color:var(--soft);display:grid;gap:8px}
-.about .pic{max-width:min(100%,260px);border-radius:10px}
-.about .row button{padding-inline:0 14px}
-.about.wins{margin:0 0 10px 30px}
+.about{margin:2px 0 12px;font-size:15px;color:var(--soft);display:flex;gap:14px;align-items:flex-start}
+.about>p{flex:1}
+.about .pic{position:relative;flex:none}
+.about .pic>img{display:block;width:clamp(104px,30vw,150px);border-radius:10px}
+.about .pic button{position:absolute;right:-6px;bottom:-6px;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.about .pic svg{width:15px;height:15px}
+.about .pic button svg{box-sizing:content-box;padding:6px;border-radius:50%;background:#000a;color:#fff;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;opacity:.75}
+.about .pic button:hover svg,.about .pic button:focus-visible svg{opacity:1}
+.about .pic .emb.mid{width:84px;height:84px}.about .pic .emb.mid svg{width:44px;height:44px}
+.about.wins{display:block;margin:0 0 10px 30px}
 .about.wins p{margin-top:4px}
 .go{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .go{margin-top:14px}

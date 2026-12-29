@@ -1,6 +1,6 @@
 // The setup screen: choosing and excluding roles, and the lines that tell the players what is excluded.
 
-import { emblem, pictures, takenAway } from "./art.js";
+import { emblem, factionEmblem, pictures, takenAway } from "./art.js";
 import { allIds, D, FACTIONS, kind, NEVER_TOGETHER, ROLES, stepsFor } from "./data.js";
 import { byName, excludedRole, facName, factionOrder, L, monacoPool, monacoShown, playerRoles, possibleIds, roleName, S, selectedIds, tags, tr } from "./state.js";
 import { esc, ICON, toast } from "./ui.js";
@@ -26,9 +26,11 @@ function roleRow(rid, special) {
     ${special ? "" : `<label class="ex" title="${esc(tr("exclude_role_label"))}"><input type="checkbox" id="x-${rid}" data-c="exclude" data-id="${rid}"${ex ? " checked" : ""} aria-label="${esc(tr("exclude_role_label"))}: ${esc(roleName(rid))}">${ICON.ban}</label>`}
   </div>${open ? aboutCard(rid) : ""}${rid === "monaco" && on ? monkBox() : ""}</div>`;
 }
-/** What a card does, with its picture if the Moderator has added one. */
-const aboutCard = (rid) => `<div class="about">${pictures[rid] ? `<img class="pic" src="${pictures[rid]}" alt="${esc(roleName(rid))}">` : ""}<p>${esc(L(ROLES[rid].description))}</p>
-  <div class="row"><button class="small bare soft" data-a="addPicture" data-id="${rid}">${esc(tr(pictures[rid] ? "w_picture_change" : "w_picture_add"))}</button>${pictures[rid] ? `<button class="small bare soft" data-a="dropPicture" data-id="${rid}">${esc(tr("w_picture_drop"))}</button>` : takenAway().includes(rid) ? `<button class="small bare soft" data-a="backPicture" data-id="${rid}">${esc(tr("w_picture_back"))}</button>` : ""}</div></div>`;
+/** What a card does, beside its picture or symbol. The pencil on it opens what can be done with the picture. */
+const aboutCard = (rid) => `<div class="about"><div class="pic">${pictures[rid] ? `<img src="${pictures[rid]}" alt="">` : emblem(rid, "mid")}<button data-a="picture" data-id="${rid}" aria-label="${esc(tr("w_picture_edit"))}: ${esc(roleName(rid))}" title="${esc(tr("w_picture_edit"))}">${ICON.edit}</button></div><p>${esc(L(ROLES[rid].description))}</p></div>`;
+export const pictureSheet = (rid) => `<div class="stack"><div class="row">${emblem(rid, "mid")}<h2 class="grow">${esc(roleName(rid))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
+  <button class="main" data-a="addPicture" data-id="${rid}">${esc(tr(pictures[rid] ? "w_picture_change" : "w_picture_add"))}</button>${pictures[rid] ? `<button data-a="dropPicture" data-id="${rid}">${esc(tr("w_picture_drop"))}</button>` : takenAway().includes(rid) ? `<button data-a="backPicture" data-id="${rid}">${esc(tr("w_picture_back"))}</button>` : ""}
+  <p class="hint">${esc(tr("w_picture_here"))}</p></div>`;
 /** Right under the Monk: the roles he will be shown. */
 function monkBox() {
   const shown = monacoShown();
@@ -44,7 +46,7 @@ function sectionBox(key, title, rids, off, extra, inside) {
   const special = !(key in FACTIONS);         // Spirits and Talismans: those not chosen are excluded without having to say so
   const line = off ? tr("w_excluded") : special ? !mine.length ? tr("w_special_none") : closed ? names : tr(mine.length < rids.length ? "w_special_some" : "w_in_game", { n: mine.length, total: rids.length }) : closed ? names : mine.length ? tr("w_in_game", { n: mine.length, total: rids.length }) : tr("w_none_in");
   return `<section class="fac${closed ? " closed" : ""}${off ? " gone" : ""}" data-fac="${key}"><div class="head"><button class="fold" id="fold-${key}" data-a="fold" data-id="${key}" aria-expanded="${!closed}"${off ? " disabled" : ""}>
-    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>${emblem(key)}<span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${special ? "" : `<button class="sq bare soft" id="w-${key}" data-a="info" data-id="${key}" aria-expanded="${S.ui.info.has(key)}" aria-label="${esc(tr("w_how_wins"))}: ${esc(title)}">?</button>`}${extra}</div>${!special && S.ui.info.has(key) ? winInfo(key) : ""}<div class="inside">${inside}</div></section>`;
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>${factionEmblem(key)}<span><b>${esc(title)}</b><small class="${mine.length && !off ? "has" : ""}">${esc(line)}</small></span></button>${special ? "" : `<button class="sq bare soft" id="w-${key}" data-a="info" data-id="f:${key}" aria-expanded="${S.ui.info.has(`f:${key}`)}" aria-label="${esc(tr("w_how_wins"))}: ${esc(title)}">?</button>`}${extra}</div>${!special && S.ui.info.has(`f:${key}`) ? winInfo(key) : ""}<div class="inside">${inside}</div></section>`;
 }
 
 /** How a Faction wins, with those of its roles that win in their own way. */

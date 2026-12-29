@@ -6,7 +6,8 @@
 // the next time the app is opened or reloaded.
 //
 // So publishing a change needs nothing here, unless a file is added, renamed
-// or removed: then update this list (the tests check it).
+// or removed: then update this list (the tests check it). The pictures of the
+// roles are not here: they are taken from pictures/list.txt.
 
 const FILES = [
   "./", "join.html", "style.css", "manifest.webmanifest",
@@ -24,11 +25,23 @@ const DONE = new URL("complete", scope).href;             // saved last: without
 const whole = (name) => caches.match(DONE, { cacheName: name });
 
 /** Every file as it is online now, as [address, type, content]. */
-const download = () => Promise.all(urls.map(async (url) => {
+const download = async () => [...await Promise.all(urls.map(async (url) => {
   const answer = await fetch(url, { cache: "no-cache" });
   if (!answer.ok || answer.redirected) throw new Error(`${url}: ${answer.status}`);
   return [url, answer.headers.get("Content-Type") || "", await answer.arrayBuffer()];
-}));
+})), ...await pictures()];
+
+/** The pictures named in pictures/list.txt, with the list. One that is missing does not stop the others. */
+async function pictures() {
+  const get = async (path) => {
+    const url = new URL(`pictures/${encodeURIComponent(path)}`, scope).href, answer = await fetch(url, { cache: "no-cache" });
+    return answer.ok ? [url, answer.headers.get("Content-Type") || "", await answer.arrayBuffer()] : null;
+  };
+  const list = await get("list.txt");
+  if (!list) return [];
+  const names = new Set(new TextDecoder().decode(list[2]).split("\n").map((x) => x.trim()).filter((x) => /\.(jpe?g|png|webp|avif|gif)$/i.test(x)));
+  return [list, ...(await Promise.all([...names].map(get))).filter(Boolean)];
+}
 
 async function save(name, files) {
   await caches.delete(name);

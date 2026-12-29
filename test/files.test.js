@@ -27,6 +27,11 @@ test("every text used by the app exists, in both languages", () => {
   for (const mark of Object.keys(rules.MARKS)) assert.ok(`mark_${mark}` in texts, mark);
 });
 
+test("pictures/list.txt names the pictures that are there", () => {
+  const names = (list) => list.filter((x) => /\.(jpe?g|png|webp|avif|gif)$/i.test(x)).sort();
+  assert.deepEqual(names(text("pictures/list.txt").split("\n").map((x) => x.trim())), names(readdirSync(new URL("pictures/", root))), "run: command ls pictures > pictures/list.txt");
+});
+
 test("every card has its symbol", () => {
   const art = text("js/art.js");
   for (const rid of Object.keys(roles)) assert.match(art, new RegExp(`\\b${rid}: `), rid);
