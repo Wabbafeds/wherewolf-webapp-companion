@@ -1,6 +1,7 @@
 // The drawings: a symbol for each card, made for this app, and the pictures the
-// Moderator adds by hand. Those stay in this browser: they are never published,
-// saved with a game or sent to the players' phones.
+// Moderator adds by hand. Those stay in this browser: they are never published
+// or saved with a game. With the lobby open, the phones
+// of the players receive small copies, and forget them when they leave.
 
 import { FACTIONS, ROLES } from "./data.js";
 
@@ -70,6 +71,7 @@ const GLYPHS = {
   presenza: c(12, 12, 2.5) + p("M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12M12 2.500a9.500 9.500 0 0 1 9.500 9.500M12 21.500A9.500 9.500 0 0 1 2.500 12"),
   spettro: p("M7 21.500L16 4Q8 1 3 8.500q7-3 11.200-1M9 13.500l3.500 1.800"),
   pace: p("M6 21V10a6 6 0 0 1 12 0v11M4 21h16M12 8.500v6M9.800 10.800h4.400"),
+  contadino: FORK,                      // a Peasant who does not know which
   night: p("M14.500 3a9 9 0 1 0 6.500 12.500A8.500 8.500 0 0 1 14.500 3z"),
 };
 /** The symbol standing for a whole faction. */
@@ -79,6 +81,7 @@ const SHADOW = ["lupi_mannari", "lupo_solitario", "vampiro", "nosferatu", "negro
 
 export const drawn = Object.keys(GLYPHS);
 export const pictures = {};             // id of the card -> address of the picture added for it
+export const stamps = {};               // id of the card -> a number that changes with its picture
 
 /** The symbol of a card or faction, or its picture. Purely decorative: the name is always beside it. */
 export function emblem(id, cls = "") {
@@ -98,7 +101,7 @@ export const scene = (day) => {
 
 // ------------------------------------------------- pictures added by hand
 
-const SIZE = 720;
+const SIZE = 720, SMALL = 340;           // the longest side: here, and on the players' phones
 let db = null;
 const wait = (ask) => new Promise((resolve, reject) => { ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); });
 async function box(mode) {
@@ -111,7 +114,7 @@ async function box(mode) {
 }
 const show = (id, blob) => {
   if (pictures[id]) URL.revokeObjectURL(pictures[id]);
-  if (blob) pictures[id] = URL.createObjectURL(blob); else delete pictures[id];
+  if (blob) { pictures[id] = URL.createObjectURL(blob); stamps[id] = blob.size; } else { delete pictures[id]; delete stamps[id]; }
 };
 
 export async function loadPictures() {
@@ -120,15 +123,27 @@ export async function loadPictures() {
     ids.forEach((id, i) => { if (id in ROLES) show(id, blobs[i]); });
   } catch { /* this browser keeps nothing: only the symbols */ }
 }
+async function shrink(file, size) {
+  const image = await createImageBitmap(file), k = Math.min(1, size / Math.max(image.width, image.height)), canvas = document.createElement("canvas");
+  canvas.width = Math.round(image.width * k);
+  canvas.height = Math.round(image.height * k);
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+const copies = {};
+/** A small copy of a picture, as text, for the players' phones; empty if it cannot be made. */
+export async function smallCopy(id) {
+  const stamp = stamps[id];
+  if (copies[id]?.stamp !== stamp) {
+    let data = "";
+    try { data = (await shrink(await (await fetch(pictures[id])).blob(), SMALL)).toDataURL("image/jpeg", .75); } catch { /* taken away meanwhile */ }
+    copies[id] = { stamp, data };
+  }
+  return copies[id].data;
+}
 export async function setPicture(id, file) {
   let blob = null;
-  if (file) {
-    const image = await createImageBitmap(file), k = Math.min(1, SIZE / Math.max(image.width, image.height)), canvas = document.createElement("canvas");
-    canvas.width = Math.round(image.width * k);
-    canvas.height = Math.round(image.height * k);
-    canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-    blob = await new Promise((done) => { canvas.toBlob(done, "image/jpeg", .85); });
-  }
+  if (file) blob = await new Promise((done, no) => { shrink(file, SIZE).then((canvas) => canvas.toBlob(done, "image/jpeg", .85), no); });
   const cards = await box("readwrite");
   await wait(blob ? cards.put(blob, id) : cards.delete(id));
   show(id, blob);

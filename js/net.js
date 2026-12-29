@@ -10,7 +10,7 @@
  */
 export const SERVER = globalThis.LOBBY_SERVER ?? {};
 
-export const VERSION = 8;               // of the messages: both sides must have the same
+export const VERSION = 9;               // of the messages: both sides must have the same
 export const PREFIX = "wherewolf-";     // the public server is shared with other apps
 
 const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";        // none that can be mistaken for another

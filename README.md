@@ -27,7 +27,7 @@ Dopo la prima apertura funziona anche senza internet. Quando c'è una versione n
 
 ## Aspetto e immagini
 
-Dal menu si sceglie il tema: nero e rosso, viola scuro o chiaro. Ogni ruolo ha un simbolo disegnato per questa app; con **Menu → Immagini dei ruoli** ognuno può sostituirli con immagini proprie, per esempio le foto delle sue carte. Restano solo su quel dispositivo.
+Dal menu si sceglie il tema: nero e rosso, viola scuro o chiaro. Ogni ruolo ha un simbolo disegnato per questa app; con **Menu → Immagini dei ruoli** ognuno può sostituirli con immagini proprie, per esempio le foto delle sue carte. Restano su quel dispositivo; con la lobby aperta le vedono anche i giocatori, sul proprio telefono.
 
 ## Lobby
 

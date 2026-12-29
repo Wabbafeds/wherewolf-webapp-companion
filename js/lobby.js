@@ -5,7 +5,8 @@
 // and always in full, so coming back after a disconnection needs nothing more
 // than saying one's name. Members and players are matched by name.
 
-import { kind, ROLES } from "./data.js";
+import { smallCopy, stamps } from "./art.js";
+import { allIds, kind, ROLES } from "./data.js";
 import { ALIVE, NIGHT, OUT, PEACE } from "./rules.js";
 import { roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
@@ -110,7 +111,9 @@ function receive(conn, msg) {
   const back = !online(m);
   m.seen = Date.now();
   if (msg.t === "ping") send(conn, { t: "pong" });
-  else if (msg.t === "vote") return takeVote(m, msg);
+  else if (msg.t === "want") {
+    if (playerOf(m) && shownTo().includes(msg.id)) smallCopy(msg.id).then((data) => send(conn, { t: "art", id: msg.id, stamp: stamps[msg.id], data }));
+  } else if (msg.t === "vote") return takeVote(m, msg);
   else if (msg.t === "draw") {
     const p = playerOf(m);
     if (!p || !knownOut(p) || !S.game.mustDraw(p)) return;
@@ -312,6 +315,12 @@ function ballots(poll) {
 
 // ----------------------------------------------------- what each phone gets
 
+/** The cards whose pictures every player may ask for: all those that may be in the game, so that they give nothing away. */
+const shownTo = () => {
+  const s = S.game.s, spirits = s.selected.some((r) => kind(r) === "spirit");
+  return allIds.filter((r) => stamps[r] && (kind(r) === "spirit" ? spirits : kind(r) === "role" ? s.possible.includes(r) : s.selected.includes(r)));
+};
+
 function stateFor(m) {
   const base = { t: "state", v: VERSION, name: m.name };
   if (m.waiting) return { ...base, stage: "waiting" };
@@ -334,6 +343,7 @@ function stateFor(m) {
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
       talismans: s.selected.filter((r) => kind(r) === "talisman") },
   };
+  state.pics = shownTo().map((r) => [r, stamps[r]]);
   state.people = s.players.map((x) => [x.name, knownOut(x)]);
   state.news = told()?.lines || [];
   if (poll?.open && poll.to.includes(p.pid)) {

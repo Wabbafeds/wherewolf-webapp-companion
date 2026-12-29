@@ -2,7 +2,7 @@
 // It keeps nothing of the game: it shows the last thing the Moderator's phone
 // said, and if the connection is lost it looks for that phone again by itself.
 
-import { emblem } from "./art.js";
+import { emblem, pictures } from "./art.js";
 import { D, FACTIONS, ROLES } from "./data.js";
 import { cleanCode, listen, loadPeer, PREFIX, random, send, SERVER, simple, VERSION } from "./net.js";
 
@@ -12,7 +12,7 @@ const remember = () => { try { localStorage.setItem(PLACE, JSON.stringify(me)); 
 
 const linked = cleanCode(location.hash.slice(1)), last = recall();
 const me = { code: linked || last.code || "", name: last.name || "", token: last.token || "", lang: last.lang ?? ((navigator.language || "it").startsWith("it") ? 1 : 0),
-  inside: Boolean(last.inside && last.name && (!linked || linked === last.code)) };
+  symbols: Boolean(last.symbols), inside: Boolean(last.inside && last.name && (!linked || linked === last.code)) };
 
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const L = (pair) => pair?.[me.lang] ?? "";
@@ -72,13 +72,43 @@ function stop(why) {
   me.inside = false;
   remember();
   setTimeout(hangUp, 300);
+  forgetPictures();
   Object.assign(ui, { view: "stop", why, live: false });
   state = null;
   draw();
 }
 
+// The pictures the Moderator has added: asked for one at a time, one's own role first
+const got = {};                         // id of the card -> { stamp, data }
+let asking = null, late = null;
+const same = (data) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data);
+function askPicture() {
+  if (!ui.live || me.symbols || !state?.pics || (asking && Date.now() - asking.at < 8000)) return;
+  if (asking) { asking.stuck[asking.id] = (asking.stuck[asking.id] || 0) + 1; }
+  const stuck = asking?.stuck || {}, mine = [state.card?.role, state.card?.spirit], missing = state.pics.filter(([id, stamp]) => got[id]?.stamp !== stamp && !(stuck[id] > 2)).map(([id]) => id);
+  const id = missing.find((x) => mine.includes(x)) || missing[0];
+  asking = id && send(conn, { t: "want", id }) ? { id, at: Date.now(), stuck } : null;
+}
+setInterval(askPicture, 3000);
+function usePictures() {
+  const now = new Map(state?.pics || []);
+  for (const id of Object.keys(pictures)) delete pictures[id];
+  if (!me.symbols) for (const [id, x] of Object.entries(got)) if (x.data && now.has(id)) pictures[id] = x.data;
+}
+function takePicture({ id, stamp, data }) {
+  if (!(id in ROLES)) return;
+  got[id] = { stamp, data: same(data) ? data : "" };
+  if (asking?.id === id) asking = null;
+  usePictures();
+  askPicture();
+  clearTimeout(late);
+  if (id === state?.card?.role || !asking) draw(); else late = setTimeout(draw, 700);      // not one by one, while they are reading
+}
+const forgetPictures = () => { for (const id of Object.keys(got)) delete got[id]; asking = null; usePictures(); };
+
 function receive(msg) {
   heard = Date.now();
+  if (msg.t === "art") return takePicture(msg);
   if (msg.t === "pong") return;
   if (msg.t === "taken") { attempt++; clearTimeout(retry); hangUp(); Object.assign(ui, { view: "taken", why: msg.name }); return draw(); }
   if (msg.t === "old" && !new URLSearchParams(location.search).has("again")) return location.replace(`${location.pathname}?again=${Date.now()}#${me.code}`);     // perhaps it is only this page that is old
@@ -89,6 +119,8 @@ function receive(msg) {
   tries = 0;
   const before = state;
   state = msg;
+  if (!before || !ui.live) asking = null;
+  usePictures();
   me.name = msg.name;                                 // the Moderator may have corrected it
   remember();
   Object.assign(ui, { view: "in", live: true, why: "" });
@@ -102,6 +134,7 @@ function receive(msg) {
   if (msg.news?.length && !before?.news?.length && before && !msg.ballot && !msg.draw) ui.tab = "game";
   if (ui.tab === "vote" && !msg.ballot && !msg.watch) ui.tab = "role";
   draw();
+  askPicture();
 }
 
 const checkIn = (patience) => {
@@ -129,6 +162,11 @@ function enterView() {
     ${button("enter", tr("jn_enter"), 'class="main big"')}<p class="hint">${esc(tr("jn_back_info"))}</p></section>${button("lang", me.lang ? "English" : "Italiano", 'class="bare small soft"')}`;
 }
 
+/** What a Peasant sees who does not know which one they are: the picture only if all of them share it. */
+const peasant = () => {
+  const all = Object.keys(ROLES).filter((r) => ROLES[r].group), given = new Map(state.pics || []);
+  return all.every((r) => given.has(r) && given.get(r) === given.get(all[0])) ? all[0] : "contadino";
+};
 function cardView() {
   const c = state.card;
   if (state.draw) {
@@ -153,7 +191,7 @@ function cardView() {
     [title, lines] = [roleName(c.role), [kindLine(r), L(r.description)]];
   } else [title, lines] = ["?", [tr("jn_no_role")]];
   const marks = c.marks.filter((k) => k !== spawn).map((k) => `<p class="do"><b>${esc(tr("mark_" + k))}</b></p>`).join("");
-  return `<section class="card mine">${c.role ? emblem(c.role, "big") : ""}<h2>${esc(title)}</h2><i class="orn"></i>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
+  return `<section class="card mine">${c.role ? emblem(c.role, "big") : c.latent ? emblem(peasant(), "big") : ""}<h2>${esc(title)}</h2><i class="orn"></i>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
 }
 
 /** Time left to talk, as set by the Moderator. */
@@ -218,7 +256,7 @@ function possibleView() {
   const f = ui.find, here = Object.keys(FACTIONS).filter((x) => state.possible.roles.some((r) => ROLES[r]?.faction === x));
   const chip = (key, text) => `<button class="small" data-a="only" data-id="${key}" aria-pressed="${f[key]}">${esc(text)}</button>`;
   return `<section class="card stack"><input id="find" type="search" value="${esc(f.q)}" placeholder="${esc(tr("jn_find"))}" aria-label="${esc(tr("jn_find"))}" autocomplete="off">
-    <div class="row"><select id="find-f" class="grow" aria-label="${esc(tr("jn_faction"))}"><option value="">${esc(tr("jn_all_factions"))}</option>${here.map((x) => `<option value="${x}"${x === f.faction ? " selected" : ""}>${esc(L(FACTIONS[x].names))}</option>`).join("")}</select>${chip("mystic", tr("jn_mystics"))}${chip("dark", tr("jn_dark"))}</div></section>
+    <div class="row"><select id="find-f" class="grow" aria-label="${esc(tr("jn_faction"))}"><option value="">${esc(tr("jn_all_factions"))}</option>${here.map((x) => `<option value="${x}"${x === f.faction ? " selected" : ""}>${esc(L(FACTIONS[x].names))}</option>`).join("")}</select>${chip("mystic", tr("jn_mystics"))}${chip("dark", tr("jn_dark"))}</div>${state.pics?.length ? button("symbols", tr(me.symbols ? "jn_pictures" : "jn_symbols"), 'class="bare small soft"') : ""}</section>
     <div id="roles" class="stack">${possibleList()}</div>`;
 }
 function possibleList() {
@@ -287,9 +325,10 @@ const CLICK = {
     begin();
   },
   sure: () => begin(true),
-  rename: () => { attempt++; clearTimeout(retry); hangUp(); me.inside = false; state = null; remember(); ui.view = "enter"; draw(); },
+  rename: () => { attempt++; clearTimeout(retry); hangUp(); me.inside = false; state = null; forgetPictures(); remember(); ui.view = "enter"; draw(); },
   leave: () => { if (confirm(tr("jn_leave_q"))) { send(conn, { t: "bye" }); setTimeout(CLICK.rename, 200); } },
   lang: () => { me.lang = me.lang ? 0 : 1; remember(); draw(); },
+  symbols: () => { me.symbols = !me.symbols; remember(); usePictures(); draw(); askPicture(); },
   look: () => { ui.look = true; draw(); },
   know: () => { ui.know = !ui.know; draw(); },
   draw: () => { ui.drew = true; send(conn, { t: "draw" }); },
