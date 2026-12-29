@@ -9,7 +9,7 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="js/guest.js"></script>
+<script type="module">(await import(`./js/fresh.js?${Date.now()}`)).start("guest");</script>
 </head>
 <body>
 <main id="guest" class="guest"></main>

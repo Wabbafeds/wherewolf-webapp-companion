@@ -80,6 +80,7 @@ function receive(msg) {
   heard = Date.now();
   if (msg.t === "pong") return;
   if (msg.t === "taken") { attempt++; clearTimeout(retry); hangUp(); Object.assign(ui, { view: "taken", why: msg.name }); return draw(); }
+  if (msg.t === "old" && !new URLSearchParams(location.search).has("again")) return location.replace(`${location.pathname}?again=${Date.now()}#${me.code}`);     // perhaps it is only this page that is old
   if (msg.t === "replaced" || msg.t === "bye" || msg.t === "old") return stop({ replaced: "jn_replaced", bye: "jn_bye", old: "jn_old" }[msg.t]);
   if (msg.t === "clock") { Object.assign(clock, { on: msg.on, run: msg.run, ms: msg.ms, end: Date.now() + msg.ms }); return draw(); }
   if (msg.t !== "state") return;

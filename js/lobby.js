@@ -341,7 +341,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // ------------------------------------------------------------------- page
 
-const address = () => new URL(`join.html#${lobby.code}`, location.href).href;
+const address = () => new URL(`join.html?${VERSION}#${lobby.code}`, location.href).href;
 const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg>';
 
 /** The small button with how many phones are connected. */
