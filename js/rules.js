@@ -514,9 +514,11 @@ export class Game {
   targets(stepId) {
     const [roles, kind] = ACTIONS[stepId] || [[], ""];
     if (kind === "medium") return this.s.players.filter((p) => p.status === OUT);
-    if (["nosferatu", "heal"].includes(kind)) return this.killed();
-    if (["romeo", "beloved", "protect"].includes(kind)) return this.inPlay().filter((p) => p !== this.holder(roles[0]));
-    return this.inPlay();
+    const list = ["nosferatu", "heal"].includes(kind) ? this.killed() : this.inPlay();
+    // Nobody points to themselves, but for the wolves. A talisman goes to someone else, once it has a holder
+    const self = kind === "attack" || stepId.endsWith("_prima") && kind === "talisman" ? null
+      : kind === "talisman" ? this.player(this.s.talismans[roles[0]]?.holder ?? null) : this.holder(roles[0]) || this.s.players.find((p) => this.has(p, roles[0]));
+    return list.filter((p) => p !== self);
   }
 
   /**

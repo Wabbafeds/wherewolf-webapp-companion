@@ -6,7 +6,7 @@ import { esc, plain } from "./ui.js";
 import { INFO } from "./live.js";
 
 export const S = {
-  lang: 1, theme: "blood", side: true, names: [], lastExport: 0, closed: [], talk: 300, sort: "recent",   // preferences
+  lang: 1, theme: "blood", script: false, names: [], lastExport: 0, closed: [], talk: 300, sort: "recent",   // preferences
   shown: null,            // what the players' cards tell in this game; null = what suits its roles
   setup: emptySetup(), game: null, ids: { setup: null, game: null }, base: null, setupBase: null,
   announce: false,        // roles dealt, night not begun: the excluded ones are being read aloud

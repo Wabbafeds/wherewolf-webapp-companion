@@ -51,7 +51,7 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)
 #nav button{border:0;border-radius:0;background:none;display:grid;justify-items:center;gap:1px;padding:7px 2px 6px;font-size:13px;color:var(--soft)}
 #nav svg,#top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--title);font-weight:650}
-#main{padding:14px 12px 24px;max-width:1240px;margin:auto}
+#main{padding:14px 12px 24px;width:100%;max-width:1240px;margin:0 auto}
 #toast button{background:none;border-color:currentColor;color:inherit;white-space:nowrap}
 #toast{display:flex;gap:12px;align-items:center;position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));margin:auto;width:fit-content;z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:min(92vw,520px)}
 #update{position:fixed;inset-inline:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:29;margin:auto;width:fit-content;max-width:min(92vw,520px);display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;border:1px solid var(--resline);background:var(--result)}
@@ -345,6 +345,14 @@ dialog .ends button{flex:1 1 120px}
   .narrow{display:none!important}
   .night{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:start}
   dialog{border-radius:18px;margin:auto}
+}
+@media(min-width:1400px){
+  /* room for everyone at a glance */
+  #body:not(.with-side) #main:has(.live){max-width:1720px}
+  #body:not(.with-side) .live.two-col{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+  #body:not(.with-side) .live .cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr));align-items:start}
+  #body:not(.with-side) .aims{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+  #body:not(.with-side) .live .votes{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
 }
 @media(min-width:1500px){#body.with-side{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);max-width:1900px;margin:auto}#side{position:sticky;top:57px;height:calc(100vh - 57px);overflow:auto;padding:14px 14px 40px 0}}
 @media(max-width:1499px){#side{display:none}}

@@ -481,6 +481,20 @@ describe("votes", () => {
   });
 });
 
+test("nobody points to themselves, but for the wolves", () => {
+  const g = make("veggente sensitiva mago strega giulietta angelo_custode negromante vampiro capo_branco oste", { extra: ["amuleto"] });
+  const has = (step, pid) => g.targets(step).some((p) => p.pid === pid);
+  for (const [step, pid] of [["veggente_ogni", "veggente"], ["sensitiva_ogni", "sensitiva"], ["mago_ogni", "mago"], ["strega", "strega"], ["giulietta", "giulietta"], ["angelo_custode", "angelo_custode"], ["negromante", "negromante"], ["vampiro_ogni", "vampiro"]]) {
+    ok(!has(step, pid) && has(step, "oste"), step);
+  }
+  ok(has("lupi_mannari", "capo_branco") && has("amuleto_prima", "oste"));
+  act(g, "amuleto_prima", "oste");
+  ok(!has("amuleto_ogni", "oste") && has("amuleto_ogni", "mago"));
+  const h = make("guaritore oste capo_branco");
+  for (const pid of ["guaritore", "oste"]) h.kill(h.player(pid), "wolves");
+  deepEqual(pidsOf(h.targets("guaritore_ogni")), ["oste"]);
+});
+
 describe("Spirits", () => {
   const start = (roles, extra = ["fantasma", "presenza"]) => make(roles, { extra, day: true });
   test("three cards; a drawn Spirit is replaced at night, a Rest in Peace stays", () => {

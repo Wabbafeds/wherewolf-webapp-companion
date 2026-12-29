@@ -68,7 +68,7 @@ export function render() {
 
 const menuSheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_menu"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
   <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="lobby">${esc(tr("lb_title"))}</button><button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="pictures">${esc(tr("w_pictures"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
-  <div class="opts"><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.side ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
+  <div class="opts"><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.script ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
   <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_theme"))}</span><select data-c="theme" id="m-theme">${THEMES.map((t) => `<option value="${t}"${t === S.theme ? " selected" : ""}>${esc(tr("theme_" + t))}</option>`).join("")}</select></label>
   <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_language"))}</span><select data-c="lang" id="m-lang"><option value="1"${S.lang ? " selected" : ""}>Italiano</option><option value="0"${S.lang ? "" : " selected"}>English</option></select></label>
   ${installHtml()}<p class="hint">${esc(tr("w_about"))}</p></div>`;
@@ -317,7 +317,7 @@ const CHANGE = {
   },
   findPlayers: (_d, el) => { S.ui.find.players = Number(el.value); render(); }, findSort: (_d, el) => { S.sort = el.value; render(); },
   lobbySeat: (d, el) => { if (el.value) assignSeat(d.id, el.value); },
-  theme: (_d, el) => { S.theme = el.value; render(); }, side: (_d, el) => { S.side = el.checked; render(); },
+  theme: (_d, el) => { S.theme = el.value; render(); }, side: (_d, el) => { S.script = el.checked; render(); },
   lang: (_d, el) => { S.lang = Number(el.value); render(); },
 };
 

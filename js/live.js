@@ -180,7 +180,7 @@ function crimePanel(sid) {
   const c = S.ui.crime, needs = c.who && c.who !== "ladra" && !g.holder(MYSTIC_CALLS[sid]);
   return `<div class="card stack"><label class="stack" style="gap:6px"><span class="soft">${esc(tr("live_criminal"))}</span><select id="crime" data-c="crimeWho"><option value="">${esc(tr("live_nobody"))}</option>
     ${ready.map((r) => `<option value="${r}"${r === c.who ? " selected" : ""}>${esc(roleName(r))} (${esc(g.holder(r).name)})</option>`).join("")}</select></label>
-    ${needs ? `<select id="crimet" data-c="crimeTarget" aria-label="${esc(tr("live_target"))}">${playerOptions(g.inPlay(), c.target)}</select>` : ""}${resultBox(crimeOutcome(sid), "applyCrime")}</div>`;
+    ${needs ? `<select id="crimet" data-c="crimeTarget" aria-label="${esc(tr("live_target"))}">${playerOptions(g.inPlay().filter((p) => p !== g.holder(c.who)), c.target)}</select>` : ""}${resultBox(crimeOutcome(sid), "applyCrime")}</div>`;
 }
 
 export function callsList(list, row) {
@@ -384,7 +384,7 @@ function votesTab() {
     info = `<p class="hint">${esc(runoff.length === 1 ? tr("live_single_accused") : tr("live_cannot_vote", { names: silent }))}</p>`;
   }
   return `${timer}<section class="stack"><h2>${esc(tr(title))}</h2>${info}${stage === "runoff" && runoff.length === 1 ? "" : `<p id="vcount">${countHtml(stage)}</p>`}${pollPanel(stage)}
-    <div>${rows}</div>${pointers}<div class="res" id="vresult">${resultHtml(stage)}</div><div class="row">${ends}</div></section>`;
+    <div class="votes">${rows}</div>${pointers}<div class="res" id="vresult">${resultHtml(stage)}</div><div class="row">${ends}</div></section>`;
 }
 
 const stageNow = () => S.game.s.accused.length ? "runoff" : "accuse";

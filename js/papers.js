@@ -98,7 +98,7 @@ export function printPaper() {
 /** On a wide screen, the script stays beside the live game and follows it. */
 let sideKey = "", sideNow = "";
 export function drawSide() {
-  const on = S.view === "live" && S.game && !S.ui.table && !S.announce && S.side;
+  const on = S.view === "live" && S.game && !S.ui.table && !S.announce && S.script;
   $("side").hidden = !on;
   $("body").classList.toggle("with-side", Boolean(on));
   if (!on) return;

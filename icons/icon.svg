@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="112" fill="#1b1a23"/>
-<circle cx="256" cy="236" r="164" fill="#c3b8f2"/>
-<circle cx="190" cy="160" r="18" fill="#aa9de3"/><circle cx="338" cy="150" r="12" fill="#aa9de3"/><circle cx="256" cy="118" r="10" fill="#aa9de3"/>
-<path fill="#1b1a23" d="M152 172 L214 226 Q256 212 298 226 L360 172 Q374 240 354 288 L392 330 L346 338 L354 372 L308 366 L256 432 L204 366 L158 372 L166 338 L120 330 L158 288 Q138 240 152 172Z"/>
-<path fill="#e6a85c" d="M186 284 L236 304 Q222 326 200 314Z M326 284 L276 304 Q290 326 312 314Z"/>
-<path fill="#6f5bc4" d="M238 366 L274 366 L256 388Z"/>
+<rect width="512" height="512" rx="112" fill="#120d0d"/>
+<circle cx="256" cy="236" r="164" fill="#b3231f"/>
+<circle cx="190" cy="160" r="18" fill="#8f1a18"/><circle cx="338" cy="150" r="12" fill="#8f1a18"/><circle cx="256" cy="118" r="10" fill="#8f1a18"/>
+<path fill="#120d0d" d="M152 172 L214 226 Q256 212 298 226 L360 172 Q374 240 354 288 L392 330 L346 338 L354 372 L308 366 L256 432 L204 366 L158 372 L166 338 L120 330 L158 288 Q138 240 152 172Z"/>
+<path fill="#f0b45c" d="M186 284 L236 304 Q222 326 200 314Z M326 284 L276 304 Q290 326 312 314Z"/>
+<path fill="#b3231f" d="M238 366 L274 366 L256 388Z"/>
 </svg>
