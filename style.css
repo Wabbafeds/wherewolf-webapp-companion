@@ -90,6 +90,9 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)
 .guest .pickone{width:100%;text-align:start;min-height:52px}
 .guest .pickone[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .guest .darkroom{min-height:70vh;display:grid;place-content:center;gap:18px;text-align:center}
+.guest .tabs button{padding-inline:10px}
+.guest .day{margin-top:10px}
+.guest details.diary{border:1px solid var(--line);padding-block:4px}
 .guest details{border-top:1px solid var(--line)}
 .guest summary{min-height:44px;padding:10px 0;cursor:pointer}
 
@@ -193,6 +196,9 @@ input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)
 .even button{flex:1}
 .vote{display:grid;grid-template-columns:1fr auto 44px;gap:4px 10px;align-items:center;border-bottom:1px solid var(--line);padding:5px 0}
 .vote .why{grid-column:1/-1;font-size:14px;color:var(--soft)}
+.vote .who{min-height:32px;padding:2px 0;font-size:14px;color:var(--soft)}
+.voters{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px}
+.voters [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .vote b{font-size:20px;text-align:end}
 .num{display:flex;align-items:center;gap:4px}
 .num input{width:52px;text-align:center;padding:4px}

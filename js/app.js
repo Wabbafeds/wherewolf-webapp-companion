@@ -7,7 +7,7 @@ import { autosave, download, fileName, importFiles, keep, library, mayLeave, ope
 import { $, ask, askMany, closeSheet, cover, dialog, esc, ICON, openSheet, plain, sheet, stayAwake, tell, toast } from "./ui.js";
 import { exclude, excludedSheet, fillAtRandom, filterRoles, setupChanged, setupView, shuffle } from "./setup.js";
 import { dealInSecret, reveal, seats, startGame, table } from "./players.js";
-import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, touched, votesOk, winnersText } from "./live.js";
+import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, toggleVoter, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
 import { assignSeat, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
@@ -164,12 +164,13 @@ const CLICK = {
       s.possessed_past = s.possessed_past.filter((x) => x !== p.pid);
       if (s.lovers?.includes(p.pid)) s.lovers = null;
       for (const t of Object.values(s.talismans)) if (t.holder === p.pid) t.holder = null;
-      for (const st of Object.values(s.votes)) delete st[p.pid];
+      for (const st of Object.keys(s.votes)) { s.voters[st] ??= {}; S.game.setVoter(st, p.pid, []); S.game.setVotes(st, p.pid, 0); delete s.votes[st][p.pid]; }
       for (const st of Object.values(s.pointers)) for (const r of Object.keys(st)) st[r] = st[r].filter((x) => x !== p.pid);
     });
   },
   showAgain: (d) => { const p = who(d); closeSheet(); return reveal([{ name: p.name, role: p.role }], true); },
   // votes
+  whoVoted: (d) => { S.ui.who = S.ui.who === d.id ? null : d.id; render(); }, voter: (d) => { toggleVoter(d.id, d.v); render(); },
   vote: (d) => { const s = S.game.s, st = s.accused.length ? "runoff" : "accuse"; storeVotes(d.id, (Number(s.votes[st]?.[d.id]) || 0) + Number(d.n)); render(); },
   time: (d) => {
     const n = Number(d.n);

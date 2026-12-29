@@ -130,15 +130,18 @@ function enterView() {
 function cardView() {
   const c = state.card;
   if (!ui.seen) return `<button class="card mine" data-a="see"><h2>${esc(state.name)}</h2><p>${esc(tr("jn_card_hidden"))}</p></button>`;
-  const r = ROLES[c.role], kindLine = (x) => [tr("reveal_faction", { name: L(FACTIONS[x.faction].names) }), tr(c.dark ? "aura_dark" : "aura_white"), tr(c.mystic ? "is_mystic" : "not_mystic")].join(" \u00b7 ");
+  const r = ROLES[c.role], kindLine = (x) => [tr("reveal_faction", { name: L(FACTIONS[c.faction || x.faction].names) }), tr(c.dark ? "aura_dark" : "aura_white"), tr(c.mystic ? "is_mystic" : "not_mystic")].join(" \u00b7 ");
+  const spawn = c.marks.find((k) => k.startsWith("spawn_"));             // no longer their role, nor its powers
   let title, lines;
   if (c.latent) {
     const any = Object.values(ROLES).find((x) => x.group);
     [title, lines] = [L(any.group_name), [kindLine(any), tr("reveal_latent")]];
+  } else if (r && spawn) {
+    [title, lines] = [tr("mark_" + spawn), [kindLine(r), tr("jn_spawn", { role: roleName(c.role) })]];
   } else if (r) {
     [title, lines] = [roleName(c.role), [kindLine(r), L(r.description)]];
   } else [title, lines] = ["?", [tr("jn_no_role")]];
-  const marks = c.marks.map((k) => `<p class="do"><b>${esc(tr("mark_" + k))}</b></p>`).join("");
+  const marks = c.marks.filter((k) => k !== spawn).map((k) => `<p class="do"><b>${esc(tr("mark_" + k))}</b></p>`).join("");
   const spirit = ROLES[c.spirit] ? `<p class="do"><b>${esc(L(ROLES[c.spirit].name))}</b></p><p>${esc(L(ROLES[c.spirit].description))}</p>` : "";
   return `<section class="card mine"><h2>${esc(title)}</h2>${marks}${lines.map((x) => `<p>${esc(x)}</p>`).join("")}${spirit}</section>${button("see", tr("reveal_hide"), 'class="main big"')}`;
 }
@@ -155,19 +158,29 @@ setInterval(() => {
   if (!timeLeft() && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([200, 100, 200]);
 }, 250);
 
+/** Notes grouped by night and day, the latest first. */
+function byDay(notes) {
+  const days = [];
+  for (const [when, msg] of notes) { if (days.at(-1)?.[0] !== when) days.push([when, []]); days.at(-1)[1].push(msg); }
+  return days.reverse().map(([when, list]) => `<div class="day"><p class="soft">${esc(tr(when[0] === "N" ? "live_night" : "live_day"))} ${esc(when.slice(1))}</p>${list.map((x) => `<p>${esc(L(x))}</p>`).join("")}</div>`).join("");
+}
+function glossaryView() {
+  return D.glossary.filter((x) => !x.roles || x.roles.some((r) => state.possible.roles.includes(r)))
+    .map((x) => `<section class="card"><h3>${esc(L(x.term))}</h3><p>${esc(L(x.definition))}</p></section>`).join("");
+}
+
 /** What this player has come to know, covered like the role. */
 function knownView() {
   if (!ui.know) return `<button class="card mine low" data-a="know"><h3>${esc(tr("jn_known"))}</h3><p>${esc(tr("jn_known_hidden"))}</p></button>`;
-  const days = [];
-  for (const [when, msg] of state.known) { if (days.at(-1)?.[0] !== when) days.push([when, []]); days.at(-1)[1].push(msg); }
-  return `<section class="card stack"><h3>${esc(tr("jn_known"))}</h3>${days.reverse().map(([when, list]) => `<div><p class="soft">${esc(tr(when[0] === "N" ? "live_night" : "live_day"))} ${esc(when.slice(1))}</p>${list.map((x) => `<p>${esc(L(x))}</p>`).join("")}</div>`).join("") || `<p>${esc(tr("jn_known_none"))}</p>`}${button("know", tr("reveal_hide"), 'class="main big"')}</section>`;
+  return `<section class="card stack"><h3>${esc(tr("jn_known"))}</h3>${byDay(state.known) || `<p>${esc(tr("jn_known_none"))}</p>`}${button("know", tr("reveal_hide"), 'class="main big"')}</section>`;
 }
 
 /** What everybody knows: this morning's announcements and who is still in play. */
 function gameView() {
   const group = (out) => state.people.filter((x) => x[1] === out).map((x) => x[0]), there = group(false), gone = group(true);
   return `${state.news.length ? `<section class="card stack"><h2>${esc(tr("jn_news", { n: state.day }))}</h2>${state.news.map((x) => `<p>${esc(L(x))}</p>`).join("")}</section>` : ""}
-    <section class="card stack"><h3>${esc(tr("jn_there"))} <span class="soft">${there.length}</span></h3><p>${esc(there.join(", "))}</p>${gone.length ? `<h3>${esc(tr("jn_gone"))} <span class="soft">${gone.length}</span></h3><p class="soft">${esc(gone.join(", "))}</p>` : ""}</section>${knownView()}`;
+    <section class="card stack"><h3>${esc(tr("jn_there"))} <span class="soft">${there.length}</span></h3><p>${esc(there.join(", "))}</p>${gone.length ? `<h3>${esc(tr("jn_gone"))} <span class="soft">${gone.length}</span></h3><p class="soft">${esc(gone.join(", "))}</p>` : ""}</section>${knownView()}
+    <details class="card diary"><summary>${esc(tr("jn_diary"))}</summary>${byDay(state.diary) || `<p class="soft">${esc(tr("jn_diary_none"))}</p>`}</details>`;
 }
 
 const matches = (r) => { const f = ui.find; return simple(f.q).split(" ").every((word) => simple(roleName(r)).includes(word)) && (!f.faction || ROLES[r].faction === f.faction) && (!f.mystic || ROLES[r].mystical) && (!f.dark || ROLES[r].dark_aura); };
@@ -210,9 +223,9 @@ function insideView() {
   const bar = `<div class="bar"><div class="row"><span class="dot${ui.live ? " on" : ""}"></span><span class="grow soft">${esc(state.name)} \u00b7 ${esc(tr(ui.live ? "jn_online" : "jn_offline"))}</span>${button("lang", me.lang ? "EN" : "IT", 'class="bare small soft"')}${button("leave", tr("jn_leave"), 'class="bare small soft"')}</div>${clock.on && state.stage === "game" ? `<p class="soft">${esc(tr("jn_timer"))} <b id="clock" class="clock">${esc(clockText())}</b></p>` : ""}</div>`;
   if (state.stage === "lobby" || state.stage === "waiting") return `${bar}<section class="card mine"><h2>${esc(tr("jn_in", { name: state.name }))}</h2><p>${esc(tr(state.stage === "lobby" ? "jn_wait_start" : "jn_wait_seat"))}</p></section>`;
   if (state.night && !ui.look) return `<section class="darkroom"><h2>${esc(tr("jn_night"))}</h2><p class="soft">${esc(tr("jn_night_info"))}</p>${button("look", tr("jn_night_look"), 'class="bare soft"')}</section>`;
-  const tabs = [["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ...(state.ballot || state.watch ? [["vote", "jn_vote"]] : [])];
+  const tabs = [...(state.ballot || state.watch ? [["vote", "jn_vote"]] : []), ["role", "jn_role"], ["possible", "jn_possible"], ["game", "jn_game"], ["words", "jn_words"]];
   return `${bar}${state.stage === "over" ? `<p class="note info">${esc(tr("jn_over"))}</p>` : ""}<div class="tabs">${tabs.map(([k, t]) => `<button data-a="tab" data-id="${k}"${ui.tab === k ? ' aria-current="true"' : ""}>${esc(tr(t))}</button>`).join("")}</div>
-    ${{ role: cardView, possible: possibleView, game: gameView, vote: voteView }[ui.tab]()}`;
+    ${{ role: cardView, possible: possibleView, game: gameView, words: glossaryView, vote: voteView }[ui.tab]()}`;
 }
 
 function draw() {
@@ -229,6 +242,7 @@ function draw() {
     same?.focus({ preventScroll: true });
     if (same?.type === "search") same.setSelectionRange(caret, caret);
   }
+  document.querySelector(".tabs [aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   scrollTo(0, y);
 }
 

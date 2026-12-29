@@ -8,7 +8,7 @@ import { $, ask, askOne, dialog, esc, ICON, toast } from "./ui.js";
 import { announceView, remindersFor } from "./setup.js";
 import { playersView } from "./players.js";
 import { render } from "./app.js";
-import { lobbyButton, newsButton, pollPanel, seenPanel } from "./lobby.js";
+import { lobbyButton, newsButton, pollPanel, seenPanel, votedByHand } from "./lobby.js";
 
 export const section = () => S.game.s.number === 1 ? "first_night" : "every_night";
 export const steps = () => stepsFor(D.calls[section()], S.game.s.possible);
@@ -347,9 +347,9 @@ function votesTab() {
   const tally = g.tally(stage);
   const rows = people.map((p) => {
     const [total, why] = tally[p.pid] || [0, []], n = Number(s.votes[stage]?.[p.pid]) || 0, pid = esc(p.pid);
-    return `<div class="vote"><span>${esc(p.name)}</span><span class="num"><button class="sq" data-a="vote" data-id="${pid}" data-n="-1" id="less-${pid}" aria-label="\u2212 ${esc(p.name)}"${n ? "" : " disabled"}>\u2212</button>
+    return `<div class="vote"><span>${esc(p.name)}<br><button class="bare who" id="who-${pid}" data-a="whoVoted" data-id="${pid}" aria-expanded="${S.ui.who === p.pid}" aria-label="${esc(`${tr("live_who_voted")}: ${p.name}`)}">${esc(tr("live_who_voted"))} ${S.ui.who === p.pid ? "\u25b4" : "\u25be"}</button></span><span class="num"><button class="sq" data-a="vote" data-id="${pid}" data-n="-1" id="less-${pid}" aria-label="\u2212 ${esc(p.name)}"${n ? "" : " disabled"}>\u2212</button>
       <input id="v-${pid}" type="number" inputmode="numeric" min="0" max="99" data-i="votes" data-id="${pid}" value="${n}" aria-label="${esc(tr("live_votes"))}: ${esc(p.name)}"><button class="sq" data-a="vote" data-id="${pid}" data-n="1" aria-label="+ ${esc(p.name)}">+</button></span><b id="tot-${pid}">${total}</b>
-      <span class="why" id="why-${pid}"${why.length ? "" : " hidden"}>${esc(why.map(L).join(", "))}</span></div>`;
+      <span class="why" id="why-${pid}"${why.length ? "" : " hidden"}>${esc(why.map(L).join(", "))}</span><span class="why" id="names-${pid}"${g.votersFor(stage, p.pid).length ? "" : " hidden"}>${namedHtml(stage, p.pid)}</span>${S.ui.who === p.pid ? voterPicker(stage, p) : ""}</div>`;
   }).join("");
   const pointers = g.pointerRoles(stage).map((rid) => {
     const now = g.pointer(stage, rid), label = esc(tr("live_points", { role: roleName(rid) }));
@@ -383,7 +383,21 @@ function resultHtml(stage) {
   const [accused, notes] = g.computeAccused();
   return [`${esc(tr("live_accused"))}: <b>${esc(accused.map((x) => g.player(x).name).join(", ") || tr("live_none"))}</b>`, ...notes.map((n) => esc(L(n)))].join("<br>");
 }
-export function storeVotes(pid, n) { (S.game.s.votes[stageNow()] ??= {})[pid] = Math.max(0, Math.min(99, Math.trunc(n) || 0)); }
+export function storeVotes(pid, n) { S.game.setVotes(stageNow(), pid, Math.max(0, Math.min(99, Math.trunc(n) || 0))); }
+
+/** Who voted for this player: the Moderator ticks the names. One vote each, but for the roles that may cast more. */
+export function toggleVoter(pid, voter) {
+  const g = S.game, stage = stageNow(), now = g.s.voters[stage]?.[voter] || [];
+  const to = now.includes(pid) ? now.filter((x) => x !== pid) : g.votesForMany(g.player(voter)) ? [...now, pid] : [pid];
+  g.setVoter(stage, voter, to);
+  votedByHand(voter, to);
+}
+const namedHtml = (stage, pid) => esc(S.game.votersFor(stage, pid).map((x) => S.game.player(x)?.name).filter(Boolean).join(", "));
+function voterPicker(stage, p) {
+  const g = S.game, named = g.s.voters[stage] || {}, able = g.voters(stage).filter((v) => v !== p || stage === "runoff" || g.has(v, "spia"));
+  const all = [...able, ...Object.keys(named).map((x) => g.player(x)).filter((v) => v && named[v.pid].includes(p.pid) && !able.includes(v))];
+  return `<div class="voters">${all.map((v) => { const to = named[v.pid] || [], on = to.includes(p.pid), other = !on && to.length ? ` \u2192 ${to.map((x) => g.player(x)?.name).join(", ")}` : ""; return `<button class="small" id="vo-${esc(v.pid)}" data-a="voter" data-id="${esc(p.pid)}" data-v="${esc(v.pid)}" aria-pressed="${on}">${on ? "\u2713 " : ""}${esc(v.name)}<span class="soft">${esc(other)}</span></button>`; }).join("")}</div>`;
+}
 
 /** Update every total while a number is being typed, leaving the field alone. */
 export function refreshVotes() {
@@ -393,6 +407,8 @@ export function refreshVotes() {
     $("tot-" + pid).textContent = total;
     $("why-" + pid).textContent = why.map(L).join(", ");
     $("why-" + pid).hidden = !why.length;
+    $("names-" + pid).innerHTML = namedHtml(stage, pid);
+    $("names-" + pid).hidden = !$("names-" + pid).innerHTML;
     $("less-" + pid).disabled = !S.game.s.votes[stage]?.[pid];
   }
   if ($("vcount")) $("vcount").innerHTML = countHtml(stage);

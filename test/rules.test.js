@@ -198,6 +198,17 @@ describe("what players know", () => {
     equal(known(g, "mago").length, 1);
     ok(known(g, "guaritore").some((x) => x.startsWith("Contagiati in gioco: ")));
   });
+  test("Gravedigger and Necromancer, and a second answer beside the first", () => {
+    const g = make("negromante becchino oste bardo veggente capo_branco", { night: 1 });
+    g.apply(g.resolve("negromante", ["oste", "veggente"], true), ["", ""]);
+    ok(known(g, "becchino")[0].startsWith("Il Negromante è negromante") && known(g, "negromante").some((x) => x.startsWith("Il Becchino è becchino")));
+    g.s.number = 2;
+    act(g, "veggente_ogni", "capo_branco");
+    out(g, "negromante");
+    g.s.number = 3;
+    act(g, "veggente_ogni", "capo_branco");
+    deepEqual(known(g, "veggente"), ["capo_branco: pollice giù, niente Aura Oscura.", "capo_branco: pollice su, Aura Oscura."]);
+  });
   test("at night, both sides of a meeting", () => {
     const g = make("vampiro ghoul oste mago capo_branco lupo contadino_discendente_lupi traditore");
     act(g, "vampiro_ogni", "oste");
@@ -416,6 +427,34 @@ describe("votes", () => {
     g.s.accused = ["boia", "capo_branco"];
     equal(power("runoff", "boia"), null);                // Accused: cannot
     ok(power("runoff", "oratore").many && power("runoff", "borgomastro").votes);
+  });
+  test("who votes for whom", () => {
+    const g = make("oste bardo guardia capo_branco", { day: true }), n = (pid) => g.s.votes.accuse[pid] || 0;
+    g.setVotes("accuse", "oste", 2);
+    g.setVoter("accuse", "bardo", ["oste"]);
+    g.setVoter("accuse", "guardia", ["oste"]);
+    equal(n("oste"), 2);                                 // names given to votes already written
+    g.setVoter("accuse", "capo_branco", ["oste"]);
+    equal(n("oste"), 3);
+    g.setVoter("accuse", "guardia", ["bardo"]);          // changes target
+    deepEqual([n("oste"), n("bardo")], [2, 1]);
+    g.setVotes("accuse", "oste", 1);                     // one name too many
+    deepEqual(g.votersFor("accuse", "oste"), ["bardo"]);
+    g.setVoter("accuse", "capo_branco", ["oste"], true); // from a phone: one more
+    equal(n("oste"), 2);
+    g.setAccused(["oste", "bardo"]);
+    ok(g.s.log.some((x) => x[1][1].startsWith("Chi ha votato chi: ")));
+  });
+  test("the public diary holds only what was said aloud", () => {
+    const g = make("oste contadino_mostro guardia capo_branco bardo", { day: true });
+    g.publish([["News.", "Notizie."]], "news");
+    g.setAccused(["contadino_mostro", "oste"]);
+    g.setAccused(["contadino_mostro", "bardo"], true);
+    g.publish([["Newer.", "Aggiornate."]], "news");
+    g.setVoter("runoff", "guardia", ["contadino_mostro"]);
+    g.burn("contadino_mostro");
+    deepEqual(g.s.public.map((x) => x[2][1]), ["Aggiornate.", "Accusati: contadino_mostro, bardo.", "contadino_mostro viene messo al rogo."]);
+    ok(g.knownBy(g.player("contadino_mostro")).some((x) => x[1][1] === "Ti hanno votato: guardia."));
   });
   test("they are written in the log", () => {
     const g = make("oste contadino_mostro guardia capo_branco", { day: true });

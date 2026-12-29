@@ -113,10 +113,12 @@ export function newState(selected = [], possible = []) {
     winners: [],            // [reason, pid] for victories that do not end the game
     talismans: {},          // id -> {holder, past, gone}
     votes: {},              // "accuse"/"runoff" -> {pid: votes}
+    voters: {},             // "accuse"/"runoff" -> {voter pid: [pids]}, for the votes whose author is known
     pointers: {},           // "accuse"/"runoff" -> {role id: [pids]}
     accused: [],
     dismissed: [],          // alerts hidden by the Moderator
     log: [],                // [when, [en, it]]
+    public: [],             // [when, tag, [en, it]]: what everyone at the table has heard, for the players' diary
     known: [],              // [pid, when, [en, it]]: what each player has been told or has seen
     over_asked: "",         // end of the game already proposed to the Moderator
     ended: false,
@@ -174,6 +176,13 @@ export class Game {
    */
   learn(p, msg) {
     if (p && !this.s.known.some(([pid, when, m]) => pid === p.pid && when === this.when() && m[0] === msg[0])) this.s.known.push([p.pid, this.when(), msg]);
+  }
+  /** Something said to the whole table. With a tag, it replaces what the same day held under it. */
+  publish(msgs, tag = "") {
+    const now = this.when(), s = this.s;
+    if (tag) s.public = s.public.filter(([when, t]) => when !== now || t !== tag);
+    const rows = msgs.map((m) => [now, tag, m]), today = s.public.findIndex(([when]) => when === now);
+    if (tag === "news" && today >= 0) s.public.splice(today, 0, ...rows); else s.public.push(...rows);        // the morning comes first
   }
   knownBy(p) { return this.s.known.filter((x) => x[0] === p.pid).map(([, when, msg]) => [when, msg]); }
 
@@ -641,7 +650,10 @@ export class Game {
       const b = gravediggerSides ? this.holder("becchino") : null;
       if (b) {
         b.marks.sided_negromante = true;
-        if (a) this.learn(b, [`The Necromancer is ${a.name}. Your Faction is now Necromancer.`, `Il Negromante è ${a.name}. La tua Fazione ora è Negromante.`]);
+        if (a) {
+          this.learn(b, [`The Necromancer is ${a.name}. Your Faction is now Necromancer.`, `Il Negromante è ${a.name}. La tua Fazione ora è Negromante.`]);
+          this.learn(a, [`The Gravedigger is ${b.name}, now of your Faction.`, `Il Becchino è ${b.name}, ora della tua Fazione.`]);
+        }
         out.push([`${b.name} (Gravedigger) joins the Necromancer.`, `${b.name} (Becchino) passa con il Negromante.`]);
       }
       return out;
@@ -1024,14 +1036,14 @@ export class Game {
       this.log([`${traveler.name} (Traveler) leaves, and wins.`, `${traveler.name} (Viaggiatore) parte, e vince.`]);
     }
     for (const p of s.players) delete p.marks.protected;
-    Object.assign(s, { phase: DAY, step: 0, burned_today: false, votes: {}, pointers: {}, accused: [] });
+    Object.assign(s, { phase: DAY, step: 0, burned_today: false, votes: {}, voters: {}, pointers: {}, accused: [] });
     this.log([`Day ${s.number} begins. In play: ${this.alive().length}.`, `Inizia il giorno ${s.number}. In gioco: ${this.alive().length}.`]);
   }
 
   endDay() {
     const s = this.s;
     this.checkpoint();
-    Object.assign(s, { phase: NIGHT, step: 0, number: s.number + 1, seer_result: [], attacks_done: 0, done: {}, votes: {}, pointers: {}, accused: [] });
+    Object.assign(s, { phase: NIGHT, step: 0, number: s.number + 1, seer_result: [], attacks_done: 0, done: {}, votes: {}, voters: {}, pointers: {}, accused: [] });
     this.log([`Night ${s.number} begins.`, `Inizia la notte ${s.number}.`]);
     for (const p of this.alive()) {
       const due = p.marks.dies_night === s.number;
@@ -1135,6 +1147,36 @@ export class Game {
     return atLeast ? Math.max(0, gap) : gap;
   }
 
+  /**
+   * Say whom a player votes for. By hand it first gives a name to the votes
+   * already written, which grow only if the names are more; a vote coming from
+   * a phone (`adds`) is always one more.
+   */
+  setVoter(stage, voter, to, adds = false) {
+    const named = (this.s.voters[stage] ??= {}), votes = (this.s.votes[stage] ??= {}), old = named[voter] || [];
+    const count = (pid) => this.votersFor(stage, pid).length, n = (pid) => Number(votes[pid]) || 0;
+    for (const pid of old.filter((x) => !to.includes(x))) {
+      if (adds || n(pid) <= count(pid)) votes[pid] = Math.max(0, n(pid) - 1);
+      named[voter] = without(named[voter], pid);
+    }
+    for (const pid of to.filter((x) => !old.includes(x))) {
+      named[voter] = [...(named[voter] || []), pid];
+      votes[pid] = adds ? n(pid) + 1 : Math.max(n(pid), count(pid));
+    }
+    if (!named[voter]?.length) delete named[voter];
+  }
+  /** Pids of those known to have voted for this player. */
+  votersFor(stage, pid) { return Object.entries(this.s.voters[stage] || {}).filter(([, to]) => to.includes(pid)).map(([voter]) => voter); }
+  /** Write how many votes a player received; names in excess are dropped, the last first. */
+  setVotes(stage, pid, n) {
+    (this.s.votes[stage] ??= {})[pid] = n;
+    for (const voter of this.votersFor(stage, pid).slice(n)) {
+      const named = this.s.voters[stage];
+      named[voter] = without(named[voter], pid);
+      if (!named[voter].length) delete named[voter];
+    }
+  }
+
   /** Votes entered for those who can receive them now. */
   currentVotes(stage) {
     const pool = stage === "accuse" ? this.alive().map((p) => p.pid) : this.s.accused;
@@ -1149,6 +1191,8 @@ export class Game {
       + (why.length ? ` (${word}: ${cast[pid] || 0}; ${why.map((w) => w[i]).join(", ")})` : "")).join(", ");
     const title = stage === "accuse" ? ["Accusations", "Accuse"] : ["Runoff", "Ballottaggio"];
     this.log([`${title[0]}, votes: ${text(0, "votes") || "none"}.`, `${title[1]}, voti: ${text(1, "voti") || "nessuno"}.`]);
+    const who = Object.entries(this.s.voters[stage] || {}).map(([voter, to]) => `${this.player(voter)?.name} \u2192 ${namesOf(to.map((x) => this.player(x)).filter(Boolean))}`).join("; ");
+    if (who) this.log([`Who voted for whom: ${who}.`, `Chi ha votato chi: ${who}.`]);
     for (const rid of this.pointerRoles(stage)) {
       const who = namesOf(this.pointer(stage, rid).map((x) => this.player(x)).filter(Boolean)), name = this.roleName(rid);
       if (who) this.log([`${name[0]} points to: ${who}.`, `${name[1]} segnala: ${who}.`]);
@@ -1161,6 +1205,7 @@ export class Game {
     if (!direct || Object.keys(this.currentVotes("accuse")).length) this.logVotes("accuse");
     const names = namesOf(pids.map((x) => this.player(x)));
     this.log([`Accused${direct ? ", chosen by the Moderator" : ""}: ${names}.`, `Accusati${direct ? ", scelti dal Moderatore" : ""}: ${names}.`]);
+    this.publish([[`Accused: ${names}.`, `Accusati: ${names}.`]], "accused");
     this.s.accused = [...pids];
   }
 
@@ -1221,13 +1266,15 @@ export class Game {
     s.burned_today = true;
     if (direct) this.log(["Decided by the Moderator, without counting the votes.", "Deciso dal Moderatore, senza contare i voti."]);
     if (!pid) {
+      this.publish([["No one is burned.", "Non brucia nessuno."]]);
       if (direct) { this.log(["No one is burned.", "Non brucia nessuno."]); return; }
       const [, why, amulet] = this.computeBurned();
       this.log(why);
       if (amulet) s.talismans.amuleto.gone = true;
       return;
     }
-    const p = this.player(pid);
+    const p = this.player(pid), against = namesOf(this.votersFor(stage, pid).map((x) => this.player(x)).filter(Boolean));
+    if (against && this.has(p, "contadino_mostro")) this.learn(p, [`Who voted for you: ${against}.`, `Ti hanno votato: ${against}.`]);
     this.#dieByDay(p, "burned", [`${p.name} is burned at the stake.`, `${p.name} viene messo al rogo.`]);
     if (this.has(p, ...JESTERS)) {
       s.no_burn = s.number + 1;
@@ -1246,6 +1293,7 @@ export class Game {
     const lover = this.loverDyingWith(p);
     this.eliminate(p, cause);
     this.log(msg);
+    this.publish([cause === "burned" ? msg : [`${p.name} is out of the game.`, `${p.name} è fuori dal gioco.`]]);
     if (lover) {
       lover.marks.dies_night = this.s.number + 1;
       this.log([`${lover.name} will die next night, because of the bond between Juliet and Romeo.`,
@@ -1315,6 +1363,7 @@ export class Game {
     for (const p of this.alive()) {
       if (!condemned(p)) continue;
       this.eliminate(p, cause);
+      this.publish([[`${p.name} is out of the game.`, `${p.name} è fuori dal gioco.`]]);
       if (msg) this.log(msg(p.name));
     }
   }
@@ -1356,7 +1405,7 @@ export class Game {
       if (s.players.filter((p) => p.status === OUT && p.died_cursed).length >= 2 && !s.necro_announced) {
         add("necro", "warn", ["Two Cursed have been eliminated: announce it. Tomorrow morning, if the Necromancer is still in play, everyone else dies.",
           "Sono stati eliminati due Maledetti: annuncialo. Domani mattina, se il Negromante è ancora in gioco, muoiono tutti gli altri."],
-        () => { this.s.necro_announced = this.s.number; });
+        () => { this.s.necro_announced = this.s.number; this.publish([["Two Cursed players have been eliminated.", "Sono stati eliminati due giocatori Maledetti."]]); });
       }
       if (s.necro_announced && s.number > s.necro_announced) {
         add("massacre", "danger", ["The Necromancer is still in play: all players of any other Faction die.",
@@ -1386,7 +1435,11 @@ export class Game {
     if (inquisitor?.status === OUT && !s.templar_deadline && this.holder("templare") && inquisitor.out_when !== this.when()) {
       add("templar", "warn", [`The Inquisitor has been eliminated: announce the Templar's countdown of ${k} day(s).`,
         `L'Inquisitore è stato eliminato: annuncia il conto alla rovescia del Templare, ${k} giorni.`],
-      k ? () => { this.s.templar_deadline = this.s.number + mystics(); } : null);
+      k ? () => {
+        const days = mystics();
+        this.s.templar_deadline = this.s.number + days;
+        this.publish([[`The Templar has left on his crusade: ${days} day(s) to go.`, `Il Templare è partito per la sua crociata: giorni che mancano: ${days}.`]]);
+      } : null);
     }
     if (!s.templar_deadline || s.number < s.templar_deadline) return;
     if (!k) {
@@ -1435,6 +1488,7 @@ export class Game {
     if (!over) return;
     this.log(over[0]);
     this.log(["Winners:", "Vincono:"]);
+    this.publish([over[0], ["Winners:", "Vincono:"], ...over[1].map((line) => [`\u2022 ${line[0]}`, `\u2022 ${line[1]}`])], "end");
     for (const line of over[1]) this.log([`\u2022 ${line[0]}`, `\u2022 ${line[1]}`]);
   }
 

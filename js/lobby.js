@@ -184,15 +184,16 @@ export const lobbyActions = {
     if (!told()) tell();                  // if they vote, they have heard who is out
     if (Object.values(S.game.currentVotes(stage)).length && !await ask(tr("lb_poll_reset"))) return;
     votes[stage] = {};
+    S.game.s.voters[stage] = {};
     for (const { rid } of Object.values(lobby.poll?.points || {})) delete S.game.s.pointers[stage]?.[rid];
     lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, points: {}, open: true };
     const spy = stage === "accuse" && lobby.spied?.key === newsKey() ? lobby.spied.pid : null;
-    if (lobby.poll.to.includes(spy)) Object.assign(lobby.poll, { spy, votes: { [spy]: [spy] } });         // voting again does not make her forget what she saw
+    if (lobby.poll.to.includes(spy)) { lobby.poll.spy = spy; count(spy, [spy]); }         // voting again does not make her forget what she saw
     remember();
     changed();
   },
   tellNews: () => { tell(); toast(tr("lb_news_done")); changed(); },
-  pollStop: () => { noteSpy(); lobby.poll = null; remember(); changed(); },
+  pollStop: () => { noteSpy(); for (const pid of Object.keys(lobby.poll.votes)) count(pid, []); lobby.poll = null; remember(); changed(); },
   pollClose: () => closePoll(),
 };
 /** Someone new, once the game has begun: the Moderator says whose seat it is. */
@@ -213,7 +214,7 @@ const names = () => S.game.s.players.map((p) => p.name).join("|");
 const newsKey = () => `${S.game.when()}/${names()}`;
 /** Today's announcements, if they have already been read and sent to the phones. */
 const told = () => S.game && isDay() && lobby.told?.key === newsKey() ? lobby.told : null;
-function tell() { lobby.told = { key: newsKey(), lines: S.game.announcements() }; remember(); }
+function tell() { lobby.told = { key: newsKey(), lines: S.game.announcements() }; S.game.publish(lobby.told.lines, "news"); remember(); }
 /** Nobody learns from the phone who died, before the Moderator has said it. */
 const knownOut = (p) => p.status === OUT && (p.out_when !== `N${S.game.s.number}` || Boolean(told()));
 const cardOf = (p) => p?.role ? `${p.pid}/${p.role}/${names()}` : "";
@@ -229,13 +230,27 @@ const peopleFor = (stage, p) => stage === "runoff" ? S.game.s.accused.map((x) =>
 const pollVoters = (stage) => S.game.voters(stage).filter((p) => byName(p.name));
 const nameOf = (pid) => S.game.player(pid)?.name || "?";
 
+/** A vote, or a pointing, takes effect at once, like those written by the Moderator. */
+function count(pid, to, points = null) {
+  const poll = lobby.poll, aimed = (S.game.s.pointers[poll.stage] ??= {}), before = poll.points[pid];
+  if (before) delete aimed[before.rid];
+  if (points) { aimed[points.rid] = [...points.to]; poll.points[pid] = points; } else delete poll.points[pid];
+  S.game.setVoter(poll.stage, pid, to, true);
+  poll.votes[pid] = to;
+}
+/** The Moderator wrote down whom someone votes for: if they have a phone, it will show it. */
+export function votedByHand(pid, to) {
+  const poll = isOpen() && lobby.poll;
+  if (poll?.open && poll.to.includes(pid) && pid !== poll.spy) { delete poll.points[pid]; if (to.length) poll.votes[pid] = to; else delete poll.votes[pid]; remember(); }
+}
+
 function takeVote(m, msg) {
   const poll = lobby.poll, p = playerOf(m);
   if (!poll?.open || poll.id !== msg.id || !p || !poll.to.includes(p.pid) || !Array.isArray(msg.for)) return;
   if (poll.spy === p.pid) return;                     // she has seen the votes: no second thoughts
   if (msg.power && isSpy(poll.stage, p)) {
     poll.spy = p.pid;
-    poll.votes[p.pid] = [p.pid];
+    count(p.pid, [p.pid]);
     lobby.spied = { key: newsKey(), pid: p.pid };
     remember();
     if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
@@ -244,21 +259,16 @@ function takeVote(m, msg) {
   const people = peopleFor(poll.stage, p).map((x) => x.pid), chosen = [...new Set(msg.for)].filter((x) => people.includes(x));
   const power = msg.power && chosen.length ? S.game.pointingPower(poll.stage, p) : null, onlyPoints = power && !power.votes;
   if (chosen.length > 1 && !(onlyPoints ? power.many : S.game.votesForMany(p))) return;
-  poll.votes[p.pid] = onlyPoints ? [] : chosen;
-  if (power) poll.points[p.pid] = { rid: power.rid, to: chosen }; else delete poll.points[p.pid];
+  count(p.pid, onlyPoints ? [] : chosen, power && { rid: power.rid, to: chosen });
   remember();
   if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
 }
 
-/** Count: the votes from the phones are added to those written by hand meanwhile. */
+/** No more votes from the phones. They have been counted as they came. */
 function closePoll() {
-  const poll = lobby.poll, votes = (S.game.s.votes[poll.stage] ??= {});
-  if (!poll.open) return;
+  const poll = lobby.poll;
+  if (!poll?.open) return;
   poll.open = false;
-  for (const pid of Object.values(poll.votes).flat()) votes[pid] = (Number(votes[pid]) || 0) + 1;
-  for (const { rid, to } of Object.values(poll.points)) (S.game.s.pointers[poll.stage] ??= {})[rid] = [...to];       // same effect as pointing written by the Moderator
-  const line = (none) => Object.entries(poll.votes).filter(([pid, to]) => to.length || !poll.points[pid]).map(([pid, to]) => `${nameOf(pid)} \u2192 ${to.map(nameOf).join(", ") || none}`).join("; ");
-  if (Object.values(poll.votes).some((to) => to.length)) S.game.log([`Votes from the phones: ${line("no one")}.`, `Voti dai telefoni: ${line("nessuno")}.`]);
   noteSpy();
   toast(tr("lb_poll_done"));
   remember();
@@ -288,14 +298,15 @@ function stateFor(m) {
   if (!S.game) return { ...base, stage: "lobby" };
   const s = S.game.s, p = playerOf(m), poll = lobby.poll;
   if (!p) return { ...base, stage: S.ui.table ? "lobby" : "waiting" };
-  const role = ROLES[p.role], latent = Boolean(role?.group && !S.setup.tell);
+  const role = ROLES[p.role], latent = Boolean(role?.group && !S.setup.tell && !p.marks.wolf);
   const state = {
     ...base, stage: s.ended ? "over" : "game", night: s.phase === NIGHT && !S.announce, day: s.number,
     // Only what the player has been told: never curses, infection or protections
-    card: { role: latent ? null : p.role, latent, spirit: p.status !== ALIVE ? p.spirit : null,
+    card: { role: latent ? null : p.role, latent, faction: S.game.faction(p), spirit: p.status !== ALIVE ? p.spirit : null,
       marks: ["spawn_vampiri", "spawn_nosferatu", "wolf", "criminal"].filter((k) => p.marks[k]),
       dark: S.game.naturalDark(p), mystic: S.game.isMystic(p) },
     known: S.game.knownBy(p),
+    diary: s.public.map(([when, , msg]) => [when, msg]),
     // Whether there are Spirits is told, which ones is not
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
       talismans: s.selected.filter((r) => kind(r) === "talisman") },
@@ -315,6 +326,7 @@ function stateFor(m) {
 export function tidyLobby() {
   if (!isOpen()) return;
   if (lobby.poll && lobby.poll.key !== pollKey()) { lobby.poll = null; remember(); }
+  if (told() && !S.game.s.public.some(([when, tag]) => when === S.game.when() && tag === "news")) S.game.publish(told().lines, "news");      // "Undo" took it away, but they have heard it
   for (const m of lobby.members) m.waiting = !seating() && !playerOf({ name: m.name });
 }
 
