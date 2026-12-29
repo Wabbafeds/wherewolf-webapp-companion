@@ -23,7 +23,14 @@ function roleRow(rid, special) {
     <label class="pick${S.setup.random.has(rid) ? " rand" : ""}"><input type="checkbox" id="r-${rid}" data-c="pick" data-id="${rid}"${on ? " checked" : ""}><span>${esc(roleName(rid))}${tags(r)}</span></label>
     <button class="sq bare soft" data-a="info" data-id="${rid}" aria-expanded="${open}" aria-label="${esc(tr("w_what"))}: ${esc(roleName(rid))}">?</button>
     ${special ? "" : `<label class="ex"><input type="checkbox" id="x-${rid}" data-c="exclude" data-id="${rid}"${ex ? " checked" : ""}>${esc(tr("exclude_role_label"))}</label>`}
-  </div>${open ? `<p class="about">${esc(L(r.description))}</p>` : ""}</div>`;
+  </div>${open ? `<p class="about">${esc(L(r.description))}</p>` : ""}${rid === "monaco" && on ? monkBox() : ""}</div>`;
+}
+/** Right under the Monk: the roles he will be shown. */
+function monkBox() {
+  const shown = monacoShown();
+  return `<details class="tell"${S.ui.monaco ? " open" : ""} data-t="monaco"><summary>${esc(tr("monaco_reveal_group"))} (${shown.length})<small>${esc(shown.map(roleName).join(", ") || tr("monaco_no_roles_picked_label"))}</small></summary>
+    <p class="hint">${esc(tr("w_monaco_info"))}</p>
+    <div class="opts">${monacoPool().map((r) => `<label><input type="checkbox" id="k-${r}" data-c="monaco" data-id="${r}"${S.setup.monaco.has(r) ? " checked" : ""}>${esc(roleName(r))}</label>`).join("")}</div></details>`;
 }
 
 /** A faction (or the Spirits, or the Talismans) that can be folded away. Folded, it still tells who is in the game. */
@@ -75,9 +82,6 @@ export function setupView() {
     <section class="card stack"><h3>${esc(tr("random_group"))}</h3><div class="row"><label class="grow row"><span class="soft grow">${esc(tr("w_random_label"))}</span>
       <input id="target" type="number" inputmode="numeric" min="1" max="60" data-i="target" value="${S.ui.target}" style="width:76px"></label></div>
       <div class="row"><button class="grow" data-a="random">${esc(tr("w_random_go"))}</button>${p.random.size ? `<button data-a="unrandom">${esc(tr("w_random_undo"))}</button>` : ""}</div></section>
-    ${p.selected.has("monaco") ? `<section class="card"><h3>${esc(tr("monaco_reveal_group"))} (${monacoShown().length})</h3><p class="hint">${esc(tr("w_monaco_info"))}</p>
-      <details${S.ui.monaco ? " open" : ""} data-t="monaco"><summary style="min-height:44px;padding-top:10px">${esc(monacoShown().map(roleName).join(", ") || tr("monaco_no_roles_picked_label"))}</summary>
-      <div class="opts">${monacoPool().map((r) => `<label><input type="checkbox" id="k-${r}" data-c="monaco" data-id="${r}"${p.monaco.has(r) ? " checked" : ""}>${esc(roleName(r))}</label>`).join("")}</div></details></section>` : ""}
     <div class="wide">${start}</div>
   </div></div><div class="go narrow">${start}</div>`;
 }
