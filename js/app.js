@@ -10,8 +10,8 @@ import { dealInSecret, reveal, seats, showMonk, startGame, table } from "./playe
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, toggleVoter, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
-import { assignSeat, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
-import { cardsFor, loadPictures, pictures, setPicture } from "./art.js";
+import { assignSeat, joinedText, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
+import { cardsFor, loadPictures, pictures, setPicture, unzip } from "./art.js";
 import { install, installHtml, startOffline } from "./install.js";
 
 const THEMES = ["blood", "violet", "light"];
@@ -57,6 +57,7 @@ export function render() {
   if (S.view === "setup") filterRoles();
   if (S.view === "live") tick();
   drawSide();
+  if ($("joined")) $("joined").textContent = joinedText();
   if (sheet) { const top = sheet.d.scrollTop; sheet.d.innerHTML = sheet.draw(); sheet.d.scrollTop = top; }
   if (focus) $(focus)?.focus({ preventScroll: true });
   if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
@@ -79,8 +80,12 @@ const picturesSheet = () => {
     <p>${esc(tr("w_pictures_info"))}</p><p class="hint">${esc(tr("w_pictures_where"))}</p><p>${esc(tr("w_pictures_n", { n }))}</p>
     <button class="main" data-a="addPictures">${esc(tr("w_pictures_add"))}</button>${n ? `<button class="bad" data-a="dropPictures">${esc(tr("w_pictures_drop"))}</button>` : ""}</div>`;
 };
-async function addPictures(files) {
-  const lost = [];
+async function addPictures(chosen) {
+  const lost = [], files = [];
+  for (const file of chosen) {
+    if (!/\.zip$/i.test(file.name)) files.push(file);
+    else try { files.push(...await unzip(file)); } catch (e) { console.error(e); lost.push(file.name); }
+  }
   for (const file of files) {
     const ids = picFor ? [picFor] : cardsFor(file.name);
     try { for (const id of ids) await setPicture(id, file); } catch (e) { console.error(e); ids.length = 0; }

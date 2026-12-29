@@ -67,6 +67,29 @@ export function cover() {
   box.onclick = () => { box.hidden = true; box.innerHTML = ""; box.onclick = null; };
 }
 
+const HOLD = 1000;
+/** Something for the players to look at, full screen. Only a long press closes it: a stray tap must not show them the game. */
+export function holdScreen(html) {
+  const box = $("over");
+  let timer = 0;
+  const end = () => {
+    clearTimeout(timer);
+    box.hidden = true;
+    box.innerHTML = "";
+    document.exitFullscreen?.().catch(() => {});
+  };
+  box.onclick = null;
+  box.innerHTML = `<div class="reveal">${html}<button class="hold">${esc(tr("monk_hold"))}</button></div>`;
+  const hold = box.querySelector(".hold"), stop = () => { clearTimeout(timer); hold.classList.remove("on"); };
+  hold.onpointerdown = () => { stop(); hold.classList.add("on"); timer = setTimeout(end, HOLD); };
+  hold.onpointerup = hold.onpointerleave = hold.onpointercancel = stop;
+  hold.oncontextmenu = (e) => e.preventDefault();
+  hold.onclick = (e) => { if (!e.detail) end(); };                // from the keyboard
+  box.hidden = false;
+  box.scrollTop = 0;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
 let lock = null;
 export async function stayAwake() {
   const want = S.view === "live" && (S.game || isOpen()) && document.visibilityState === "visible";

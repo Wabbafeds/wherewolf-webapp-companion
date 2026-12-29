@@ -84,7 +84,7 @@ export const pictures = {};             // id of the card -> address of the pict
 export function emblem(id, cls = "") {
   const key = id in FACTIONS || id === "spirit" || id === "talisman" ? FACTION[id] : id;
   const shadow = SHADOW.includes(id in FACTIONS ? id : ROLES[id]?.faction);
-  return `<span class="em ${cls}${shadow ? " sh" : ""}" aria-hidden="true">${pictures[id] ? `<img src="${pictures[id]}" alt="">` : `<svg viewBox="0 0 24 24">${GLYPHS[key] || GLYPHS.viaggiatore}</svg>`}</span>`;
+  return `<span class="emb ${cls}${shadow ? " sh" : ""}" aria-hidden="true">${pictures[id] ? `<img src="${pictures[id]}" alt="">` : `<svg viewBox="0 0 24 24">${GLYPHS[key] || GLYPHS.viaggiatore}</svg>`}</span>`;
 }
 
 /** The landscape behind the number of the night or of the day: woods under the moon, or roofs against the sun. */
@@ -132,6 +132,25 @@ export async function setPicture(id, file) {
   const cards = await box("readwrite");
   await wait(blob ? cards.put(blob, id) : cards.delete(id));
   show(id, blob);
+}
+
+/** The pictures inside a zip, as files. */
+export async function unzip(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer()), view = new DataView(bytes.buffer), out = [];
+  let end = bytes.length - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("not a zip");
+  for (let i = 0, at = view.getUint32(end + 16, true); i < view.getUint16(end + 10, true); i++) {
+    const method = view.getUint16(at + 10, true), size = view.getUint32(at + 20, true), long = view.getUint16(at + 28, true), start = view.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + long)), from = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+    at += 46 + long + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
+    if (!/\.(jpe?g|png|webp|avif|gif)$/i.test(name) || /(^|\/)(__MACOSX|\.)/.test(name)) continue;
+    let content = new Blob([bytes.subarray(from, from + size)]);
+    if (method === 8) content = await new Response(content.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    else if (method) continue;
+    out.push(new File([content], name.split("/").pop()));
+  }
+  return out;
 }
 
 const bare = (x) => x.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");

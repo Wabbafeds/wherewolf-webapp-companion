@@ -4,7 +4,7 @@ import { emblem } from "./art.js";
 import { FACTIONS, ROLES } from "./data.js";
 import { Game, newPlayer, newState } from "./rules.js";
 import { byName, facName, L, monacoShown, playerRoles, possibleIds, roleName, S, selectedIds, tr } from "./state.js";
-import { $, ask, esc, plain, tell } from "./ui.js";
+import { $, ask, esc, holdScreen, plain, tell } from "./ui.js";
 import { shuffle } from "./setup.js";
 import { touched } from "./live.js";
 import { go } from "./app.js";
@@ -120,25 +120,5 @@ export async function dealInSecret() {
   if (!byHand.length || await reveal(byHand)) startGame(dealt);
 }
 
-const HOLD = 1000;
-/** The roles for the Monk, full screen. Only a long press closes it: a stray tap must not show him the calls. */
-export function showMonk() {
-  const box = $("over");
-  let timer = 0;
-  const end = () => {
-    clearTimeout(timer);
-    box.hidden = true;
-    box.innerHTML = "";
-    document.exitFullscreen?.().catch(() => {});
-  };
-  box.onclick = null;
-  box.innerHTML = `<div class="reveal"><p class="who1">${esc(tr("monk_title"))}</p><i class="orn"></i>${monacoShown().map((r) => `<div class="shownrole">${emblem(r, "med")}<p class="card1">${esc(roleName(r))}</p></div>`).join("")}<button class="hold">${esc(tr("monk_hold"))}</button></div>`;
-  const hold = box.querySelector(".hold"), stop = () => { clearTimeout(timer); hold.classList.remove("on"); };
-  hold.onpointerdown = () => { stop(); hold.classList.add("on"); timer = setTimeout(end, HOLD); };
-  hold.onpointerup = hold.onpointerleave = hold.onpointercancel = stop;
-  hold.oncontextmenu = (e) => e.preventDefault();
-  hold.onclick = (e) => { if (!e.detail) end(); };                // from the keyboard
-  box.hidden = false;
-  box.scrollTop = 0;
-  document.documentElement.requestFullscreen?.().catch(() => {});
-}
+/** The roles for the Monk, full screen. */
+export const showMonk = () => holdScreen(`<p class="who1">${esc(tr("monk_title"))}</p><i class="orn"></i>${monacoShown().map((r) => `<div class="shownrole">${emblem(r, "med")}<p class="card1">${esc(roleName(r))}</p></div>`).join("")}`);

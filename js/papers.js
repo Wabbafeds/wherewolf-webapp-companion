@@ -33,7 +33,7 @@ function storytellerPaper() {
   const calls = (sec, list, title) => {
     const st = stepsFor(list, possible);
     if (!st.length && sec === "morning") return "";
-    return `<h2>${esc(tr(title))}</h2>${st.length ? `<p><em class="do">[${esc(tr("calls_legend"))}]</em></p>` : `<p>${esc(tr("no_roles_with_every_night"))}</p>`}` + st.map((x, i) => {
+    return `<h2>${esc(tr(title))}</h2>${st.length ? `<p class="keep"><em class="do">[${esc(tr("calls_legend"))}]</em></p>` : `<p>${esc(tr("no_roles_with_every_night"))}</p>`}` + st.map((x, i) => {
       const crew = [...x.roles, ...(x.also || [])].filter((r) => r in ROLES), here = crew.filter((r) => sel.includes(r)), away = crew.filter((r) => !sel.includes(r));
       const presence = crew.length > 1 ? [here.length ? `${esc(tr("in_game_label"))}: ${here.map((r) => `<b>${esc(L(ROLES[r].name))}</b>`).join(", ")}` : "",
         away.length ? `<span class="no">${esc(tr("not_in_game_label"))}: ${away.map((r) => `<s>${esc(L(ROLES[r].name))}</s>`).join(", ")}</span>` : ""].filter(Boolean).join(" \u2014 ") : "";

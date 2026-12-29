@@ -86,7 +86,7 @@ function blocksOf(root) {
       const [size, before, after, bold, italic, centred] = style, item = x.tagName === "LI", indent = item ? 14 : 0;
       const lines = wrap(pieces(x, { color: INK, bold: Boolean(bold), italic: Boolean(italic || (slanted && item)), strike: false }), size, PAGE.w - 2 * MARGIN - indent);
       if (!lines.length) continue;
-      out.push({ lines, size, before, after, centred, item, indent, whole, heading: /^H/.test(x.tagName), fresh });
+      out.push({ lines, size, before, after, centred, item, indent, whole, heading: /^H/.test(x.tagName) || x.classList.contains("keep"), fresh });
       fresh = false;
     }
   };

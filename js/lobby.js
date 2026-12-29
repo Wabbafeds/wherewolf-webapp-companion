@@ -9,7 +9,7 @@ import { kind, ROLES } from "./data.js";
 import { ALIVE, NIGHT, OUT, PEACE } from "./rules.js";
 import { roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
-import { ask, esc, plain, toast } from "./ui.js";
+import { ask, closeSheet, esc, holdScreen, plain, toast } from "./ui.js";
 import { clock, isDay } from "./live.js";
 import { render } from "./app.js";
 import { cleanCode, listen, loadPeer, PREFIX, random, sameName, send, SERVER, showCode, VERSION } from "./net.js";
@@ -207,6 +207,10 @@ export const lobbyActions = {
     remember();
     toast(tr("lb_recap_done"));
     changed();
+  },
+  lobbyFull: () => {
+    closeSheet();
+    holdScreen(`<p class="who1">${esc(tr("lb_scan"))}</p><div class="qr">${renderSVG(address(), { border: 2, ecc: "M" })}</div><p class="code">${esc(showCode(lobby.code))}</p><p class="joined" id="joined">${esc(joinedText())}</p>`);
   },
   tellNews: () => { tell(); toast(tr("lb_news_done")); changed(); },
   pollStop: () => { noteSpy(); for (const pid of Object.keys(lobby.poll.votes)) count(pid, []); lobby.poll = null; remember(); changed(); },
@@ -427,11 +431,13 @@ function body() {
   if (!isOpen()) return `<p class="hint">${esc(tr("lb_info"))}</p><button class="main" data-a="lobbyOpen">${esc(tr("lb_open"))}</button><p class="hint">${esc(tr("lb_privacy"))}</p>`;
   const local = /^(localhost|127\.|\[::1\])/.test(location.hostname), members = [...lobby.members].sort((a, b) => Number(b.waiting || 0) - Number(a.waiting || 0));
   return `${lobby.state === "ready" ? "" : `<p class="note warn">${esc(tr("lb_connecting"))}</p>`}${local ? `<p class="note warn">${esc(tr("lb_localhost"))}</p>` : ""}
-    <div class="qr">${renderSVG(address(), { border: 2, ecc: "M" })}</div><p class="code">${esc(showCode(lobby.code))}</p><p class="hint link">${esc(address())}</p>
+    <div class="qr">${renderSVG(address(), { border: 2, ecc: "M" })}</div><button class="main" data-a="lobbyFull">${esc(tr("lb_full"))}</button><p class="code">${esc(showCode(lobby.code))}</p><p class="hint link">${esc(address())}</p>
     ${navigator.share ? `<button data-a="lobbyShare">${esc(tr("lb_share"))}</button>` : ""}
     <div><h3>${esc(tr("lb_members"))} (${lobby.members.filter((m) => online(m)).length}/${lobby.members.length})</h3>${members.map(memberRow).join("") || `<p class="hint">${esc(tr("lb_nobody"))}</p>`}</div>
     <p class="hint">${esc(tr("lb_awake"))}</p><button class="bad" data-a="lobbyClose">${esc(tr("lb_close"))}</button>`;
 }
+/** Who is in, for the full screen code: kept up to date by the page. */
+export const joinedText = () => { const on = lobby.members.filter((m) => online(m)).map((m) => m.name); return `${tr("lb_members")} (${on.length}/${lobby.members.length})${on.length ? `: ${on.join(", ")}` : ""}`; };
 export const lobbySheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("lb_title"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>${body()}</div>`;
 
 /** Above the list of the players, before the game. */
