@@ -194,7 +194,7 @@ function callsTab() {
     info = `<div class="card">${esc(tr("live_infected_show"))}: <b>${sick.length}</b> (${esc(sick.map((p) => p.name).join(", ") || tr("live_none"))})</div>`;
   }
   let monk = "";
-  if (sid === "monaco" && sel.includes("monaco")) monk = `<div class="card">${esc(tr("monaco_roles_shown_label"))}: <b>${esc(monacoShown().map(roleName).join(", ") || tr("monaco_no_roles_picked_label"))}</b></div>`;
+  if (sid === "monaco" && sel.includes("monaco")) monk = `<div class="card">${esc(tr("monaco_roles_shown_label"))}: <b>${esc(monacoShown().map(roleName).join(", ") || tr("monaco_no_roles_picked_label"))}</b>${monacoShown().length ? `<div class="row" style="margin-top:10px"><button class="main grow" data-a="showMonk">${esc(tr("monk_show"))}</button></div>` : ""}</div>`;
   const notes = remindersFor(section(), sel).filter((n) => (n.roles || []).some((r) => step.roles.includes(r)))
     .map((n) => [L(n.name), compose(n, sel)]).filter((n) => n[1]);
   const crew = [...step.roles, ...(step.also || [])];

@@ -235,6 +235,8 @@ dialog .ends button{flex:1 1 120px}
 .reveal .card1{font-size:clamp(36px,11vw,64px);line-height:1.05;font-weight:800;color:#c3b8f2}
 .reveal .txt{font-size:18px}
 .reveal button{font-size:18px;padding:12px 26px;background:#25242f;border-color:#3d3b4b;color:#e6e4ee}
+.reveal .hold{margin-top:24px;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:linear-gradient(#6f5bc4,#6f5bc4) no-repeat 0/0 100%,#25242f}
+.reveal .hold.on{background-size:100% 100%,auto;transition:background-size 1s linear}
 .reveal button.main{background:#6f5bc4;color:#fff}
 
 /* papers */

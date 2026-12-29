@@ -6,7 +6,7 @@ import { dirty, emptySetup, fingerprint, L, playerRoles, readDoc, S, setupName, 
 import { autosave, download, fileName, importFiles, keep, library, mayLeave, openEntry, saved, saveGame, saveSetup, store, today } from "./saves.js";
 import { $, ask, askMany, closeSheet, cover, dialog, esc, ICON, openSheet, plain, sheet, stayAwake, tell, toast } from "./ui.js";
 import { exclude, excludedSheet, fillAtRandom, filterRoles, setupChanged, setupView, shuffle } from "./setup.js";
-import { dealInSecret, reveal, seats, startGame, table } from "./players.js";
+import { dealInSecret, reveal, seats, showMonk, startGame, table } from "./players.js";
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, toggleVoter, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
@@ -169,6 +169,7 @@ const CLICK = {
       for (const st of Object.values(s.pointers)) for (const r of Object.keys(st)) st[r] = st[r].filter((x) => x !== p.pid);
     });
   },
+  showMonk,
   showAgain: (d) => { const p = who(d); closeSheet(); return reveal([{ name: p.name, role: p.role }], true); },
   // votes
   whoVoted: (d) => { S.ui.who = S.ui.who === d.id ? null : d.id; render(); }, voter: (d) => { toggleVoter(d.id, d.v); render(); },
