@@ -10,6 +10,7 @@ import { dealInSecret, reveal, seats, startGame, table } from "./players.js";
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
+import { assignSeat, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
 import { install, installHtml, startOffline } from "./install.js";
 
 // ----------------------------------------------------------------- frames
@@ -32,6 +33,7 @@ function renderSoon() {
 export function render() {
   if (leavingField) return renderSoon();
   clearTimeout(waiting);
+  tidyLobby();
   const active = document.activeElement, focus = active?.id && active !== document.body ? active.id : null;
   const y = scrollY;
   document.documentElement.dataset.theme = S.dark ? "dark" : "light";
@@ -55,10 +57,11 @@ export function render() {
   if (Math.abs(scrollY - y) > 2) scrollTo(0, y);
   stayAwake();
   autosave();
+  syncPhones();
 }
 
 const menuSheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_menu"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
-  <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
+  <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="lobby">${esc(tr("lb_title"))}</button><button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
   <div class="opts"><label><input type="checkbox" data-c="dark" id="m-dark"${S.dark ? " checked" : ""}>${esc(tr("w_dark"))}</label><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.side ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
   <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_language"))}</span><select data-c="lang" id="m-lang"><option value="1"${S.lang ? " selected" : ""}>Italiano</option><option value="0"${S.lang ? "" : " selected"}>English</option></select></label>
   ${installHtml()}<p class="hint">${esc(tr("w_about"))}</p></div>`;
@@ -79,6 +82,7 @@ const CLICK = {
   doc: (d) => { S.doc = d.v; scrollTo(0, 0); render(); },
   menu: () => openSheet(menuSheet),
   closeSheet, cover, saveSetup: () => { closeSheet(); return saveSetup(); }, saveGame: () => { closeSheet(); return saveGame(); }, saveGameAs: () => saveGame(true),
+  lobby: () => { closeSheet(); openSheet(lobbySheet); }, ...lobbyActions,
   info: (d) => { S.ui.info.has(d.id) ? S.ui.info.delete(d.id) : S.ui.info.add(d.id); render(); },
   random: fillAtRandom,
   unrandom: () => { for (const r of S.setup.random) S.setup.selected.delete(r); S.setup.random.clear(); setupChanged(); },
@@ -242,7 +246,7 @@ const CHANGE = {
   opt: (_d, el) => { pickFor(callNow().id).opt = el.checked; render(); },
   crimeWho: (_d, el) => { S.ui.crime.who = el.value; S.ui.crime.target = ""; render(); },
   crimeTarget: (_d, el) => { S.ui.crime.target = el.value; render(); },
-  pname: (d, el) => { const v = plain(el.value); v ? change(() => { who(d).name = v; }) : render(); },
+  pname: (d, el) => { const v = plain(el.value); v ? change(() => { renamed(who(d).name, v); who(d).name = v; }) : render(); },
   pnote: (d, el) => change(() => { who(d).note = plain(el.value); }),
   prole: (d, el) => change(() => { const p = who(d), r = el.value || null; if (!p.first_role || p.first_role === p.role) p.first_role = r; p.role = r; }),
   pspirit: (d, el) => change(() => { who(d).spirit = el.value || null; }),
@@ -260,6 +264,7 @@ const CHANGE = {
     if (p && await ask(`${tr("live_monster")} ${p.name}?`)) { S.game.monsterRevenge(p.pid); touched(); } else render();
   },
   findPlayers: (_d, el) => { S.ui.find.players = Number(el.value); render(); }, findSort: (_d, el) => { S.sort = el.value; render(); },
+  lobbySeat: (d, el) => { if (el.value) assignSeat(d.id, el.value); },
   dark: (_d, el) => { S.dark = el.checked; render(); }, side: (_d, el) => { S.side = el.checked; render(); },
   lang: (_d, el) => { S.lang = Number(el.value); render(); },
 };
@@ -280,7 +285,7 @@ const INPUT = {
   },
   votes: (d, el) => { storeVotes(d.id, Number(el.value)); refreshVotes(); },
   target: (_d, el) => { S.ui.target = Math.max(1, Math.min(60, Number(el.value) || 1)); },
-  seatName: (d, el) => { table()[d.n].name = el.value; },
+  seatName: (d, el) => { const row = table()[d.n]; renamed(row.name, el.value); row.name = el.value; },
 };
 
 async function run(fn, el) {
@@ -350,5 +355,6 @@ document.addEventListener("keydown", (e) => {
   if (S.base === null) S.base = fingerprint();
   if (S.setupBase === null) S.setupBase = setupPrint();
   render();
+  resumeLobby();
   startOffline();
 }

@@ -967,19 +967,25 @@ export class Game {
   }
 
   /**
-   * How many votes should be cast: [number, true if it is only a minimum].
-   * Everyone in play votes, and so do the Spirits; not whoever is using a
+   * Who votes: everyone in play, and the Spirits; not whoever is using a
    * pointing power, nor, at the Runoff, the Accused outside the City.
    */
-  expectedVotes(stage) {
+  voters(stage) {
     const city = this.cityAlive(), aiming = this.pointerRoles(stage).filter((r) => r !== "borgomastro" && this.pointer(stage, r).length);   // the Mayor also votes
-    const voters = this.s.players.filter((p) => {
+    return this.s.players.filter((p) => {
       const spirit = p.status === OUT && SPIRITS.includes(p.spirit) && !(p.spirit === "spettro" && this.roleActive("medium"));
       if (p.status !== ALIVE && !spirit) return false;
       if (stage === "runoff" && this.s.accused.includes(p.pid) && !city.includes(p)) return false;
       return !aiming.some((r) => p.spirit === r || (p.status === ALIVE && p.role === r));
     });
-    return [voters.length, voters.some((p) => p.spirit === "presenza" || (p.status === ALIVE && this.has(p, "mercante")))];
+  }
+  /** The Merchant and the Presence may vote for as many players as they like. */
+  votesForMany(p) { return p.spirit === "presenza" || (p.status === ALIVE && this.has(p, "mercante")); }
+
+  /** How many votes should be cast: [number, true if it is only a minimum]. */
+  expectedVotes(stage) {
+    const voters = this.voters(stage);
+    return [voters.length, voters.some((p) => this.votesForMany(p))];
   }
 
   /** Votes still missing (positive) or too many (negative); 0 if the count is plausible. */

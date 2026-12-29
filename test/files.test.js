@@ -12,12 +12,12 @@ const roles = json("roles"), factions = json("factions"), calls = json("calls"),
 
 test("sw.js lists every file of the app", () => {
   const listed = [...text("sw.js").match(/const FILES = \[(.*?)\];/s)[1].matchAll(/"(.*?)"/g)].map((m) => m[1]);
-  const real = ["./", "style.css", "manifest.webmanifest", ...["js/", "data/", "icons/"].flatMap(files)];
+  const real = ["./", "join.html", "style.css", "manifest.webmanifest", ...["js/", "lib/", "data/", "icons/"].flatMap(files)];
   assert.deepEqual([...listed].sort(), real.sort());
 });
 
 test("the page and the manifest point to files that exist", () => {
-  const links = [...text("index.html").matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  const links = [...(text("index.html") + text("join.html")).matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   for (const path of [...links, ...JSON.parse(text("manifest.webmanifest")).icons.map((i) => i.src)]) assert.ok(existsSync(new URL(path, root)), path);
 });
 

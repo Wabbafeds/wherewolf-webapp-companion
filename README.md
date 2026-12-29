@@ -8,6 +8,7 @@ Aiuto per il Moderatore: app web per chi conduce le partite di **Wherewolf**: si
 
 - **Preparazione**: scegli ruoli, Spiriti e Talismani, escludi singoli ruoli o intere Fazioni, completa a caso.
 - **Partita**: distribuzione segreta passando il telefono, chiamate della notte da leggere ad alta voce, effetti dei poteri, annunci del mattino, voti e ballottaggio, avvisi, diario e fine partita. Ogni risultato è un suggerimento: decide sempre il Moderatore, e si può annullare.
+- **Lobby** (facoltativa): i giocatori inquadrano un QR, scrivono il nome e dal proprio telefono vedono il loro ruolo, consultano i ruoli possibili e votano.
 - **Documenti**: copione del Moderatore e guida per i giocatori, da stampare o condividere in PDF.
 - **Archivio**: preparazioni e partite salvate, da cercare per nome, ruolo, numero di giocatori o Fazioni presenti.
 
@@ -24,18 +25,27 @@ Aiuto per il Moderatore: app web per chi conduce le partite di **Wherewolf**: si
 
 Dopo la prima apertura funziona anche senza internet. Quando c'è una versione nuova, l'app lo segnala.
 
+## Lobby
+
+Si apre dalla schermata dei giocatori o dal menu e serve internet. A mettere in contatto i telefoni è il server pubblico di [PeerJS](https://peerjs.com): vede il codice della lobby e gli indirizzi di rete, non nomi, ruoli o voti, che viaggiano cifrati fra i telefoni. Per scoprire il proprio indirizzo i telefoni contattano anche un server di Google (STUN). Se due telefoni non riescono a parlarsi direttamente, i messaggi cifrati passano da un ripetitore dello stesso servizio.
+
+Chi si scollega rientra da solo, o scrivendo lo stesso nome. Il telefono del Moderatore deve restare acceso con l'app aperta. Chi non ha il telefono gioca come sempre.
+
 ## Salvataggi
 
 Restano solo nel browser del dispositivo: non viene inviato nulla. Per spostarli o tenerne una copia usa **Archivio → Esporta tutto** e poi **Importa file**. Su iPhone conviene installare l'app: Safari può cancellare i dati dei siti non usati da un po'.
 
 ## Per chi vuole modificarla
 
-HTML, CSS e JavaScript senza librerie né passaggi di compilazione: i file del repository sono già l'app.
+HTML, CSS e JavaScript senza passaggi di compilazione: i file del repository sono già l'app.
 
 | | |
 |---|---|
 | `data/` | ruoli, Fazioni, chiamate, promemoria e testi, sempre in coppia `[inglese, italiano]` |
 | `js/rules.js` | le regole della partita, indipendenti dalla pagina |
+| `join.html`, `js/guest.js` | la pagina dei giocatori |
+| `js/lobby.js`, `js/net.js` | la lobby dal lato del Moderatore; in `net.js` si può indicare un proprio server |
+| `lib/` | PeerJS e uqr (licenza MIT) |
 | `js/` (il resto) | schermate, salvataggi, installazione |
 | `sw.js` | uso senza internet; elenca i file dell'app: aggiornalo se ne aggiungi o togli uno |
 

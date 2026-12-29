@@ -9,14 +9,16 @@
 // or removed: then update this list (the tests check it).
 
 const FILES = [
-  "./", "style.css", "manifest.webmanifest",
-  "js/app.js", "js/archive.js", "js/data.js", "js/install.js", "js/live.js", "js/papers.js", "js/pdf.js",
+  "./", "join.html", "style.css", "manifest.webmanifest",
+  "js/app.js", "js/archive.js", "js/data.js", "js/guest.js", "js/install.js", "js/live.js", "js/lobby.js", "js/net.js", "js/papers.js", "js/pdf.js",
   "js/players.js", "js/rules.js", "js/saves.js", "js/setup.js", "js/state.js", "js/ui.js",
+  "lib/peerjs.min.js", "lib/uqr.js",
   "data/calls.json", "data/factions.json", "data/glossary.json", "data/reminders.json", "data/roles.json", "data/texts.json",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
 ];
-const LIVE = "wherewolf", NEXT = "wherewolf-next";        // the version in use, and the one that will replace it
-const scope = self.registration.scope, urls = FILES.map((f) => new URL(f, scope).href);
+const scope = self.registration.scope, site = new URL(scope).pathname.split("/").filter(Boolean).pop() || "";
+const LIVE = `wherewolf${["", "wherewolf-webapp-companion"].includes(site) ? "" : `-${site}`}`, NEXT = `${LIVE}-next`;      // the version in use, and the one that will replace it; other copies on the same account have their own
+const urls = FILES.map((f) => new URL(f, scope).href);
 const DONE = new URL("complete", scope).href;             // saved last: without it, that version is not whole
 
 const whole = (name) => caches.match(DONE, { cacheName: name });
@@ -89,6 +91,6 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !url.href.startsWith(scope)) return;
   e.respondWith((async () => {
     if (opening) await takeOver();
-    return await caches.match(opening ? scope : url.origin + url.pathname, { cacheName: LIVE }) || fetch(e.request);
+    return await caches.match(opening && !url.pathname.endsWith("/join.html") ? scope : url.origin + url.pathname, { cacheName: LIVE }) || fetch(e.request);
   })());
 });

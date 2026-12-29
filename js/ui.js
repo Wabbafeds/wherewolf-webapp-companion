@@ -1,6 +1,7 @@
 // Small building blocks of the interface: notices, windows, icons.
 
 import { S, tr } from "./state.js";
+import { isOpen } from "./lobby.js";
 
 export const $ = (id) => document.getElementById(id);
 export const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -68,7 +69,7 @@ export function cover() {
 
 let lock = null;
 export async function stayAwake() {
-  const want = S.view === "live" && S.game && document.visibilityState === "visible";
+  const want = S.view === "live" && (S.game || isOpen()) && document.visibilityState === "visible";
   try {
     if (want && !lock) { lock = await navigator.wakeLock?.request("screen"); lock?.addEventListener("release", () => { lock = null; }); }
     else if (!want && lock) await lock.release();

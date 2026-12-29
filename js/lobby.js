@@ -1,0 +1,346 @@
+// The lobby, on the Moderator's side: players join with their own phones and
+// find there their role, the possible roles and the votes.
+//
+// The game lives only here. Each phone is sent just what its player may know,
+// and always in full, so coming back after a disconnection needs nothing more
+// than saying one's name. Members and players are matched by name.
+
+import { kind, ROLES } from "./data.js";
+import { ALIVE, NIGHT } from "./rules.js";
+import { monacoShown, S, tr } from "./state.js";
+import { store } from "./saves.js";
+import { ask, esc, plain, toast } from "./ui.js";
+import { render } from "./app.js";
+import { cleanCode, loadPeer, PREFIX, random, sameName, send, SERVER, showCode, VERSION } from "./net.js";
+import { renderSVG } from "../lib/uqr.js";
+
+const SILENT = 15000;                    // without news for this long, a phone counts as disconnected
+const KEEP = 12 * 3600e3;                // a lobby is opened again by itself only on the same evening
+
+/** members: {name, token, waiting, conn, seen, sent}; poll: the vote in progress, or the last one. */
+export const lobby = { code: "", state: "closed", members: [], poll: null };
+let peer = null, retry = null, tries = 0;
+
+export const isOpen = () => lobby.state !== "closed";
+const online = (m) => Boolean(m.conn?.open && Date.now() - m.seen < SILENT);
+const byName = (name) => lobby.members.find((m) => !m.waiting && sameName(m.name, name));
+const seating = () => !S.game || Boolean(S.ui.table);         // the players are still being seated
+const playerOf = (m) => m.waiting ? null : S.game?.s.players.find((p) => sameName(p.name, m.name)) || null;
+export const hasPhone = (name) => { const m = isOpen() && byName(name); return Boolean(m && online(m)); };
+
+function remember() {
+  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll,
+    members: lobby.members.map(({ name, token, waiting }) => ({ name, token, waiting })) } : null);
+}
+
+// ------------------------------------------------------------- connection
+
+export async function openLobby(saved = null) {
+  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll || null,
+    members: (saved?.members || []).map((m) => ({ ...m, conn: null, seen: 0, sent: "" })) });
+  tries = 0;
+  remember();
+  changed();
+  await connect();
+}
+
+async function connect() {
+  clearTimeout(retry);
+  if (!isOpen()) return;
+  let Peer;
+  try { Peer = await loadPeer(); } catch { return again(); }
+  if (!isOpen()) return;
+  peer?.destroy();
+  const mine = peer = new Peer(PREFIX + lobby.code, { debug: 0, ...SERVER });
+  peer.on("open", () => { if (mine === peer) { tries = 0; lobby.state = "ready"; changed(); } });
+  peer.on("connection", welcome);
+  // Those who are already in stay in: only newcomers need the server
+  peer.on("disconnected", () => { if (mine === peer && isOpen()) { lobby.state = "opening"; changed(); again(); } });
+  peer.on("error", (e) => {
+    if (mine !== peer || !isOpen() || e.type === "peer-unavailable") return;
+    if (e.type === "browser-incompatible") { closeLobby(); toast(tr("lb_unsupported")); return; }
+    if (e.type === "unavailable-id" && !lobby.members.length) { lobby.code = random(8); remember(); }      // otherwise it is ours, from before a reload: the server will free it
+    lobby.state = "opening";
+    changed();
+    again();
+  });
+}
+
+function again() {
+  clearTimeout(retry);
+  retry = setTimeout(() => {
+    if (!isOpen()) return;
+    if (peer?.open) return;
+    if (peer && !peer.destroyed && peer.disconnected && lobby.members.some(online)) {
+      try { peer.reconnect(); } catch { /* next time */ }
+      again();
+    } else connect();
+  }, Math.min(15000, 1000 * 2 ** tries++));
+}
+
+export function closeLobby() {
+  for (const m of lobby.members) send(m.conn, { t: "bye" });
+  const old = peer;
+  peer = null;
+  clearTimeout(retry);
+  setTimeout(() => old?.destroy(), 400);                       // let the goodbyes leave
+  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null });
+  remember();
+  changed();
+}
+
+/** When the app is opened again, so is the lobby it had. */
+export function resumeLobby() {
+  const saved = store.get("lobby", null);
+  if (saved?.code && Date.now() - saved.at < KEEP) openLobby({ ...saved, code: cleanCode(saved.code), members: Array.isArray(saved.members) ? saved.members : [] });
+}
+
+function welcome(conn) {
+  conn.on("data", (msg) => { if (msg && typeof msg === "object") receive(conn, msg); });
+  const gone = () => { const m = lobby.members.find((x) => x.conn === conn); if (m) { m.conn = null; changed(); } };
+  conn.on("close", gone);
+  conn.on("error", gone);
+}
+
+function receive(conn, msg) {
+  const m = lobby.members.find((x) => x.conn === conn);
+  if (msg.t === "hi") return hello(conn, msg);
+  if (!m) return;
+  const back = !online(m);
+  m.seen = Date.now();
+  if (msg.t === "ping") send(conn, { t: "pong" });
+  else if (msg.t === "vote") return takeVote(m, msg);
+  else if (msg.t === "bye") { m.conn = null; if (seating() || m.waiting) remove(m); return changed(); }
+  if (back) changed();
+}
+
+function hello(conn, msg) {
+  if (msg.v !== VERSION) return send(conn, { t: "old" });
+  const name = plain(msg.name).replace(/\s+/g, " ").slice(0, 40), token = plain(msg.token).slice(0, 40);
+  if (!name || !token) return;
+  let m = lobby.members.find((x) => x.token === token);
+  if (!m) {
+    m = byName(name);
+    if (m && online(m) && !msg.sure) return send(conn, { t: "taken", name: m.name });
+    if (m) { send(m.conn, { t: "replaced" }); m.token = token; }
+    else {
+      m = { name, token, waiting: !seating() && !S.game.s.players.some((p) => sameName(p.name, name)) };
+      lobby.members.push(m);
+      if (seating()) { if (S.ui.table) seat(m, S.ui.table); } else if (m.waiting) toast(tr("lb_wants_in", { name }));
+    }
+  }
+  const old = m.conn;
+  Object.assign(m, { conn, seen: Date.now(), sent: "" });
+  if (old && old !== conn) old.close();
+  remember();
+  changed();
+}
+
+// ------------------------------------------------------- members and seats
+
+/** Give a member a seat: the one with their name, or a nameless one, or a new one. */
+function seat(m, rows) {
+  if (rows.some((r) => sameName(r.name, m.name))) return;
+  const free = rows.find((r) => !r.name.trim());
+  if (free) free.name = m.name; else if (rows.length < 80) rows.push({ name: m.name, role: "" });
+}
+export const seatMembers = (rows) => { if (isOpen()) for (const m of lobby.members) seat(m, rows); return rows; };
+
+function remove(m) {
+  lobby.members = lobby.members.filter((x) => x !== m);
+  const row = seating() && S.ui.table?.find((r) => sameName(r.name, m.name));
+  if (row) row.name = "";
+  remember();
+}
+
+/** The Moderator corrected a name: whoever has that phone keeps the seat. */
+export function renamed(from, to) {
+  const m = isOpen() && from.trim() && byName(from);
+  if (m && to.trim() && !byName(to)) { m.name = plain(to); remember(); }
+}
+
+export const lobbyActions = {
+  lobbyOpen: async () => {
+    const rows = seating() && S.ui.table;
+    if (rows && rows.some((r) => r.name.trim()) && await ask(tr("lb_clear_names"))) rows.forEach((r) => { r.name = ""; });
+    return openLobby();
+  },
+  lobbyClose: async () => { if (await ask(tr("lb_close_q"))) closeLobby(); },
+  lobbyShare: () => navigator.share({ title: "Wherewolf", url: address() }).catch(() => {}),
+  lobbyKick: async (d) => {
+    const m = lobby.members.find((x) => x.token === d.id);
+    if (!m || (!m.waiting && !await ask(tr("lb_kick_q", { name: m.name })))) return;
+    send(m.conn, { t: "bye" });
+    remove(m);
+    changed();
+  },
+  pollStart: async () => {
+    const stage = stageNow(), votes = S.game.s.votes;
+    if (Object.values(S.game.currentVotes(stage)).length && !await ask(tr("lb_poll_reset"))) return;
+    votes[stage] = {};
+    lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, open: true, shown: false };
+    remember();
+    changed();
+  },
+  pollStop: () => { lobby.poll = null; remember(); changed(); },
+  pollClose: () => closePoll(),
+  pollShow: () => { lobby.poll.shown = !lobby.poll.shown; remember(); changed(); },
+};
+/** Someone new, once the game has begun: the Moderator says whose seat it is. */
+export function assignSeat(token, pid) {
+  const m = lobby.members.find((x) => x.token === token), p = S.game?.player(pid);
+  if (!m || !p) return render();
+  const old = byName(p.name);
+  if (old) { send(old.conn, { t: "replaced" }); lobby.members = lobby.members.filter((x) => x !== old); }
+  Object.assign(m, { name: p.name, waiting: false });
+  remember();
+  changed();
+}
+
+// ------------------------------------------------------------------ votes
+
+const stageNow = () => S.game.s.accused.length ? "runoff" : "accuse";
+const pollKey = () => { const s = S.game?.s; return s ? [S.game.when(), s.accused.join(), s.burned_today, s.players.map((p) => p.name).join("|")].join("/") : ""; };
+const peopleFor = (stage) => stage === "runoff" ? S.game.s.accused.map((x) => S.game.player(x)).filter(Boolean) : S.game.alive();
+const pollVoters = (stage) => S.game.voters(stage).filter((p) => byName(p.name));
+const nameOf = (pid) => S.game.player(pid)?.name || "?";
+
+function takeVote(m, msg) {
+  const poll = lobby.poll, p = playerOf(m);
+  if (!poll?.open || poll.id !== msg.id || !p || !poll.to.includes(p.pid) || !Array.isArray(msg.for)) return;
+  const people = peopleFor(poll.stage).map((x) => x.pid), chosen = [...new Set(msg.for)].filter((x) => people.includes(x));
+  if (chosen.length > 1 && !S.game.votesForMany(p)) return;
+  poll.votes[p.pid] = chosen;
+  remember();
+  if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
+}
+
+/** Count: the votes from the phones are added to those written by hand meanwhile. */
+function closePoll() {
+  const poll = lobby.poll, votes = (S.game.s.votes[poll.stage] ??= {});
+  if (!poll.open) return;
+  poll.open = false;
+  for (const pid of Object.values(poll.votes).flat()) votes[pid] = (Number(votes[pid]) || 0) + 1;
+  const line = (none) => Object.entries(poll.votes).map(([pid, to]) => `${nameOf(pid)} \u2192 ${to.map(nameOf).join(", ") || none}`).join("; ");
+  if (Object.keys(poll.votes).length) S.game.log([`Votes from the phones: ${line("no one")}.`, `Voti dai telefoni: ${line("nessuno")}.`]);
+  toast(tr("lb_poll_done"));
+  remember();
+  changed();
+}
+
+/** Who voted for whom, as [name, [voters]], the most voted first. */
+function ballots(poll) {
+  const rows = {};
+  for (const [pid, to] of Object.entries(poll.votes)) for (const x of to) (rows[x] ??= []).push(nameOf(pid));
+  return Object.entries(rows).map(([pid, by]) => [nameOf(pid), by]).sort((a, b) => b[1].length - a[1].length);
+}
+
+// ----------------------------------------------------- what each phone gets
+
+function stateFor(m) {
+  const base = { t: "state", v: VERSION, name: m.name };
+  if (m.waiting) return { ...base, stage: "waiting" };
+  if (!S.game) return { ...base, stage: "lobby" };
+  const s = S.game.s, p = playerOf(m), poll = lobby.poll;
+  if (!p) return { ...base, stage: S.ui.table ? "lobby" : "waiting" };
+  const role = ROLES[p.role], latent = Boolean(role?.group && !S.setup.tell);
+  const state = {
+    ...base, stage: s.ended ? "over" : "game", night: s.phase === NIGHT && !S.announce, day: s.number,
+    // Only what the player has been told: never curses, infection or protections
+    card: { role: latent ? null : p.role, latent, spirit: p.status !== ALIVE ? p.spirit : null,
+      marks: ["spawn_vampiri", "spawn_nosferatu", "wolf", "criminal"].filter((k) => p.marks[k]),
+      absent: p.role === "monaco" ? monacoShown() : [] },
+    // Whether there are Spirits is told, which ones is not
+    possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
+      talismans: s.selected.filter((r) => kind(r) === "talisman") },
+  };
+  if (poll?.open && poll.to.includes(p.pid)) {
+    state.ballot = { id: poll.id, stage: poll.stage, many: S.game.votesForMany(p), people: peopleFor(poll.stage).map((x) => [x.pid, x.name]), mine: poll.votes[p.pid] || null };
+  }
+  if (poll && !poll.open && poll.shown) state.result = { stage: poll.stage, rows: ballots(poll) };
+  return state;
+}
+
+/** Follow the game: a vote is over once it has moved on, and whoever has no seat in it waits for one. */
+export function tidyLobby() {
+  if (!isOpen()) return;
+  if (lobby.poll && lobby.poll.key !== pollKey()) { lobby.poll = null; remember(); }
+  for (const m of lobby.members) m.waiting = !seating() && !playerOf({ name: m.name });
+}
+
+/** Send every phone its state, if it has changed. Called whenever the page is drawn. */
+export function syncPhones() {
+  if (!isOpen()) return;
+  tidyLobby();
+  for (const m of lobby.members) {
+    if (!m.conn?.open) continue;
+    const state = stateFor(m), text = JSON.stringify(state);
+    if (text !== m.sent && send(m.conn, state)) m.sent = text;
+  }
+}
+
+/** Something arrived: phones at once, the page as soon as the Moderator is not typing. */
+let later = null;
+function changed(waited = 0) {
+  syncPhones();
+  clearTimeout(later);
+  const field = document.activeElement?.tagName;
+  if (field === "INPUT" && document.activeElement.type !== "checkbox" || (field === "SELECT" && waited < 6)) later = setTimeout(() => changed(waited + 1), 700);
+  else render();
+}
+let before = "";
+setInterval(() => {                       // phones that fell silent without a goodbye
+  if (!isOpen()) return;
+  const now = lobby.members.map((m) => online(m) ? 1 : 0).join("");
+  if (now !== before) { before = now; changed(); }
+}, 3000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && isOpen() && !peer?.open) { tries = 0; again(); } });
+
+// ------------------------------------------------------------------- page
+
+const address = () => new URL(`join.html#${lobby.code}`, location.href).href;
+const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/></svg>';
+
+/** The small button with how many phones are connected. */
+export function lobbyButton() {
+  if (!isOpen()) return "";
+  const n = lobby.members.filter((m) => online(m)).length, ask1 = lobby.members.some((m) => m.waiting);
+  return `<button class="small exb phones${lobby.state === "ready" ? "" : " off"}" data-a="lobby" aria-label="${esc(`${tr("lb_title")}: ${n}/${lobby.members.length}`)}">${PHONE}${n}/${lobby.members.length}${ask1 ? ' <i class="dirty"></i>' : ""}</button>`;
+}
+
+function memberRow(m) {
+  const on = online(m);
+  const free = m.waiting && S.game ? S.game.s.players.filter((p) => !hasPhone(p.name)) : [];
+  return `<div class="row saved"><span class="dot${on ? " on" : ""}" title="${esc(tr(on ? "lb_on" : "lb_off"))}"></span><span class="grow">${esc(m.name)}<br><span class="hint">${esc(tr(m.waiting ? "lb_waiting" : on ? "lb_on" : "lb_off"))}</span></span>
+    ${m.waiting && S.game ? `<select id="as-${esc(m.token)}" data-c="lobbySeat" data-id="${esc(m.token)}" class="seatfor" aria-label="${esc(tr("lb_assign"))}"><option value="">${esc(tr("lb_assign"))}</option>${free.map((p) => `<option value="${esc(p.pid)}">${esc(p.name)}</option>`).join("")}</select>` : ""}
+    <button class="sq bare" data-a="lobbyKick" data-id="${esc(m.token)}" aria-label="${esc(tr("lb_remove"))} ${esc(m.name)}">\u2715</button></div>`;
+}
+
+function body() {
+  if (!isOpen()) return `<p class="hint">${esc(tr("lb_info"))}</p><button class="main" data-a="lobbyOpen">${esc(tr("lb_open"))}</button><p class="hint">${esc(tr("lb_privacy"))}</p>`;
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname), members = [...lobby.members].sort((a, b) => Number(b.waiting || 0) - Number(a.waiting || 0));
+  return `${lobby.state === "ready" ? "" : `<p class="note warn">${esc(tr("lb_connecting"))}</p>`}${local ? `<p class="note warn">${esc(tr("lb_localhost"))}</p>` : ""}
+    <div class="qr">${renderSVG(address(), { border: 2, ecc: "M" })}</div><p class="code">${esc(showCode(lobby.code))}</p><p class="hint link">${esc(address())}</p>
+    ${navigator.share ? `<button data-a="lobbyShare">${esc(tr("lb_share"))}</button>` : ""}
+    <div><h3>${esc(tr("lb_members"))} (${lobby.members.filter((m) => online(m)).length}/${lobby.members.length})</h3>${members.map(memberRow).join("") || `<p class="hint">${esc(tr("lb_nobody"))}</p>`}</div>
+    <p class="hint">${esc(tr("lb_awake"))}</p><button class="bad" data-a="lobbyClose">${esc(tr("lb_close"))}</button>`;
+}
+export const lobbySheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("lb_title"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>${body()}</div>`;
+
+/** Above the list of the players, before the game. */
+export const lobbyCard = () => `<section class="card row"><span class="grow">${esc(tr(isOpen() ? "lb_card_open" : "lb_card"))}</span>${lobbyButton()}<button class="small${isOpen() ? "" : " main"}" data-a="lobby">${esc(tr(isOpen() ? "lb_show_qr" : "lb_title"))}</button></section>`;
+
+/** Among the votes. */
+export function pollPanel(stage) {
+  if (!isOpen() || (stage === "runoff" && S.game.s.accused.length === 1)) return "";
+  const poll = lobby.poll, able = pollVoters(stage);
+  if (!poll) return able.length ? `<button data-a="pollStart">${esc(tr("lb_poll_start", { n: able.length }))}</button>` : "";
+  const missing = poll.to.filter((pid) => !poll.votes[pid]).map(nameOf);
+  if (poll.open) {
+    return `<div class="card stack poll"><p><b>${esc(tr("lb_poll_open", { n: poll.to.length - missing.length, total: poll.to.length }))}</b>${missing.length ? `<br><span class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</span>` : ""}</p>
+      <div class="row"><button class="grow" data-a="pollStop">${esc(tr("w_cancel"))}</button><button class="grow main" data-a="pollClose">${esc(tr("lb_poll_close"))}</button></div></div>`;
+  }
+  const none = Object.entries(poll.votes).filter(([, to]) => !to.length).map(([pid]) => nameOf(pid));
+  return `<div class="card stack poll"><h3>${esc(tr("lb_poll_result"))}</h3><div>${ballots(poll).map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}${none.length ? `<p class="hint">${esc(tr("lb_poll_none", { names: none.join(", ") }))}</p>` : ""}${missing.length ? `<p class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</p>` : ""}</div>
+    <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button><button class="grow" data-a="pollShow">${esc(tr(poll.shown ? "lb_poll_hide" : "lb_poll_show"))}</button></div></div>`;
+}

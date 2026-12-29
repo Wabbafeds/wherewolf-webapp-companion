@@ -8,6 +8,7 @@ import { $, ask, askOne, dialog, esc, ICON, toast } from "./ui.js";
 import { announceView, remindersFor } from "./setup.js";
 import { playersView } from "./players.js";
 import { render } from "./app.js";
+import { lobbyButton, pollPanel } from "./lobby.js";
 
 export const section = () => S.game.s.number === 1 ? "first_night" : "every_night";
 export const steps = () => stepsFor(D.calls[section()], S.game.s.possible);
@@ -83,7 +84,7 @@ export function liveView() {
   const body = (t) => ({ calls: callsTab, morning: morningTab, votes: votesTab, log: logTab, players: playersTab })[t]();
   return `<div class="live two-col">
     <div class="phase full${day ? " day" : ""}"><h2>${esc(s.ended ? tr("live_ended") : `${tr(day ? "live_day" : "live_night")} ${s.number}`)}</h2><span class="grow">${bits.join(" &nbsp;\u00b7&nbsp; ")}</span>
-      <button class="small exb" data-a="excluded">${esc(tr("w_excluded_btn"))}</button><button class="small" data-a="undo"${g.canUndo() ? "" : " disabled"}>${esc(tr("live_undo"))}</button>
+      ${lobbyButton()}<button class="small exb" data-a="excluded">${esc(tr("w_excluded_btn"))}</button><button class="small" data-a="undo"${g.canUndo() ? "" : " disabled"}>${esc(tr("live_undo"))}</button>
       <button class="main small" data-a="nextPhase"${s.ended ? " disabled" : ""}>${esc(tr(day ? "live_to_night" : "live_to_day"))}</button></div>
     ${g.alerts().length ? `<div class="stack full" style="gap:6px">${g.alerts().map(alertCard).join("")}</div>` : ""}
     <section class="card wide">${playersTab()}</section>
@@ -366,7 +367,7 @@ function votesTab() {
     ends = `<button data-a="backAccuse">${esc(tr("live_back_accuse"))}</button><button data-a="editAccused">${esc(tr("live_edit_accused"))}</button>${direct}<button class="main grow" data-a="confirmBurn">${esc(tr("live_confirm_burn"))}</button>`;
     info = `<p class="hint">${esc(runoff.length === 1 ? tr("live_single_accused") : tr("live_cannot_vote", { names: silent }))}</p>`;
   }
-  return `${timer}<section class="stack"><h2>${esc(tr(title))}</h2>${info}${stage === "runoff" && runoff.length === 1 ? "" : `<p id="vcount">${countHtml(stage)}</p>`}
+  return `${timer}<section class="stack"><h2>${esc(tr(title))}</h2>${info}${stage === "runoff" && runoff.length === 1 ? "" : `<p id="vcount">${countHtml(stage)}</p>`}${pollPanel(stage)}
     <div>${rows}</div>${pointers}<div class="res" id="vresult">${resultHtml(stage)}</div><div class="row">${ends}</div></section>`;
 }
 

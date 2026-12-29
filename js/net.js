@@ -1,0 +1,40 @@
+// What the Moderator's app and the players' page need to reach each other.
+//
+// The phones talk directly to one another (WebRTC). A server is needed only to
+// introduce them, when someone joins or comes back: it sees the code of the
+// lobby and the network addresses, never names, roles or votes.
+
+/**
+ * Empty = the public PeerJS server. To use your own, put its address here:
+ * { host: "example.com", port: 443, path: "/", secure: true }
+ */
+export const SERVER = globalThis.LOBBY_SERVER ?? {};
+
+export const VERSION = 1;               // of the messages: both sides must have the same
+export const PREFIX = "wherewolf-";     // the public server is shared with other apps
+
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";        // none that can be mistaken for another
+export const random = (n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => LETTERS[x % LETTERS.length]).join("");
+export const cleanCode = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export const showCode = (x) => x.replace(/(.{4})(?=.)/g, "$1-");
+
+/** The same name even with different capitals, accents or spaces. */
+export const sameName = (a, b) => simple(a) === simple(b);
+const simple = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
+
+let loading = null;
+/** The PeerJS library, loaded only by those who use the lobby. */
+export function loadPeer() {
+  return loading ??= new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = new URL("../lib/peerjs.min.js", import.meta.url).href;
+    el.onload = () => resolve(globalThis.Peer);
+    el.onerror = () => { loading = null; el.remove(); reject(new Error("peerjs")); };
+    document.head.append(el);
+  });
+}
+
+export function send(conn, msg) {
+  try { if (conn?.open) { conn.send(msg); return true; } } catch { /* it is closing: whoever is there will come back */ }
+  return false;
+}

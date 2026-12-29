@@ -7,11 +7,12 @@ import { $, ask, esc, plain, tell } from "./ui.js";
 import { shuffle } from "./setup.js";
 import { touched } from "./live.js";
 import { go } from "./app.js";
+import { hasPhone, isOpen, lobbyCard, seatMembers } from "./lobby.js";
 
 export function table() {
   if (!S.ui.table) {
     const roles = playerRoles(), old = S.game ? S.game.s.players.map((p) => p.name) : S.names;
-    S.ui.table = roles.map((_, i) => ({ name: old[i] || "", role: "" }));
+    S.ui.table = seatMembers(roles.map((_, i) => ({ name: old[i] || "", role: "" })));
   }
   return S.ui.table;
 }
@@ -21,16 +22,16 @@ export function playersView() {
   const roles = playerRoles(), rows = table(), ok = rows.length === roles.length;
   if (!roles.length) return `<section class="card stack"><h2>${esc(tr("live_players_title"))}</h2><p>${esc(tr("w_no_roles"))}</p><button class="main" data-a="go" data-v="setup">${esc(tr("view_setup"))}</button></section>`;
   const options = [...roles].sort(byName);
-  return `<div class="stack" style="max-width:760px;margin:auto">${S.game ? `<button data-a="backToGame">\u25c2 ${esc(tr("w_back_to_game"))}</button>` : ""}<h2>${esc(tr("live_players_title"))}</h2><p class="hint">${esc(tr("w_seats"))}</p>
+  return `<div class="stack" style="max-width:760px;margin:auto">${S.game ? `<button data-a="backToGame">\u25c2 ${esc(tr("w_back_to_game"))}</button>` : ""}<h2>${esc(tr("live_players_title"))}</h2>${lobbyCard()}<p class="hint">${esc(tr("w_seats"))}</p>
     <div class="row"><span class="grow">${esc(tr("live_players_number"))} <b>${rows.length}</b> <span class="${ok ? "soft" : "do"}">${esc(tr(ok ? "live_players_match" : "live_players_mismatch", { n: roles.length }))}</span></span>
       <button class="sq" data-a="seat" data-n="-1" aria-label="${esc(tr("w_more_less"))}">\u2212</button><button class="sq" data-a="seat" data-n="1" aria-label="${esc(tr("live_add_player"))}">+</button></div>
-    <div class="stack" style="gap:6px">${rows.map((r, i) => `<div class="seatrow"><span class="soft">${i + 1}</span>
+    <div class="stack" style="gap:6px">${rows.map((r, i) => `<div class="seatrow"><span class="soft${hasPhone(r.name) ? " on" : ""}">${i + 1}</span>
       <input id="n-${i}" data-i="seatName" data-n="${i}" value="${esc(r.name)}" placeholder="${esc(seatName({}, i))}" maxlength="60" autocomplete="off" aria-label="${esc(tr("live_player"))} ${i + 1}" enterkeyhint="next">
       <select id="s-${i}" data-c="seatRole" data-n="${i}" aria-label="${esc(tr("live_col_role"))} ${i + 1}"><option value="">${esc(tr("live_role_later"))}</option>${options.map((x) => `<option value="${x}"${x === r.role ? " selected" : ""}>${esc(roleName(x))}</option>`).join("")}</select>
       <button class="sq bare" data-a="seatUp" data-n="${i}" aria-label="${esc(tr("w_up"))}"${i ? "" : " disabled"}>\u25b2</button></div>`).join("")}</div>
     <div class="row"><button class="grow" data-a="deal">${esc(tr("live_deal_random"))}</button><button class="grow" data-a="undeal">${esc(tr("live_deal_clear"))}</button></div>
     <button class="main" style="min-height:52px" data-a="dealSecret">${esc(tr("live_deal_secret").replace("...", ""))}</button>
-    <p class="hint">${esc(tr("live_deal_secret_tip"))}</p>
+    <p class="hint">${esc(tr(isOpen() ? "lb_deal_info" : "live_deal_secret_tip"))}</p>
     <button data-a="startGame">${esc(tr("live_start"))}</button></div>`;
 }
 
@@ -113,5 +114,6 @@ export async function dealInSecret() {
   if (rows.length !== roles.length) { tell(tr("live_deal_count", { players: rows.length, roles: roles.length })); return; }
   const left = shuffle(roles.filter((r) => !rows.some((x) => x.role === r)));
   const dealt = rows.map((r) => ({ name: r.name, role: r.role || left.pop() }));
-  if (await reveal(dealt)) startGame(dealt);
+  const byHand = dealt.filter((r) => !hasPhone(r.name));             // the others read theirs on their own phone
+  if (!byHand.length || await reveal(byHand)) startGame(dealt);
 }

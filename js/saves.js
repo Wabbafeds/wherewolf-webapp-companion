@@ -6,16 +6,20 @@ import { ask, askText, dialog, plain, toast } from "./ui.js";
 import { isApple } from "./install.js";
 import { go, render } from "./app.js";
 
+// Every site of a GitHub account shares the same storage: other copies of the app, such as one for trials, keep theirs apart
+const site = location.pathname.replace(/[^/]*$/, "").split("/").filter(Boolean).pop() || "";
+const SPACE = ["", "wherewolf-webapp-companion"].includes(site) ? "ww." : `ww.${site}.`;
+
 export const store = {
   ok: true,
   get(key, fallback) {
-    try { const v = localStorage.getItem("ww." + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    try { const v = localStorage.getItem(SPACE + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
   },
   set(key, value) {
-    try { localStorage.setItem("ww." + key, JSON.stringify(value)); this.ok = true; } catch { this.ok = false; }
+    try { localStorage.setItem(SPACE + key, JSON.stringify(value)); this.ok = true; } catch { this.ok = false; }
   },
 };
-try { localStorage.setItem("ww.test", "1"); localStorage.removeItem("ww.test"); } catch { store.ok = false; }
+try { localStorage.setItem(SPACE + "test", "1"); localStorage.removeItem(SPACE + "test"); } catch { store.ok = false; }
 
 /** Saved setups and games: id -> {id, kind, name, setup, updated, doc} or {id, updated, gone}. */
 export const library = store.get("library", {});
