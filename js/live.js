@@ -63,7 +63,7 @@ export async function nextPhase() {
       if (missing.length) { S.tab = "calls"; g.s.step = missing[0]; render(); }
       return;
     }
-    g.endNight();
+    g.endNight(monacoShown());
     S.tab = "morning";
   }
   S.ui.pick = {};
@@ -296,6 +296,7 @@ export function playerSheet(pid) {
     <label><span class="soft">${esc(tr("w_note"))}</span><input id="pnote" data-c="pnote" data-id="${id}" value="${esc(p.note)}" autocomplete="off"></label>
     ${spirits.length && p.status === OUT ? `<label><span class="soft">${esc(tr("live_spirit"))}</span><select id="pspirit" data-c="pspirit" data-id="${id}"><option value="">${esc(tr("live_none"))}</option>${spirits.map((r) => `<option value="${r}"${r === p.spirit ? " selected" : ""}>${esc(roleName(r))}</option>`).join("")}</select></label>` : ""}
     ${marks.length ? `<div><span class="soft">${esc(tr("live_col_marks"))}</span><div class="toggles">${marks.join("")}</div></div>` : ""}
+    ${g.knownBy(p).length ? `<details><summary style="min-height:44px;padding-top:10px">${esc(tr("live_knows"))} (${g.knownBy(p).length})</summary>${g.knownBy(p).map(([when, msg]) => `<p class="hint"><b>${esc(tr(when[0] === "N" ? "live_night" : "live_day"))} ${when.slice(1)}</b>: ${esc(L(msg))}</p>`).join("")}</details>` : ""}
     <div class="row"><button class="grow" data-a="moveUp" data-id="${id}">\u25b2 ${esc(tr("w_up"))}</button><button class="grow" data-a="moveDown" data-id="${id}">\u25bc ${esc(tr("w_down"))}</button></div>
     <div class="row">${p.role ? `<button class="grow" data-a="showAgain" data-id="${id}">${esc(tr("reveal_again").replace("...", ""))}</button>` : ""}<button class="bad" data-a="removePlayer" data-id="${id}">${esc(tr("live_remove_player"))}</button></div></div>`;
 }

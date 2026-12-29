@@ -7,7 +7,7 @@
 
 import { kind, ROLES } from "./data.js";
 import { ALIVE, NIGHT, OUT } from "./rules.js";
-import { monacoShown, roleName, S, tr } from "./state.js";
+import { roleName, S, tr } from "./state.js";
 import { store } from "./saves.js";
 import { ask, esc, plain, toast } from "./ui.js";
 import { clock, isDay } from "./live.js";
@@ -19,7 +19,7 @@ const SILENT = 15000;                    // without news for this long, a phone 
 const KEEP = 12 * 3600e3;                // a lobby is opened again by itself only on the same evening
 
 /** members: {name, token, waiting, conn, seen, sent}; poll: the vote in progress, or the last one. */
-export const lobby = { code: "", state: "closed", members: [], poll: null, told: null };
+export const lobby = { code: "", state: "closed", members: [], poll: null, told: null, spied: null };
 let peer = null, retry = null, tries = 0;
 
 export const isOpen = () => lobby.state !== "closed";
@@ -30,14 +30,14 @@ const playerOf = (m) => m.waiting ? null : S.game?.s.players.find((p) => sameNam
 export const hasPhone = (name) => { const m = isOpen() && byName(name); return Boolean(m && online(m)); };
 
 function remember() {
-  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll, told: lobby.told,
+  store.set("lobby", isOpen() ? { code: lobby.code, at: Date.now(), poll: lobby.poll, told: lobby.told, spied: lobby.spied,
     members: lobby.members.map(({ name, token, waiting, saw }) => ({ name, token, waiting, saw })) } : null);
 }
 
 // ------------------------------------------------------------- connection
 
 export async function openLobby(saved = null) {
-  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null, told: saved?.told || null,
+  Object.assign(lobby, { code: saved?.code || random(8), state: "opening", poll: saved?.poll ? { points: {}, ...saved.poll } : null, told: saved?.told || null, spied: saved?.spied || null,
     members: (saved?.members || []).map((m) => ({ ...m, conn: null, seen: 0, sent: "" })) });
   tries = 0;
   remember();
@@ -85,7 +85,7 @@ export function closeLobby() {
   peer = null;
   clearTimeout(retry);
   setTimeout(() => old?.destroy(), 400);                       // let the goodbyes leave
-  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null, told: null });
+  Object.assign(lobby, { code: "", state: "closed", members: [], poll: null, told: null, spied: null });
   remember();
   changed();
 }
@@ -185,14 +185,15 @@ export const lobbyActions = {
     if (Object.values(S.game.currentVotes(stage)).length && !await ask(tr("lb_poll_reset"))) return;
     votes[stage] = {};
     for (const { rid } of Object.values(lobby.poll?.points || {})) delete S.game.s.pointers[stage]?.[rid];
-    lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, points: {}, open: true, shown: false };
+    lobby.poll = { id: random(6), key: pollKey(), stage, to: pollVoters(stage).map((p) => p.pid), votes: {}, points: {}, open: true };
+    const spy = stage === "accuse" && lobby.spied?.key === newsKey() ? lobby.spied.pid : null;
+    if (lobby.poll.to.includes(spy)) Object.assign(lobby.poll, { spy, votes: { [spy]: [spy] } });         // voting again does not make her forget what she saw
     remember();
     changed();
   },
   tellNews: () => { tell(); toast(tr("lb_news_done")); changed(); },
-  pollStop: () => { lobby.poll = null; remember(); changed(); },
+  pollStop: () => { noteSpy(); lobby.poll = null; remember(); changed(); },
   pollClose: () => closePoll(),
-  pollShow: () => { lobby.poll.shown = !lobby.poll.shown; remember(); changed(); },
 };
 /** Someone new, once the game has begun: the Moderator says whose seat it is. */
 export function assignSeat(token, pid) {
@@ -217,7 +218,7 @@ function tell() { lobby.told = { key: newsKey(), lines: S.game.announcements() }
 const knownOut = (p) => p.status === OUT && (p.out_when !== `N${S.game.s.number}` || Boolean(told()));
 const cardOf = (p) => p?.role ? `${p.pid}/${p.role}/${names()}` : "";
 /** A new game: nothing has been seen or told yet. */
-export function freshLobby() { lobby.told = lobby.poll = null; for (const m of lobby.members) m.saw = ""; if (isOpen()) remember(); }
+export function freshLobby() { lobby.told = lobby.poll = lobby.spied = null; for (const m of lobby.members) m.saw = ""; if (isOpen()) remember(); }
 
 /** The Spy may keep her eyes open during the Accusations: then she votes for herself, and sees who votes for whom. */
 const isSpy = (stage, p) => stage === "accuse" && p.status === ALIVE && S.game.has(p, "spia");
@@ -235,6 +236,7 @@ function takeVote(m, msg) {
   if (msg.power && isSpy(poll.stage, p)) {
     poll.spy = p.pid;
     poll.votes[p.pid] = [p.pid];
+    lobby.spied = { key: newsKey(), pid: p.pid };
     remember();
     if (poll.to.every((pid) => poll.votes[pid])) closePoll(); else changed();
     return;
@@ -257,9 +259,18 @@ function closePoll() {
   for (const { rid, to } of Object.values(poll.points)) (S.game.s.pointers[poll.stage] ??= {})[rid] = [...to];       // same effect as pointing written by the Moderator
   const line = (none) => Object.entries(poll.votes).filter(([pid, to]) => to.length || !poll.points[pid]).map(([pid, to]) => `${nameOf(pid)} \u2192 ${to.map(nameOf).join(", ") || none}`).join("; ");
   if (Object.values(poll.votes).some((to) => to.length)) S.game.log([`Votes from the phones: ${line("no one")}.`, `Voti dai telefoni: ${line("nessuno")}.`]);
+  noteSpy();
   toast(tr("lb_poll_done"));
   remember();
   changed();
+}
+
+const seenBySpy = (poll) => Object.entries(poll.votes).filter(([pid, to]) => pid !== poll.spy && to.length).map(([pid, to]) => [nameOf(pid), to.map(nameOf)]);
+
+/** What the Spy saw stays with her, whether the vote is counted or cancelled. */
+function noteSpy() {
+  const poll = lobby.poll, spy = poll?.spy && S.game.player(poll.spy), seen = spy ? seenBySpy(poll).map(([name, to]) => `${name} \u2192 ${to.join(", ")}`).join("; ") : "";
+  if (seen) S.game.learn(spy, [`Votes you saw: ${seen}.`, `Voti che hai visto: ${seen}.`]);
 }
 
 /** Who voted for whom, as [name, [voters]], the most voted first. */
@@ -283,7 +294,8 @@ function stateFor(m) {
     // Only what the player has been told: never curses, infection or protections
     card: { role: latent ? null : p.role, latent, spirit: p.status !== ALIVE ? p.spirit : null,
       marks: ["spawn_vampiri", "spawn_nosferatu", "wolf", "criminal"].filter((k) => p.marks[k]),
-      absent: p.role === "monaco" ? monacoShown() : [] },
+      dark: S.game.naturalDark(p), mystic: S.game.isMystic(p) },
+    known: S.game.knownBy(p),
     // Whether there are Spirits is told, which ones is not
     possible: { roles: s.possible.filter((r) => kind(r) === "role"), spirits: s.selected.some((r) => kind(r) === "spirit"),
       talismans: s.selected.filter((r) => kind(r) === "talisman") },
@@ -295,9 +307,7 @@ function stateFor(m) {
     state.ballot = { id: poll.id, stage: poll.stage, many: S.game.votesForMany(p), people: peopleFor(poll.stage, p).map((x) => [x.pid, x.name]),
       power: isSpy(poll.stage, p) ? { spy: true } : S.game.pointingPower(poll.stage, p), mine: points?.to || poll.votes[p.pid] || null, used: Boolean(points) };
   }
-  if (poll?.spy === p.pid) state.watch = Object.entries(poll.votes).filter(([pid, to]) => pid !== p.pid && to.length).map(([pid, to]) => [nameOf(pid), to.map(nameOf)]);
-  // The Accusations are voted with eyes closed: the others are told how many votes, not whose
-  if (poll && !poll.open && poll.shown) state.result = { stage: poll.stage, rows: ballots(poll).map(([name, by]) => [name, by.length, poll.stage === "runoff" ? by : []]) };
+  if (poll?.spy === p.pid) state.watch = seenBySpy(poll);
   return state;
 }
 
@@ -402,5 +412,5 @@ export function pollPanel(stage) {
   const none = Object.entries(poll.votes).filter(([pid, to]) => !to.length && !poll.points[pid]).map(([pid]) => nameOf(pid));
   const powers = Object.entries(poll.points).map(([pid, x]) => `<p class="do">${esc(tr("lb_poll_points", { name: nameOf(pid), role: roleName(x.rid), names: x.to.map(nameOf).join(", ") }))}</p>`).join("");
   return `<div class="card stack poll"><h3>${esc(tr("lb_poll_result"))}</h3><div>${ballots(poll).map(([name, by]) => `<p><b>${esc(name)}</b> (${by.length}): ${esc(by.join(", "))}</p>`).join("")}${powers}${none.length ? `<p class="hint">${esc(tr("lb_poll_none", { names: none.join(", ") }))}</p>` : ""}${missing.length ? `<p class="hint">${esc(tr("lb_poll_missing", { names: missing.join(", ") }))}</p>` : ""}</div>
-    <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button><button class="grow" data-a="pollShow">${esc(tr(poll.shown ? "lb_poll_hide" : stage === "runoff" ? "lb_poll_show" : "lb_poll_show_totals"))}</button></div></div>`;
+    <div class="row"><button class="grow" data-a="pollStart">${esc(tr("lb_poll_again"))}</button></div></div>`;
 }

@@ -65,8 +65,8 @@ export async function startGame(rows) {
 
 function roleCard(rid) {
   const r = ROLES[rid], faction = tr("reveal_faction", { name: facName(r.faction) });
-  if (r.group && !S.setup.tell) return [L(r.group_name), `${esc(faction)}<br><br>${esc(tr("reveal_latent"))}`];     // which identity it is stays secret
-  const more = [r.mystical && tr("w_mystic_short"), r.dark_aura && tr("w_dark_short")].filter(Boolean);
+  const more = [tr(r.dark_aura ? "aura_dark" : "aura_white"), tr(r.mystical ? "is_mystic" : "not_mystic")];
+  if (r.group && !S.setup.tell) return [L(r.group_name), `${[faction, ...more].map(esc).join(" &nbsp;\u00b7&nbsp; ")}<br><br>${esc(tr("reveal_latent"))}`];     // which identity it is stays secret
   return [roleName(rid), `${[faction, ...more].map(esc).join(" &nbsp;\u00b7&nbsp; ")}<br><br>${esc(L(r.description))}`];
 }
 

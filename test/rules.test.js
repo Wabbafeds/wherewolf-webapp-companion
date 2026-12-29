@@ -163,6 +163,52 @@ describe("answers", () => {
   });
 });
 
+describe("what players know", () => {
+  const known = (g, pid) => g.knownBy(g.player(pid)).map((x) => x[1][1]);
+  test("answers as they were given, twisted ones too, without a hint", () => {
+    const g = make("veggente megera capo_branco oste strega");
+    act(g, "veggente_ogni", "capo_branco");
+    act(g, "veggente_ogni", "megera");
+    g.s.number = 3;
+    act(g, "veggente_ogni", "capo_branco");
+    deepEqual(known(g, "veggente"), ["capo_branco: pollice su, Aura Oscura.", "megera: pollice su, Aura Oscura.", "capo_branco: pollice giù, niente Aura Oscura."]);
+    ok(!g.s.known.some(([, , m]) => /Maledetto anche|alterata/.test(m[1])));
+    g.undo();
+    equal(known(g, "veggente").length, 2);
+  });
+  test("the first night: who sees whom, and only what is shown", () => {
+    const g = make("guardia altra_guardia guardia_corrotta assassino capo_branco lupo traditore inquisitore boia templare monaco becchino mago oste megera", { extra: ["negromante"], night: 1 });
+    g.endNight(["veggente"]);
+    deepEqual(known(g, "guardia"), ["Le altre Guardie: altra_guardia, guardia_corrotta.", "Criminali in gioco: 2."]);
+    deepEqual(known(g, "assassino"), ["Gli altri Criminali: guardia_corrotta."]);
+    ok(known(g, "guardia_corrotta").includes("Le altre Guardie: guardia, altra_guardia."));
+    deepEqual(known(g, "lupo").slice(0, 2), ["Gli altri Lupi del Branco: capo_branco.", "Il Traditore: traditore."].map((x) => x.replace("Il Traditore", ROLES.traditore.name[1])));
+    ok(known(g, "lupo")[2].endsWith("megera."));
+    ok(known(g, "inquisitore")[0].endsWith("boia, templare.") && known(g, "inquisitore")[1] === "Mistici in gioco: 3.");
+    ok(known(g, "monaco")[0].includes(ROLES.veggente.name[1]));
+    deepEqual(known(g, "becchino"), [`${ROLES.negromante.name[1]}: in gioco.`]);
+    for (const pid of ["traditore", "boia", "templare", "oste", "megera"]) deepEqual(known(g, pid), []);
+  });
+  test("those who are cursed or infected are never told", () => {
+    const g = make("negromante appestato oste bardo mago megera guaritore capo_branco", { night: 1 });
+    act(g, "negromante", "oste", "bardo");
+    act(g, "mago_prima", "megera");
+    g.endNight();
+    for (const pid of ["oste", "bardo", "megera"]) deepEqual(known(g, pid), []);
+    equal(known(g, "mago").length, 1);
+    ok(known(g, "guaritore").some((x) => x.startsWith("Contagiati in gioco: ")));
+  });
+  test("at night, both sides of a meeting", () => {
+    const g = make("vampiro ghoul oste mago capo_branco lupo contadino_discendente_lupi traditore");
+    act(g, "vampiro_ogni", "oste");
+    ok(known(g, "vampiro")[0].includes("Progenie") && known(g, "ghoul")[0].includes("Progenie") && known(g, "oste")[0].startsWith("vampiro è"));
+    act(g, "lupi_mannari", "contadino_discendente_lupi");
+    ok(known(g, "lupo").includes("contadino_discendente_lupi ora è un Lupo Mannaro.") && known(g, "contadino_discendente_lupi")[0] === "I Lupi Mannari: capo_branco, lupo.");
+    act(g, "lupi_mannari", "traditore");
+    equal(known(g, "traditore")[0], "I Lupi Mannari: capo_branco, contadino_discendente_lupi, lupo.".replace("contadino_discendente_lupi, lupo", "lupo, contadino_discendente_lupi"));
+  });
+});
+
 describe("attacks", () => {
   test("the Witch protects", () => {
     const g = make("strega oste capo_branco bardo");

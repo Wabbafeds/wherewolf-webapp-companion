@@ -117,6 +117,7 @@ export function newState(selected = [], possible = []) {
     accused: [],
     dismissed: [],          // alerts hidden by the Moderator
     log: [],                // [when, [en, it]]
+    known: [],              // [pid, when, [en, it]]: what each player has been told or has seen
     over_asked: "",         // end of the game already proposed to the Moderator
     ended: false,
   };
@@ -165,6 +166,16 @@ export class Game {
   when() { return `${this.s.phase === NIGHT ? "N" : "D"}${this.s.number}`; }
 
   log(msg) { this.s.log.push([this.when(), msg]); }
+
+  /**
+   * Note down what a player comes to know, exactly as they were told: a
+   * cursed Seer gets the twisted answer and no hint of it. Nothing they were
+   * not told belongs here.
+   */
+  learn(p, msg) {
+    if (p && !this.s.known.some(([pid, when, m]) => pid === p.pid && when === this.when() && m[0] === msg[0])) this.s.known.push([p.pid, this.when(), msg]);
+  }
+  knownBy(p) { return this.s.known.filter((x) => x[0] === p.pid).map(([, when, msg]) => [when, msg]); }
 
   /** Remember the current state, so that undo() can come back to it. */
   checkpoint() {
@@ -481,6 +492,8 @@ export class Game {
         out.push([`${a.name} pointed to the Plague Bearer and is now Infected.`, `${a.name} ha indicato l'Appestato: ora è Contagiato.`]);
       }
       if (this.has(p, "inquisitore")) {
+        const turn = this.roleName(a.role);
+        this.learn(p, [`${a.name} pointed to you, in the turn of: ${turn[0]}.`, `${a.name} ti ha indicato, nel turno di: ${turn[1]}.`]);
         out.push(["The Inquisitor opens their eyes and recognizes them, then closes them.",
           "L'Inquisitore apre gli occhi e lo riconosce, poi li richiude."]);
       }
@@ -503,9 +516,13 @@ export class Game {
     });
   }
 
-  #fairFolkBlocks(t) {
+  #fairFolkBlocks(t, actor) {
+    const name = t.name, aid = actor?.pid;
     return this.has(t, ...FAIR_FOLK) ? outcome([[`${t.name} is one of the Fair Folk: cross your arms, it fails.`,
-      `${t.name} è del Piccolo Popolo: incrocia le braccia, fallisce.`]], () => []) : null;
+      `${t.name} è del Piccolo Popolo: incrocia le braccia, fallisce.`]], () => {
+      this.learn(this.player(aid), [`${name}: crossed arms, the power fails.`, `${name}: braccia incrociate, il potere fallisce.`]);
+      return [];
+    }) : null;
   }
 
   #thumb(up, msg) { return up ? [`Thumbs up: ${msg[0]}`, `Pollice su: ${msg[1]}`] : [`Thumbs down: ${msg[0]}`, `Pollice giù: ${msg[1]}`]; }
@@ -515,7 +532,7 @@ export class Game {
    * thumbs up always means yes: a Dark Aura? A Faction other than Village? A Mystic?
    */
   #ask(kind, actor, t) {
-    const blocked = this.#fairFolkBlocks(t);
+    const blocked = this.#fairFolkBlocks(t, actor);
     if (blocked) return blocked;
     const cursed = this.#bewitched(actor), n = t.name;
     const [truth, yes, no, seen] = {
@@ -525,9 +542,13 @@ export class Game {
         [`${n} is Village.`, `${n} è di Fazione Villaggio.`], ["other", "village"]],
       mystic: [() => this.isMystic(t), [`${n} is a Mystic.`, `${n} è un Mistico.`], [`${n} is not a Mystic.`, `${n} non è un Mistico.`], null],
     }[kind];
-    const up = !cursed && truth(), side = this.#pointingAt(actor, t);
+    const up = !cursed && truth(), side = this.#pointingAt(actor, t), aid = actor?.pid;
+    const [en, it] = { aura: [["Dark Aura", "no Dark Aura"], ["Aura Oscura", "niente Aura Oscura"]],
+      village: [["Faction other than Village", "Village Faction"], ["Fazione diversa da Villaggio", "Fazione Villaggio"]],
+      mystic: [["Mystic", "not a Mystic"], ["Mistico", "non è un Mistico"]] }[kind].map((x) => x[up ? 0 : 1]);
     return this.#preview([this.#thumb(up, up ? yes : no), ...(cursed ? [TWISTED] : [])], () => {
       if (seen) this.s.seer_result.push(seen[up ? 0 : 1]);
+      this.learn(this.player(aid), [`${n}: thumbs ${up ? "up" : "down"}, ${en}.`, `${n}: pollice ${up ? "su" : "giù"}, ${it}.`]);
       return side();
     }, up);
   }
@@ -537,7 +558,8 @@ export class Game {
     const say = this.#thumb(dark, dark ? [`${t.name} had a Dark Aura.`, `${t.name} aveva Aura Oscura.`]
       : [`${t.name} did not have a Dark Aura.`, `${t.name} non aveva Aura Oscura.`]);
     return this.#preview([say], () => {
-      const p = this.player(tid);
+      const p = this.player(tid), me = this.holder("medium");
+      this.learn(me, [`${p.name}: thumbs ${dark ? "up, had a Dark Aura" : "down, did not have a Dark Aura"}.`, `${p.name}: pollice ${dark ? "su, aveva Aura Oscura" : "giù, non aveva Aura Oscura"}.`]);
       if (!p.spirit) return [];
       if (second) {
         p.spirit = null;
@@ -545,14 +567,16 @@ export class Game {
         return [[`Second time: ${p.name} discards the Spirit card.`, `Seconda volta: ${p.name} scarta la carta Spirito.`]];
       }
       this.s.used.push(key);
+      const spirit = this.roleName(p.spirit);
+      this.learn(me, [`${p.name} showed you their Spirit: ${spirit[0]}.`, `${p.name} ti ha mostrato il suo Spirito: ${spirit[1]}.`]);
       return [[`${p.name} shows their Spirit card to the Medium.`, `${p.name} mostra la carta Spirito al Medium.`]];
     }, dark);
   }
 
   #protect(actor, t) {
-    const blocked = this.#fairFolkBlocks(t);
+    const blocked = this.#fairFolkBlocks(t, actor);
     if (blocked) return blocked;
-    const useless = this.#bewitched(actor), cursed = !useless && this.isCursed(t), side = this.#pointingAt(actor, t), tid = t.pid;
+    const useless = this.#bewitched(actor), cursed = !useless && this.isCursed(t), side = this.#pointingAt(actor, t), tid = t.pid, aid = actor?.pid, name = t.name;
     return this.#preview([
       cursed ? ["Thumbs up: Cursed.", "Pollice su: è Maledetto."] : ["Thumbs down: not Cursed.", "Pollice giù: non è Maledetto."],
       ...(useless ? [TWISTED, ["The curse makes the protection useless: do not tell the Witch.",
@@ -563,6 +587,7 @@ export class Game {
         for (const p of this.s.players) delete p.marks.protected;
         this.player(tid).marks.protected = this.s.number;
       }
+      this.learn(this.player(aid), [`${name}: you protected them. Thumbs ${cursed ? "up, Cursed" : "down, not Cursed"}.`, `${name}: hai scelto di proteggerlo. Pollice ${cursed ? "su, è Maledetto" : "giù, non è Maledetto"}.`]);
       return side();
     }, cursed);
   }
@@ -573,6 +598,9 @@ export class Game {
     return this.#preview([[`${t.name} is Romeo: touch them, they open their eyes.`, `${t.name} è Romeo: toccalo, apre gli occhi.`]], () => {
       this.s.lovers = [...ids];
       this.s.lovers_broken = false;
+      const [juliet, romeo] = ids.map((x) => this.player(x));
+      this.learn(juliet, [`Your Romeo is ${romeo.name}.`, `Il tuo Romeo è ${romeo.name}.`]);
+      this.learn(romeo, [`You are Romeo: Juliet is ${juliet.name}. Your Faction is now Lovers.`, `Sei Romeo: Giulietta è ${juliet.name}. La tua Fazione ora è Amanti.`]);
       if (this.player(ids[1]).role === "appestato") this.infect(this.player(ids[0]));
     });
   }
@@ -582,6 +610,8 @@ export class Game {
     return this.#preview([[`${t.name} is the Beloved: touch them, eyes closed.`, `${t.name} è l'Amato: toccalo, tiene gli occhi chiusi.`]], () => {
       for (const p of this.s.players) delete p.marks.beloved;
       this.player(tid).marks.beloved = true;
+      this.learn(this.player(aid), [`Your Beloved is ${this.player(tid).name}.`, `Il tuo Amato è ${this.player(tid).name}.`]);
+      this.learn(this.player(tid), ["You are the Guardian Angel's Beloved.", "Sei l'Amato dell'Angelo Custode."]);
       if (this.player(tid).role === "appestato") this.infect(this.player(aid));
     });
   }
@@ -597,7 +627,8 @@ export class Game {
     const ids = [...new Set(targets.map((p) => p.pid))], aid = actor?.pid;
     if (ids.length !== 2) return outcome([["Exactly two different players are needed.", "Servono esattamente due giocatori diversi."]]);
     return this.#preview([[`${targets[0].name} and ${targets[1].name} are now Cursed.`, `${targets[0].name} e ${targets[1].name} ora sono Maledetti.`]], () => {
-      const out = [], a = this.player(aid);
+      const out = [], a = this.player(aid), both = ids.map((x) => this.player(x).name);
+      this.learn(a, [`You cursed ${both[0]} and ${both[1]}.`, `Hai maledetto ${both[0]} e ${both[1]}.`]);
       for (const pid of ids) {
         const p = this.player(pid);
         p.marks.cursed_negromante = true;
@@ -610,10 +641,28 @@ export class Game {
       const b = gravediggerSides ? this.holder("becchino") : null;
       if (b) {
         b.marks.sided_negromante = true;
+        if (a) this.learn(b, [`The Necromancer is ${a.name}. Your Faction is now Necromancer.`, `Il Negromante è ${a.name}. La tua Fazione ora è Negromante.`]);
         out.push([`${b.name} (Gravedigger) joins the Necromancer.`, `${b.name} (Becchino) passa con il Negromante.`]);
       }
       return out;
     });
+  }
+
+  /** A player opens their eyes and sees these others. */
+  #meets(p, who, others) {
+    const [en, it] = others.length ? [namesOf(others), namesOf(others)] : ["no one", "nessuno"];
+    this.learn(p, [`${who[0]}: ${en}.`, `${who[1]}: ${it}.`]);
+  }
+  #packAttacked(p) { for (const w of this.pack()) this.learn(w, [`You attacked ${p.name}.`, `Avete attaccato ${p.name}.`]); }
+  /** What the Vampire or the Nosferatu sees of the player they pointed to; the Ghoul has their eyes open too. */
+  #undeadSee(aid, tid, turned, touched) {
+    const p = this.player(tid), a = this.player(aid), kind = this.roleName(a.role);
+    for (const x of new Set([a, this.holder("ghoul")])) {
+      this.learn(x, turned ? [`${p.name} opened their eyes: now a Vampire Spawn.`, `${p.name} ha aperto gli occhi: ora è Progenie Vampirica.`]
+        : [`${p.name} was pointed to, and did not open their eyes.`, `${p.name} è stato indicato e non ha aperto gli occhi.`]);
+    }
+    if (turned) this.learn(p, [`${a.name} is the ${kind[0]}. You are now a Vampire Spawn, of their Faction.`, `${a.name} è il ${kind[1]}. Ora sei Progenie Vampirica, della sua Fazione.`]);
+    else if (touched) this.learn(p, [`Two touches: the ${kind[0]} pointed to you.`, `Due tocchi: ti ha indicato il ${kind[1]}.`]);
   }
 
   /** Why the next Werewolf attack has no effect tonight, or null. */
@@ -638,20 +687,27 @@ export class Game {
 
   #attack(t, poacher) {
     const blocked = this.attackStatus(poacher), wolf = this.attacker();
-    if (blocked) return this.#preview([blocked], () => { this.s.attacks_done++; });
-    const tid = t.pid, wid = wolf.pid, last = this.pack().length === 1;
+    const tid = t.pid;
+    if (blocked) return this.#preview([blocked], () => { this.s.attacks_done++; this.#packAttacked(this.player(tid)); });
+    const wid = wolf.pid, last = this.pack().length === 1;
     const kin = this.has(t, "contadino_discendente_lupi") && !t.marks.wolf;
     const why = kin ? null : this.protection(t, "lupi"), name = this.roleName(wolf.role);
 
     return this.#preview([[`${wolf.name} (${name[0]}) attacks ${t.name}.`, `${wolf.name} (${name[1]}) attacca ${t.name}.`]], () => {
       this.s.attacks_done++;
-      const p = this.player(tid), w = this.player(wid), out = [];
+      const p = this.player(tid), w = this.player(wid), out = [], wolves = this.pack().filter((x) => x !== p);
+      const meet = ["The Werewolves", "I Lupi Mannari"], joins = [`${p.name} is now a Werewolf.`, `${p.name} ora è un Lupo Mannaro.`];
+      const lastOne = [`The last Werewolf is ${w.name}.`, `L'ultimo Lupo Mannaro è ${w.name}.`];
+      this.#packAttacked(p);
+      if (p.role === "traditore" && why) this.#meets(p, meet, wolves);
       if (this.holds(p, "spada") && this.s.number > 1) {
         out.push(["They hold the Sword: check its card and apply its effect by hand.", "Possiede la Spada: controlla la carta e applica l'effetto a mano."]);
       }
       if (kin) {
         p.marks.wolf = this.baseFaction(w) === "lupo_solitario" ? "solitario" : "lupi";
         if (this.isRomeo(p)) this.s.lovers_broken = true;
+        for (const x of wolves) this.learn(x, joins);
+        this.#meets(p, meet, wolves);
         return [...out, [`${p.name} is the Wolf-Kin and becomes a Werewolf: they open their eyes.`,
           `${p.name} è il Discendente dei Lupi e diventa un Lupo: apre gli occhi.`]];
       }
@@ -660,6 +716,7 @@ export class Game {
         out.push(noEffect(why));
         if (p.role === "ladra") p.marks.shield_used = true;
         if (p.role === "cappuccetto_rosso" && last) {
+          this.learn(p, lastOne);
           out.push(["She still opens her eyes and recognizes the last Werewolf.", "Apre comunque gli occhi e riconosce l'ultimo Lupo."]);
         }
         if (p.role === "cacciatore" && this.grannyIsWolf() && last) {
@@ -672,9 +729,12 @@ export class Game {
         if (this.has(p, "nonna")) {
           p.role = [...PACK, "lupo_solitario"].includes(w.role) ? w.role : "lupo_del_branco";
           this.eliminate(w, "granny");
+          for (const x of wolves) this.learn(x, joins);
+          this.#meets(p, meet, wolves.filter((x) => x !== w));
           return [...out, [`${p.name} is the Grandmother: she takes ${w.name}'s card and becomes a Werewolf. ${w.name} is permanently eliminated.`,
             `${p.name} è la Nonna: prende la carta di ${w.name} e diventa Lupo. ${w.name} è eliminato definitivamente.`]];
         }
+        if (p.role === "cappuccetto_rosso" && last) this.learn(p, lastOne);
         if (p.role === "cappuccetto_rosso" && last) out.push(["She opens her eyes and recognizes the last Werewolf.", "Apre gli occhi e riconosce l'ultimo Lupo."]);
         const hero = this.has(p, "contadino_eroe") && !this.angelFor(p);
         out.push(...this.attackKill(p, "wolves"));
@@ -692,11 +752,12 @@ export class Game {
     const tid = t.pid, aid = actor.pid, name = this.roleName(t.role), why = this.protection(t, "undead");
     if (this.isWolf(t) || this.has(t, "cacciatore_di_vampiri", "contadino_mostro")) {
       return this.#preview([TWO_TOUCHES, [`${t.name} (${name[0]}) strikes back.`, `${t.name} (${name[1]}) reagisce.`]],
-        () => this.#undeadDies(this.player(aid), "vampire_turn"));
+        () => { this.#undeadSee(aid, tid, false, true); return this.#undeadDies(this.player(aid), "vampire_turn"); });
     }
     if (this.has(t, "posseduto")) {
       return this.#preview([TWO_TOUCHES], () => {
         const old = this.player(tid), next = this.player(aid);
+        this.#undeadSee(aid, tid, false, true);
         this.eliminate(old, "undead");
         this.#becomePossessed(next, old);
         return [[`${old.name} is permanently eliminated; ${next.name} becomes the Possessed.`,
@@ -705,12 +766,13 @@ export class Game {
     }
     if (why) {
       return this.#preview([NO_TOUCH, noEffect(why)], () => {
+        this.#undeadSee(aid, tid, false, false);
         if (this.player(tid).role === "ladra") this.player(tid).marks.shield_used = true;
       });
     }
-    if (this.isMystic(t)) return this.#preview([TWO_TOUCHES, [`${t.name} is a Mystic: nothing happens.`, `${t.name} è un Mistico: non accade nulla.`]]);
+    if (this.isMystic(t)) return this.#preview([TWO_TOUCHES, [`${t.name} is a Mystic: nothing happens.`, `${t.name} è un Mistico: non accade nulla.`]], () => { this.#undeadSee(aid, tid, false, true); });
     return this.#preview([ONE_TOUCH, [`${t.name} becomes a Vampire Spawn.`, `${t.name} diventa Progenie Vampirica.`]],
-      () => { this.#turn(this.player(tid), "spawn_vampiri"); });
+      () => { this.#turn(this.player(tid), "spawn_vampiri"); this.#undeadSee(aid, tid, true); });
   }
 
   #nosferatu(actor, t) {
@@ -719,23 +781,25 @@ export class Game {
     if (this.has(t, "posseduto")) return this.#vampire(actor, t);
     if (this.has(t, "cacciatore_di_vampiri")) {
       return this.#preview([TWO_TOUCHES, [`${t.name} is the Vampire Hunter and stays dead.`, `${t.name} è il Cacciatore di Vampiri e resta morto.`]],
-        () => this.#undeadDies(this.player(aid), "nosferatu_turn"));
+        () => { this.#undeadSee(aid, tid, false, true); return this.#undeadDies(this.player(aid), "nosferatu_turn"); });
     }
     if (this.isWolf(t) || this.has(t, "contadino_mostro")) {
       return this.#preview([TWO_TOUCHES, [`${t.name} comes back to life unchanged.`, `${t.name} torna in vita così com'era.`]], () => {
+        this.#undeadSee(aid, tid, false, true);
         this.revive(this.player(tid));
         return this.#undeadDies(this.player(aid), "nosferatu_turn");
       });
     }
     const why = this.protection(t, "undead");
-    if (why && t.role !== "ladra") return this.#preview([NO_TOUCH, noEffect(why)]);
+    if (why && t.role !== "ladra") return this.#preview([NO_TOUCH, noEffect(why)], () => { this.#undeadSee(aid, tid, false, false); });
     if (this.isMystic(t)) {
       return this.#preview([TWO_TOUCHES, [`${t.name} is a Mystic and comes back to life unchanged.`, `${t.name} è un Mistico e torna in vita così com'era.`]],
-        () => { this.revive(this.player(tid)); });
+        () => { this.#undeadSee(aid, tid, false, true); this.revive(this.player(tid)); });
     }
     return this.#preview([ONE_TOUCH, [`${t.name} comes back to life as a Vampire Spawn.`, `${t.name} torna in vita come Progenie Vampirica.`]], () => {
       this.revive(this.player(tid));
       this.#turn(this.player(tid), "spawn_nosferatu");
+      this.#undeadSee(aid, tid, true);
     });
   }
 
@@ -743,14 +807,15 @@ export class Game {
     if (this.s.used.includes("guaritore")) return outcome([["The Healer has already used this power.", "Il Guaritore ha già usato questo potere."]]);
     if (!actor) return outcome([["The Healer is no longer in play.", "Il Guaritore non è più in gioco."]]);
     if (t === actor) return outcome([["The Healer cannot save themselves.", "Il Guaritore non può salvare se stesso."]]);
-    const blocked = this.#fairFolkBlocks(t);
+    const blocked = this.#fairFolkBlocks(t, actor);
     if (blocked) {
       blocked.messages.push(["The power is not used up.", "Il potere non è consumato."]);
       return blocked;
     }
-    const tid = t.pid, side = this.#pointingAt(actor, t);
+    const tid = t.pid, aid = actor.pid, side = this.#pointingAt(actor, t);
     return this.#preview([[`${t.name} comes back to life.`, `${t.name} torna in vita.`]], () => {
       this.s.used.push("guaritore");
+      this.learn(this.player(aid), [`You brought ${this.player(tid).name} back to life.`, `Hai riportato in vita ${this.player(tid).name}.`]);
       this.revive(this.player(tid));
       return side();
     });
@@ -777,7 +842,12 @@ export class Game {
     }
     return this.#preview([[`Touch ${t.name}: they open their eyes and become the new Possessed.`,
       `Tocca ${t.name}: apre gli occhi e diventa il nuovo Posseduto.`]], () => {
-      const old = this.player(aid), next = this.player(tid);
+      const old = this.player(aid), next = this.player(tid), sinner = this.s.possible.includes("peccatore") ? this.holder("peccatore") : null;
+      this.learn(next, [`You are the new Possessed. Before you it was ${old.name}.`, `Sei il nuovo Posseduto. Prima di te era ${old.name}.`]);
+      if (sinner && sinner !== next) {
+        this.#meets(next, ["The Sinner", "Il Peccatore"], [sinner]);
+        this.learn(sinner, [`The new Possessed is ${next.name}.`, `Il nuovo Posseduto è ${next.name}.`]);
+      }
       this.eliminate(old, "possessed_moved");
       this.#becomePossessed(next, old);
       if (next.first_role === "appestato") this.infect(next);
@@ -789,7 +859,11 @@ export class Game {
     const broken = rid !== "velo_del_destino" && Boolean(this.s.talismans[rid]?.past.includes(tid));
     return this.#preview([broken ? [`${t.name} had already held it: the ${name[0]} is destroyed.`, `${t.name} l'aveva già posseduto: ${name[1]} viene distrutto.`]
       : [`${t.name} now holds the ${name[0]}.`, `${t.name} ora possiede: ${name[1]}.`]], () => {
-      const data = (this.s.talismans[rid] ??= { holder: null, past: [], gone: false });
+      const data = (this.s.talismans[rid] ??= { holder: null, past: [], gone: false }), before = this.player(data.holder);
+      if (rid !== "velo_del_destino") {               // no one knows who has the Veil; that a talisman was destroyed is not told
+        if (before) this.learn(before, [`${name[0]}: you passed it to ${this.player(tid).name}.`, `${name[1]}: l'hai passato a ${this.player(tid).name}.`]);
+        this.learn(this.player(tid), [`${name[0]}: you received it.`, `${name[1]}: l'hai ricevuto.`]);
+      }
       data.holder = tid;
       if (broken) data.gone = true;
       else if (!data.past.includes(tid)) data.past.push(tid);
@@ -808,15 +882,18 @@ export class Game {
     const actor = this.holder(rid), mystic = this.holder(MYSTIC_CALLS[stepId]), t = this.player(pid);
     if (!actor || this.s.used.includes(rid)) return outcome([["This power is no longer available.", "Questo potere non è più disponibile."]]);
     const name = this.roleName(MYSTIC_CALLS[stepId]), aid = actor.pid, mid = mystic?.pid;
+    const found = () => this.learn(this.player(aid), mystic ? [`${mystic.name} acts in the turn of: ${name[0]}.`, `${mystic.name} agisce nel turno di: ${name[1]}.`]
+      : [`Not in play: ${name[0]}.`, `Non in gioco: ${name[1]}.`]);
     if (rid === "ladra") {
       return this.#preview([[`The ${name[0]} is ${mystic ? "in play: the Thief recognizes them" : "not in play"}.`,
-        `${name[1]}: ${mystic ? "in gioco, la Ladra lo riconosce" : "non è in gioco"}.`]], () => { this.s.used.push(rid); });
+        `${name[1]}: ${mystic ? "in gioco, la Ladra lo riconosce" : "non è in gioco"}.`]], () => { this.s.used.push(rid); found(); });
     }
     if (mystic) {
       return this.#preview([rid === "assassino" ? ["The Mystic is in play: they are killed, but finish their turn.",
         "Il Mistico è in gioco: viene ucciso, ma conclude il proprio turno."]
         : ["The Mystic is in play: the Guild Leader closes their eyes, nothing happens.", "Il Mistico è in gioco: il Capo Gilda chiude gli occhi, non accade nulla."]], () => {
         this.s.used.push(rid);
+        found();
         return rid === "assassino" ? this.attackKill(this.player(mid), "assassin") : [];
       });
     }
@@ -826,11 +903,15 @@ export class Game {
     return this.#preview([[`${actor.name} points to ${t.name}.`, `${actor.name} indica ${t.name}.`]], () => {
       this.s.used.push(rid);
       const a = this.player(aid), p = this.player(tid), out = [];
+      found();
+      this.learn(a, [`You used your power on ${p.name}.`, `Hai usato il tuo potere su ${p.name}.`]);
       if (rid === "assassino") out.push(...this.attackKill(p, "assassin"));
       else if (this.isWolf(p) || this.has(p, ...GUARDS)) {
         out.push([`${p.name} is a Werewolf or a Guard:`, `${p.name} è un Lupo o una Guardia:`], ...this.kill(a, "guild"));
       } else if (["villaggio", "citta"].includes(this.faction(p))) {
         p.marks.criminal = true;
+        this.learn(a, [`${p.name} is now a Criminal.`, `${p.name} ora è un Criminale.`]);
+        this.learn(p, [`The Guild Leader is ${a.name}. You are now a Criminal.`, `Il Capo Gilda è ${a.name}. Ora sei un Criminale.`]);
         out.push([`${p.name} opens their eyes and becomes a Criminal.`, `${p.name} apre gli occhi e diventa Criminale.`]);
       } else out.push(["Nothing happens.", "Non accade nulla."]);
       if (p.role === "appestato" && this.infect(a)) out.push([`${a.name} becomes Infected.`, `${a.name} diventa Contagiato.`]);
@@ -872,11 +953,59 @@ export class Game {
     this.s.done[sid] = [...(this.s.done[sid] || []), msg];
   }
 
+  /**
+   * What the first night's calls show, as they are read: names where eyes are
+   * open or someone is pointed out, only a number or a yes where that is all
+   * the Moderator signals. `monk` = the roles shown to the Monk.
+   */
+  #firstNightKnowledge(monk) {
+    const { possible, selected } = this.s, may = (...rids) => rids.some((r) => possible.includes(r));
+    const at = (...rids) => this.inPlay().filter((p) => rids.includes(p.role)), count = (rids) => selected.filter((r) => rids.includes(r)).length;
+    const each = (rids, tell) => { for (const p of at(...rids)) tell(p); };
+    const others = (rids, who) => each(rids, (p) => this.#meets(p, who, at(...rids).filter((x) => x !== p)));
+    const yesNo = (p, rid) => { if (may(rid)) this.learn(p, this.roleName(rid).map((n, i) => `${n}: ${(selected.includes(rid) ? ["in play", "in gioco"] : ["not in play", "non in gioco"])[i]}.`)); };
+    const pointed = (p, rid) => {
+      if (may(rid)) this.learn(p, this.roleName(rid).map((n, i) => `${n}: ${at(rid).length ? namesOf(at(rid)) : ["not in play", "non in gioco"][i]}.`));
+    };
+    const total = (p, rids, who) => { const k = count(rids); this.learn(p, [`${who[0]}: ${k}.`, `${who[1]}: ${k}.`]); };
+    const inquisition = ["boia", "templare", "inquisitore"], criminals = ["assassino", "capo_gilda", "ladra", "spia", "guardia_corrotta"];
+
+    each(["mago"], (p) => {
+      const yes = count(inquisition) > 0;
+      if (may(...inquisition)) this.learn(p, [`Roles of the Inquisition: ${yes ? "in play" : "not in play"}.`, `Ruoli dell'Inquisizione: ${yes ? "in gioco" : "non in gioco"}.`]);
+    });
+    each(["inquisitore"], (p) => {
+      const hands = ["boia", "templare"].filter((r) => possible.includes(r)), names = hands.map((r) => this.roleName(r));
+      if (hands.length) this.#meets(p, [names.map((n) => n[0]).join(" and "), names.map((n) => n[1]).join(" e ")], at(...hands));     // hands go up together: not who is which
+      total(p, selected.filter((r) => this.roles[r]?.mystical), ["Mystics in play", "Mistici in gioco"]);
+    });
+    others(criminals, ["The other Criminals", "Gli altri Criminali"]);
+    others([...GUARDS, "guardia_corrotta"], ["The other Guards", "Le altre Guardie"]);
+    if (may(...criminals)) each([...GUARDS, "guardia_corrotta"], (p) => total(p, criminals, ["Criminals in play", "Criminali in gioco"]));
+    if (monk.length) each(["monaco"], (p) => this.learn(p, [0, 1].map((i) => `${["Roles not in play", "Ruoli non in gioco"][i]}: ${monk.map((r) => this.roleName(r)[i]).join(", ")}.`)));
+    each(["bracconiere"], (p) => { total(p, PACK, ["Wolves of the Pack in play", "Lupi del Branco in gioco"]); yesNo(p, "lupo_solitario"); });
+    each(["cacciatore_di_vampiri"], (p) => { yesNo(p, "vampiro"); yesNo(p, "nosferatu"); });
+    each(["becchino"], (p) => yesNo(p, "negromante"));
+    each(["prete"], (p) => { pointed(p, "peccatore"); yesNo(p, "bocca_di_rosa"); yesNo(p, "posseduto"); });
+    others(FAIR_FOLK, ["The other Fair Folk", "Le altre Creature del Piccolo Popolo"]);
+    others(PACK, ["The other Wolves of the Pack", "Gli altri Lupi del Branco"]);
+    each(["lupo_solitario"], (p) => this.#meets(p, ["The Wolves of the Pack", "I Lupi del Branco"], at(...PACK)));
+    each([...PACK, "lupo_solitario"], (p) => pointed(p, "traditore"));
+    each([...PACK, "lupo_solitario", ...UNDEAD, "ghoul", "negromante", "posseduto"], (p) => pointed(p, "megera"));
+    for (const rid of UNDEAD) if (at(rid).length) { each([rid], (p) => pointed(p, "ghoul")); each(["ghoul"], (p) => pointed(p, rid)); }
+    if (at("posseduto").length) { each(["posseduto"], (p) => pointed(p, "peccatore")); each(["peccatore"], (p) => pointed(p, "posseduto")); }
+  }
+
   /** From night to day: those killed are eliminated, delayed effects are settled. */
-  endNight() {
+  endNight(monk = []) {
     const s = this.s;
     this.checkpoint();
+    if (s.number === 1) this.#firstNightKnowledge(monk);
     for (const q of this.spreadInfection()) this.log([`${q.name} becomes Infected.`, `${q.name} diventa Contagiato.`]);
+    if (s.possible.includes("appestato")) {
+      const n = this.infectedPlayers().length;
+      this.learn(this.holder("guaritore"), [`Infected in play: ${n}.`, `Contagiati in gioco: ${n}.`]);
+    }
     for (const p of this.killed()) p.died_cursed = this.isCursed(p);     // all at once: the Hag may be dying along with those she cursed
     for (const p of this.killed()) {
       if (this.has(p, ...MADMEN) && p.cause === "wolves") {
