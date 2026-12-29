@@ -180,6 +180,12 @@ export const lobbyActions = {
     if (rows && rows.some((r) => r.name.trim()) && await ask(tr("lb_clear_names"))) rows.forEach((r) => { r.name = ""; });
     return openLobby();
   },
+  lobbyNew: async () => {
+    if (!await ask(tr("lb_new_q"))) return;
+    if (seating()) for (const x of S.ui.table || []) if (byName(x.name)) x.name = "";
+    closeLobby();
+    return openLobby();
+  },
   lobbyClose: async () => { if (await ask(tr("lb_close_q"))) closeLobby(); },
   lobbyShare: () => navigator.share({ title: "Wherewolf", url: address() }).catch(() => {}),
   lobbyKick: async (d) => {
@@ -444,7 +450,7 @@ function body() {
     <div class="qr">${renderSVG(address(), { border: 2, ecc: "M" })}</div><button class="main" data-a="lobbyFull">${esc(tr("lb_full"))}</button><p class="code">${esc(showCode(lobby.code))}</p><p class="hint link">${esc(address())}</p>
     ${navigator.share ? `<button data-a="lobbyShare">${esc(tr("lb_share"))}</button>` : ""}
     <div><h3>${esc(tr("lb_members"))} (${lobby.members.filter((m) => online(m)).length}/${lobby.members.length})</h3>${members.map(memberRow).join("") || `<p class="hint">${esc(tr("lb_nobody"))}</p>`}</div>
-    <p class="hint">${esc(tr("lb_awake"))}</p><button class="bad" data-a="lobbyClose">${esc(tr("lb_close"))}</button>`;
+    <p class="hint">${esc(tr("lb_awake"))}</p><div class="row"><button class="grow" data-a="lobbyNew">${esc(tr("lb_new"))}</button><button class="grow bad" data-a="lobbyClose">${esc(tr("lb_close"))}</button></div>`;
 }
 /** Who is in, for the full screen code: kept up to date by the page. */
 export const joinedText = () => { const on = lobby.members.filter((m) => online(m)).map((m) => m.name); return `${tr("lb_members")} (${on.length}/${lobby.members.length})${on.length ? `: ${on.join(", ")}` : ""}`; };

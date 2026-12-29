@@ -10,7 +10,7 @@ import { dealInSecret, reveal, seats, showMonk, startGame, table } from "./playe
 import { callsList, change, clock, crimeOutcome, directBurn, INFO, isDay, keepTalk, liveView, nextPhase, outcome, pickFor, playerSheet, refreshVotes, section, shownNow, statusText, steps, storeVotes, tick, toggleVoter, touched, votesOk, winnersText } from "./live.js";
 import { docsView, drawSide, printPaper, sharePaper } from "./papers.js";
 import { archiveView, refreshArchive } from "./archive.js";
-import { assignSeat, joinedText, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
+import { assignSeat, closeLobby, isOpen, joinedText, lobbyActions, lobbySheet, renamed, resumeLobby, syncPhones, tidyLobby } from "./lobby.js";
 import { byHand, cardsFor, loadPictures, pictures, setPicture, takenAway, unzip } from "./art.js";
 import { install, installHtml, startOffline } from "./install.js";
 
@@ -66,12 +66,20 @@ export function render() {
   syncPhones();
 }
 
-const menuSheet = () => `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_menu"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
-  <button data-a="saveSetup">${esc(tr("w_save_setup"))}</button>${S.game ? `<button data-a="saveGame">${esc(tr("w_save_game"))}</button><button data-a="restart">${esc(tr("w_new_live"))}</button>` : ""}<button data-a="lobby">${esc(tr("lb_title"))}</button><button data-a="excluded">${esc(tr("w_excluded_title"))}</button><button data-a="pictures">${esc(tr("w_pictures"))}</button><button data-a="newSetup">${esc(tr("w_new"))}</button>
-  <div class="opts"><label class="sidebox"><input type="checkbox" data-c="side" id="m-side"${S.script ? " checked" : ""}>${esc(tr("w_script_side"))}</label></div>
-  <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_theme"))}</span><select data-c="theme" id="m-theme">${THEMES.map((t) => `<option value="${t}"${t === S.theme ? " selected" : ""}>${esc(tr("theme_" + t))}</option>`).join("")}</select></label>
-  <label class="stack" style="gap:4px"><span class="soft">${esc(tr("w_language"))}</span><select data-c="lang" id="m-lang"><option value="1"${S.lang ? " selected" : ""}>Italiano</option><option value="0"${S.lang ? "" : " selected"}>English</option></select></label>
+/** One thing the menu can do: what it is and, below, what happens. */
+const item = (action, icon, key, info, more = "") => `<button class="item" data-a="${action}" ${more}>${ICON[icon]}<span><b>${esc(tr(key))}</b><small>${esc(info)}</small></span></button>`;
+const group = (key, items) => `<section class="menu"><h3>${esc(tr(key))}</h3>${items.join("")}</section>`;
+function menuSheet() {
+  const saved = (clean, key) => tr(clean ? "m_saved" : key), pick = (id, change, key, options) => `<label><span class="soft">${esc(tr(key))}</span><select data-c="${change}" id="${id}">${options.map(([v, label, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(label)}</option>`).join("")}</select></label>`;
+  return `<div class="stack"><div class="row"><h2 class="grow">${esc(tr("w_menu"))}</h2><button class="sq bare" data-a="closeSheet" aria-label="${esc(tr("w_close"))}">\u2715</button></div>
+  ${group("m_game", [item("lobby", "phone", "lb_title", isOpen() ? joinedText() : tr("m_lobby_closed")), item("excluded", "ban", "w_excluded_title", tr("m_excluded"))])}
+  ${group("m_save", [item("saveSetup", "save", "w_save_setup", saved(setupPrint() === S.setupBase, "m_save_setup")), ...(S.game ? [item("saveGame", "save", "w_save_game", saved(!dirty(), "m_save_game"))] : [])])}
+  ${group("m_again", [...(S.game ? [item("restart", "replay", "m_restart", tr("m_restart_info"))] : []), item("newSetup", "setup", "m_new", tr("m_new_info")), item("resetAll", "trash", "m_reset", tr("m_reset_info"))])}
+  <section class="menu"><h3>${esc(tr("w_theme"))}</h3><div class="two">${pick("m-theme", "theme", "m_colors", THEMES.map((t) => [t, tr("theme_" + t), t === S.theme]))}${pick("m-lang", "lang", "w_language", [["1", "Italiano", S.lang], ["0", "English", !S.lang]])}</div>
+    ${item("pictures", "image", "w_pictures", tr("m_pictures"))}
+    <label class="item sidebox"><input type="checkbox" data-c="side" id="m-side"${S.script ? " checked" : ""}><span><b>${esc(tr("w_script_side"))}</b><small>${esc(tr("m_script"))}</small></span></label></section>
   ${installHtml()}<p class="hint">${esc(tr("w_about"))}</p></div>`;
+}
 
 let picFor = null;                      // the card a picture is being chosen for; null = many, by their names
 const picturesSheet = () => {
@@ -103,6 +111,17 @@ const movePlayer = (pid, d) => {
   const list = S.game.s.players, i = list.findIndex((p) => p.pid === pid), j = (i + d + list.length) % list.length;
   change(() => list.splice(j, 0, list.splice(i, 1)[0]));
 };
+function emptyAll() {
+  S.setup = emptySetup();
+  S.game = null;
+  S.ids = { setup: null, game: null };
+  S.ui.table = null;
+  S.base = fingerprint();
+  S.setupBase = setupPrint();
+  S.announce = false;
+  go("setup");
+  scrollTo(0, 0);
+}
 const who = (d) => S.game.player(d.id);
 
 const CLICK = {
@@ -117,10 +136,18 @@ const CLICK = {
   random: fillAtRandom,
   unrandom: () => { for (const r of S.setup.random) S.setup.selected.delete(r); S.setup.random.clear(); setupChanged(); },
   toLive: () => { if (!playerRoles().length) return toast(tr("w_no_roles")); go("live"); render(); },
-  newSetup: async () => { closeSheet(); if (await mayLeave()) { S.setup = emptySetup(); S.game = null; S.ids = { setup: null, game: null }; S.ui.table = null; S.base = fingerprint(); S.setupBase = setupPrint(); S.announce = false; go("setup"); render(); } },
+  newSetup: async () => { closeSheet(); if (await mayLeave()) { emptyAll(); render(); } },
+  resetAll: async () => {
+    closeSheet();
+    if (!await ask(tr("m_reset_q")) || !await mayLeave()) return;
+    S.names = [];
+    if (isOpen()) closeLobby();
+    emptyAll();
+    render();
+  },
   restart: async () => {                  // asked here, before preparing the new game, when there is still time to save
     closeSheet();
-    const unsaved = dirty(), v = await dialog({ text: tr(unsaved ? "w_restart_unsaved" : "w_restart_saved"),
+    const unsaved = dirty(), v = await dialog({ text: tr(unsaved ? "w_restart_unsaved" : "w_restart_saved") + (isOpen() ? ` ${tr("m_lobby_stays")}` : ""),
       buttons: [["no", tr("w_cancel")], ...(unsaved ? [["drop", tr("w_discard")], ["save", tr("w_save_game_short"), "main"]] : [["drop", tr("w_go_on"), "main"]])] });
     if (v === "no" || (v === "save" && !await saveGame())) return;
     S.ui.table = null; table(); go("live"); scrollTo(0, 0); render();
